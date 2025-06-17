@@ -39,6 +39,8 @@ without the backticks.
 
 - Explorator: Sanguine white noise model.
 
+- Funes: new chord banks from Lyle Mills' firmware.
+
 - Marmora: ability to optionally generate and use different random seeds
   when a patch is loaded.
 
