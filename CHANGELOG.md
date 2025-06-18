@@ -41,6 +41,8 @@ without the backticks.
 
 - Funes: new chord banks from Lyle Mills' firmware.
 
+- Funes: ability and controls to crossfade the main signal with the auxiliary signal and output it in the Aux output, adapted from Lyle Mills' firmware.
+
 - Marmora: ability to optionally generate and use different random seeds
   when a patch is loaded.
 
