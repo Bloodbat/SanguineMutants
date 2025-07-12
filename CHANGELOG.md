@@ -22,6 +22,8 @@ capabilities exclusive to Sanguine Mutants.
 
 - Aleae: typo in manifest (Thanks Don!).
 
+- Nebulae family: proper tooltips on startup.
+
 - Scalaria: frame handling for certain polyphonic channels sent to Input 1.
 
 ## Additions
@@ -34,6 +36,8 @@ capabilities exclusive to Sanguine Mutants.
 
 - Marmora: ability to optionally generate and use different random seeds 
 when a patch is loaded.
+
+- Nebulae family: modules are fully polyphonic.
 
 ## Changes
 
@@ -49,11 +53,17 @@ found under the "Sanguine modules options" item.
 - Incurvationes family: default Level knobs to a lower value that doesn't 
 distort.
 
+- Nebulae family: OLED display text tweaks.
+
 - Vimina: reset module logic when disconnecting clock input.
 
 ## Removals
 
 - Anuli: Note polyphony display.
+
+- Nebulae family: emulation of hardware parameter and quality light patterns: not very useful when the modules are polyphonic (and every parameter is on the faceplate showing its value at all times).
+
+- Nebulae family: OLED displays when running under MetaModule.
 
 
 ---
