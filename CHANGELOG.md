@@ -23,6 +23,8 @@ without the backticks.
 
 ## Additions
 
+- Anuli: polyphonic CV selection of FX for Disastrous Peace channels.
+
 - Plugin: include HP sizes in module descriptions.
 
 - Explorator: Sanguine white noise model.
@@ -32,6 +34,10 @@ without the backticks.
 - Plugin: performance tweaks.
 
 - Vimina: reset module logic when disconnecting clock input.
+
+## Removals
+
+- Anuli: Note polyphony display.
 
 
 ---
