@@ -15,6 +15,8 @@ without the backticks.
 
 - Aestus family: modules are fully polyphonic.
 
+- Nodi family: polyphonic CV control of Attack and Decay parameters.
+
 ## Changes
 
 - Plugin: performance tweaks.
