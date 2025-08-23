@@ -102,6 +102,10 @@ struct Anuli : SanguineModule {
 
 	bool bUseFrequencyOffset = true;
 
+	bool bHaveBothOutputs = false;
+	bool bHaveModeCable = false;
+	bool bHaveFxCable = false;
+
 	int channelCount = 0;
 	int polyphonyMode = 1;
 	int strummingFlagCounter = 0;
@@ -219,16 +223,6 @@ struct Anuli : SanguineModule {
 
 		parametersInfo.modFrequency = dsp::quarticBipolar(params[PARAM_FREQUENCY_MOD].getValue());
 
-		parametersInfo.useInternalExciter = !inputs[INPUT_IN].isConnected();
-		parametersInfo.useInternalStrum = !inputs[INPUT_STRUM].isConnected();
-		parametersInfo.useInternalNote = !inputs[INPUT_PITCH].isConnected();
-
-		parametersInfo.havePitchCable = inputs[INPUT_PITCH].isConnected();
-
-		bool bHaveBothOutputs = outputs[OUTPUT_ODD].isConnected() && outputs[OUTPUT_EVEN].isConnected();
-		bool bHaveModeCable = inputs[INPUT_MODE].isConnected();
-		bool bHaveFxCable = inputs[INPUT_FX].isConnected();
-
 		if (bHaveModeCable) {
 			if (!bNotesModeSelection) {
 				float_4 inputVoltages;
@@ -271,7 +265,7 @@ struct Anuli : SanguineModule {
 		for (int channel = 0; channel < channelCount; ++channel) {
 			setupChannel(channel);
 
-			renderFrames(channel, parametersInfo, args.sampleRate);
+			renderFrames(channel, args.sampleRate);
 
 			setOutputs(channel, bHaveBothOutputs);
 		}
@@ -348,7 +342,7 @@ struct Anuli : SanguineModule {
 		}
 	}
 
-	void setupPatch(const int channel, rings::Patch& patch, float& structure, const ParametersInfo& parametersInfo) {
+	void setupPatch(const int channel, rings::Patch& patch, float& structure) {
 		float_4 voltages;
 
 		voltages[0] = inputs[INPUT_STRUCTURE_CV].getVoltage(channel);
@@ -373,8 +367,7 @@ struct Anuli : SanguineModule {
 		patch.position = voltages[3];
 	}
 
-	void setupPerformance(const int channel, rings::PerformanceState& performanceState, const float& structure,
-		const ParametersInfo& parametersInfo) {
+	void setupPerformance(const int channel, rings::PerformanceState& performanceState, const float& structure) {
 		float note = std::fmaxf(inputs[INPUT_PITCH].getVoltage(channel), -6.f) +
 			anuli::frequencyOffsets[static_cast<int>(bUseFrequencyOffset)];
 		performanceState.note = 12.f * note;
@@ -432,7 +425,7 @@ struct Anuli : SanguineModule {
 		}
 	}
 
-	void renderFrames(const int channel, const ParametersInfo& parametersInfo, const float& sampleRate) {
+	void renderFrames(const int channel, const float& sampleRate) {
 		if (drbOutputBuffers[channel].empty()) {
 			if (!strums[channel]) {
 				strums[channel] = inputs[INPUT_STRUM].getVoltage(channel) >= 1.f;
@@ -461,8 +454,8 @@ struct Anuli : SanguineModule {
 
 				stringSynths[channel].set_fx(rings::FxType(channelFx[channel]));
 
-				setupPatch(channel, patch, structure, parametersInfo);
-				setupPerformance(channel, performanceStates[channel], structure, parametersInfo);
+				setupPatch(channel, patch, structure);
+				setupPerformance(channel, performanceStates[channel], structure);
 
 				// Process audio.
 				strummers[channel].Process(NULL, anuli::kBlockSize, &performanceStates[channel]);
@@ -476,8 +469,8 @@ struct Anuli : SanguineModule {
 
 				parts[channel].set_model(resonatorModels[channel]);
 
-				setupPatch(channel, patch, structure, parametersInfo);
-				setupPerformance(channel, performanceStates[channel], structure, parametersInfo);
+				setupPatch(channel, patch, structure);
+				setupPerformance(channel, performanceStates[channel], structure);
 
 				// Process audio.
 				strummers[channel].Process(in, anuli::kBlockSize, &performanceStates[channel]);
@@ -505,6 +498,50 @@ struct Anuli : SanguineModule {
 			// strummingFlagCounter = std::min(50, strummingFlagInterval >> 2);
 			strummingFlagCounter = kLightsFrequency;
 			// strummingFlagInterval = 0;
+		}
+	}
+
+	void onPortChange(const PortChangeEvent& e) override {
+		switch (e.type) {
+		case Port::INPUT:
+			switch (e.portId) {
+			case INPUT_IN:
+				parametersInfo.useInternalExciter = !(e.connecting);
+				break;
+
+			case INPUT_STRUM:
+				parametersInfo.useInternalStrum = !(e.connecting);
+				break;
+
+			case INPUT_PITCH:
+				parametersInfo.useInternalNote = !(e.connecting);
+				parametersInfo.havePitchCable = e.connecting;
+				break;
+
+			case INPUT_MODE:
+				bHaveModeCable = e.connecting;
+				break;
+
+			case INPUT_FX:
+				bHaveFxCable = e.connecting;
+				break;
+
+			default:
+				break;
+			}
+			break;
+
+		case Port::OUTPUT:
+			switch (e.portId) {
+			case OUTPUT_ODD:
+				bHaveBothOutputs = e.connecting & outputs[OUTPUT_EVEN].isConnected();
+				break;
+
+			case OUTPUT_EVEN:
+				bHaveBothOutputs = e.connecting & outputs[OUTPUT_ODD].isConnected();
+				break;
+			}
+			break;
 		}
 	}
 
