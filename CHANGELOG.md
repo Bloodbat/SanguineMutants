@@ -73,6 +73,8 @@ without the backticks.
 
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
+- Funes: Model input bananut color from purple to black.
+
 - Incurvationes family: default Level knobs to a lower value that doesn't
   distort.
 
