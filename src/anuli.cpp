@@ -79,6 +79,22 @@ struct Anuli : SanguineModule {
 	rings::Strummer strummers[PORT_MAX_CHANNELS];
 	rings::PerformanceState performanceStates[PORT_MAX_CHANNELS] = {};
 
+	struct ParametersInfo {
+		float_4 knobValues;
+
+		float_4 modValues;
+
+		float frequency;
+
+		float modFrequency;
+
+		bool useInternalExciter;
+		bool useInternalStrum;
+		bool useInternalNote;
+
+		bool havePitchCable;
+	} parametersInfo;
+
 	bool strums[PORT_MAX_CHANNELS] = {};
 	bool lastStrums[PORT_MAX_CHANNELS] = {};
 
@@ -103,22 +119,6 @@ struct Anuli : SanguineModule {
 	std::string displayText = "";
 
 	static const int kLightsFrequency = 64;
-
-	struct ParametersInfo {
-		float_4 knobValues;
-
-		float frequency;
-
-		float_4 modValues;
-
-		float modFrequency;
-
-		bool useInternalExciter;
-		bool useInternalStrum;
-		bool useInternalNote;
-
-		bool havePitchCable;
-	};
 
 	Anuli() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
@@ -168,6 +168,24 @@ struct Anuli : SanguineModule {
 			stringSynths[channel].Init(reverbBuffers[channel]);
 		}
 
+		parametersInfo.havePitchCable = false;
+		parametersInfo.useInternalExciter = true;
+		parametersInfo.useInternalNote = true;
+		parametersInfo.useInternalStrum = true;
+
+		parametersInfo.frequency = 30.f;
+		parametersInfo.knobValues[0] = 0.5f;
+		parametersInfo.knobValues[1] = 0.5f;
+		parametersInfo.knobValues[2] = 0.5f;
+		parametersInfo.knobValues[3] = 0.5f;
+
+		parametersInfo.modValues[0] = 0.f;
+		parametersInfo.modValues[1] = 0.f;
+		parametersInfo.modValues[2] = 0.f;
+		parametersInfo.modValues[3] = 0.f;
+
+		parametersInfo.modFrequency = 0.f;
+
 		lightsDivider.setDivision(kLightsFrequency);
 	}
 
@@ -184,8 +202,6 @@ struct Anuli : SanguineModule {
 		int knobMode = static_cast<int>(params[PARAM_MODE].getValue());
 
 		channelModes.fill(knobMode);
-
-		ParametersInfo parametersInfo;
 
 		parametersInfo.knobValues[0] = params[PARAM_STRUCTURE].getValue();
 		parametersInfo.knobValues[1] = params[PARAM_BRIGHTNESS].getValue();
@@ -425,7 +441,6 @@ struct Anuli : SanguineModule {
 			float in[anuli::kBlockSize] = {};
 
 			// Convert input buffer.
-			srcInputs[channel].setRates(static_cast<int>(sampleRate), 48000);
 			int inLen = drbInputBuffers[channel].size();
 			int outLen = anuli::kBlockSize;
 			srcInputs[channel].process(drbInputBuffers[channel].startData(), &inLen,
@@ -475,7 +490,6 @@ struct Anuli : SanguineModule {
 				outputFrames[frame].samples[1] = aux[frame];
 			}
 
-			srcOutputs[channel].setRates(48000, static_cast<int>(sampleRate));
 			int inCount = anuli::kBlockSize;
 			int outCount = drbOutputBuffers[channel].capacity();
 			srcOutputs[channel].process(outputFrames, &inCount, drbOutputBuffers[channel].endData(), &outCount);
@@ -489,6 +503,13 @@ struct Anuli : SanguineModule {
 			// strummingFlagCounter = std::min(50, strummingFlagInterval >> 2);
 			strummingFlagCounter = kLightsFrequency;
 			// strummingFlagInterval = 0;
+		}
+	}
+
+	void onSampleRateChange(const SampleRateChangeEvent& e) override {
+		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
+			srcInputs[channel].setRates(static_cast<int>(e.sampleRate), 48000);
+			srcOutputs[channel].setRates(48000, static_cast<int>(e.sampleRate));
 		}
 	}
 
