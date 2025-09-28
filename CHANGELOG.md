@@ -55,6 +55,8 @@ without the backticks.
 
 - Nebulae family: OLED display text tweaks.
 
+- Nodi family: use a more discrete and modern LED window for channel LEDs.
+
 ## Removals
 
 - Funes: emulation of hardware lights for LPG and Frequency mode (the knobs are always on the faceplate).
