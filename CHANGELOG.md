@@ -33,6 +33,8 @@ without the backticks.
 
 - Plugin: performance tweaks.
 
+- Anuli: use a more discrete and modern LED window for channel LEDs.
+
 - Vimina: reset module logic when disconnecting clock input.
 
 ## Removals
