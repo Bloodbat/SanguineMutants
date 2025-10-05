@@ -31,6 +31,8 @@ without the backticks.
 
 - Aestus family: turn off Range button LED when PLL/Sync mode is enabled.
 
+- Aestus family: use a more discrete and modern LED window for channel LEDs.
+
 - Nodi family: use a more discrete and modern LED window for channel LEDs.
 
 
