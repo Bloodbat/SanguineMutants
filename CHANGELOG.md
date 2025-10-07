@@ -75,6 +75,8 @@ without the backticks.
 
 - Funes: Model input bananut color from purple to black.
 
+- Funes: use a more discrete and modern LED window for channel LEDs.
+
 - Incurvationes family: default Level knobs to a lower value that doesn't
   distort.
 
