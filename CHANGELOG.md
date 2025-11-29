@@ -63,6 +63,8 @@ distort.
 
 - Nebulae family: use a more discrete and modern LED window for channel LEDs.
 
+- Nebulae family: tweak I/O ports positions.
+
 - Vimina: reset module logic when disconnecting clock input.
 
 ## Removals
