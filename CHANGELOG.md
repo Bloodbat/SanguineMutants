@@ -19,6 +19,8 @@ without the backticks.
 
 - Aestus family: modules are fully polyphonic.
 
+- Aestus family: signal the Range button and input are disabled when Clock Sync/PLL mode is enabled by blinking the button's LED yellow.
+
 - Funes: new chord banks from Lyle Mills' firmware.
 
 - Funes: ability and controls to crossfade the main signal with the auxiliary signal and output it in the Aux output, adapted from Lyle Mills' firmware.
