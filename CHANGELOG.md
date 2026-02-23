@@ -15,6 +15,8 @@ without the backticks.
 
 - Aestus family: modules are fully polyphonic.
 
+- Aestus family: signal the Range button and input are disabled when Clock Sync/PLL mode is enabled by blinking the button's LED yellow.
+
 - Nodi family: polyphonic CV control of Attack and Decay parameters.
 
 ## Changes
