@@ -65,6 +65,8 @@ distort.
 
 - Nebulae family: tweak I/O ports positions.
 
+- Nebulae family: slider LED lights reflect the actual parameter value the module is using instead of the input voltage.
+
 - Vimina: reset module logic when disconnecting clock input.
 
 ## Removals
