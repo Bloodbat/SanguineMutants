@@ -36,34 +36,34 @@
 #include "plaits/dsp/oscillator/variable_shape_oscillator.h"
 
 namespace sanguineplaits {
-  
-class VirtualAnalogVCFEngine : public Engine {
- public:
-  VirtualAnalogVCFEngine() { }
-  ~VirtualAnalogVCFEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+
+  class VirtualAnalogVCFEngine : public Engine {
+  public:
+    VirtualAnalogVCFEngine() {}
+    ~VirtualAnalogVCFEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
-  
- private:
-  sanguinestmlib::Svf svf_[2];
-  VariableShapeOscillator oscillator_;
-  VariableShapeOscillator sub_oscillator_;
-  
-  float previous_cutoff_;
-  float previous_stage2_gain_;
-  float previous_q_;
-  float previous_gain_;
-  float previous_sub_gain_;
-  
-  DISALLOW_COPY_AND_ASSIGN(VirtualAnalogVCFEngine);
-};
+
+  private:
+    sanguinestmlib::Svf svf_[2];
+    VariableShapeOscillator oscillator_;
+    VariableShapeOscillator sub_oscillator_;
+
+    float previous_cutoff_;
+    float previous_stage2_gain_;
+    float previous_q_;
+    float previous_gain_;
+    float previous_sub_gain_;
+
+    DISALLOW_COPY_AND_ASSIGN(VirtualAnalogVCFEngine);
+  };
 
 }  // namespace sanguineplaits
 

@@ -38,43 +38,43 @@
 
 namespace sanguineplaits {
 
-class SpeechEngine : public Engine {
- public:
-  SpeechEngine() { }
-  ~SpeechEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+  class SpeechEngine : public Engine {
+  public:
+    SpeechEngine() {}
+    ~SpeechEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
-  
-  inline void set_prosody_amount(float prosody_amount) {
-    prosody_amount_ = prosody_amount;
-  }
-  
-  inline void set_speed(float speed) {
-    speed_ = speed;
-  }
 
- private:
-  sanguinestmlib::HysteresisQuantizer2 word_bank_quantizer_;
-  
-  NaiveSpeechSynth naive_speech_synth_;
-  SAMSpeechSynth sam_speech_synth_;
-  
-  LPCSpeechSynthController lpc_speech_synth_controller_;
-  LPCSpeechSynthWordBank lpc_speech_synth_word_bank_;
-  
-  float* temp_buffer_[2];
-  float prosody_amount_;
-  float speed_;
-  
-  DISALLOW_COPY_AND_ASSIGN(SpeechEngine);
-};
+    inline void set_prosody_amount(float prosody_amount) {
+      prosody_amount_ = prosody_amount;
+    }
+
+    inline void set_speed(float speed) {
+      speed_ = speed;
+    }
+
+  private:
+    sanguinestmlib::HysteresisQuantizer2 word_bank_quantizer_;
+
+    NaiveSpeechSynth naive_speech_synth_;
+    SAMSpeechSynth sam_speech_synth_;
+
+    LPCSpeechSynthController lpc_speech_synth_controller_;
+    LPCSpeechSynthWordBank lpc_speech_synth_word_bank_;
+
+    float* temp_buffer_[2];
+    float prosody_amount_;
+    float speed_;
+
+    DISALLOW_COPY_AND_ASSIGN(SpeechEngine);
+  };
 
 }  // namespace sanguineplaits
 

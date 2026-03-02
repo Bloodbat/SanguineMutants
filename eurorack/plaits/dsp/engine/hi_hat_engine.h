@@ -34,29 +34,29 @@
 #include "plaits/dsp/engine/engine.h"
 
 namespace sanguineplaits {
-  
-class HiHatEngine : public Engine {
- public:
-  HiHatEngine() { }
-  ~HiHatEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+
+  class HiHatEngine : public Engine {
+  public:
+    HiHatEngine() {}
+    ~HiHatEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
 
- private:
-  HiHat<SquareNoise, SwingVCA, true, false> hi_hat_1_;
-  HiHat<RingModNoise, LinearVCA, false, true> hi_hat_2_;
-  
-  float* temp_buffer_;
-  
-  DISALLOW_COPY_AND_ASSIGN(HiHatEngine);
-};
+  private:
+    HiHat<SquareNoise, SwingVCA, true, false> hi_hat_1_;
+    HiHat<RingModNoise, LinearVCA, false, true> hi_hat_2_;
+
+    float* temp_buffer_;
+
+    DISALLOW_COPY_AND_ASSIGN(HiHatEngine);
+  };
 
 }  // namespace sanguineplaits
 

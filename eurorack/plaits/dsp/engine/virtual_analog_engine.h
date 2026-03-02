@@ -36,36 +36,36 @@
 #define VA_VARIANT 2
 
 namespace sanguineplaits {
-  
-class VirtualAnalogEngine : public Engine {
- public:
-  VirtualAnalogEngine() { }
-  ~VirtualAnalogEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+
+  class VirtualAnalogEngine : public Engine {
+  public:
+    VirtualAnalogEngine() {}
+    ~VirtualAnalogEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
-  
- private:
-  float ComputeDetuning(float detune) const;
-  
-  VariableShapeOscillator primary_;
-  VariableShapeOscillator auxiliary_;
 
-  VariableShapeOscillator sync_;
-  VariableSawOscillator variable_saw_;
+  private:
+    float ComputeDetuning(float detune) const;
 
-  float auxiliary_amount_;
-  float xmod_amount_;
-  float* temp_buffer_;
-  
-  DISALLOW_COPY_AND_ASSIGN(VirtualAnalogEngine);
-};
+    VariableShapeOscillator primary_;
+    VariableShapeOscillator auxiliary_;
+
+    VariableShapeOscillator sync_;
+    VariableSawOscillator variable_saw_;
+
+    float auxiliary_amount_;
+    float xmod_amount_;
+    float* temp_buffer_;
+
+    DISALLOW_COPY_AND_ASSIGN(VirtualAnalogEngine);
+  };
 
 }  // namespace sanguineplaits
 

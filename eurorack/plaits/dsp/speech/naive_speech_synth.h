@@ -37,18 +37,18 @@
 
 namespace sanguineplaits {
 
-const int kNaiveSpeechNumFormants = 5;
-const int kNaiveSpeechNumPhonemes = 5;
-const int kNaiveSpeechNumRegisters = 5;
+  const int kNaiveSpeechNumFormants = 5;
+  const int kNaiveSpeechNumPhonemes = 5;
+  const int kNaiveSpeechNumRegisters = 5;
 
-class NaiveSpeechSynth {
- public:
-  NaiveSpeechSynth() { }
-  ~NaiveSpeechSynth() { }
+  class NaiveSpeechSynth {
+  public:
+    NaiveSpeechSynth() {}
+    ~NaiveSpeechSynth() {}
 
-  void Init();
-  
-  void Render(
+    void Init();
+
+    void Render(
       bool click,
       float frequency,
       float phoneme,
@@ -58,28 +58,28 @@ class NaiveSpeechSynth {
       float* output,
       size_t size);
 
- private:
-  struct Formant {
-    uint8_t frequency;
-    uint8_t amplitude;
-  };
-  
-  struct Phoneme {
-    Formant formant[kNaiveSpeechNumFormants];
+  private:
+    struct Formant {
+      uint8_t frequency;
+      uint8_t amplitude;
+    };
+
+    struct Phoneme {
+      Formant formant[kNaiveSpeechNumFormants];
+    };
+
+    Oscillator pulse_;
+    float frequency_;
+    size_t click_duration_;
+
+    sanguinestmlib::Svf filter_[kNaiveSpeechNumFormants];
+    sanguinestmlib::Svf pulse_coloration_;
+
+    static const Phoneme phonemes_[kNaiveSpeechNumPhonemes][kNaiveSpeechNumRegisters];
+
+    DISALLOW_COPY_AND_ASSIGN(NaiveSpeechSynth);
   };
 
-  Oscillator pulse_;
-  float frequency_;
-  size_t click_duration_;
-  
-  sanguinestmlib::Svf filter_[kNaiveSpeechNumFormants];
-  sanguinestmlib::Svf pulse_coloration_;
-
-  static const Phoneme phonemes_[kNaiveSpeechNumPhonemes][kNaiveSpeechNumRegisters];
-  
-  DISALLOW_COPY_AND_ASSIGN(NaiveSpeechSynth);
-};
-  
 }  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_SPEECH_NAIVE_SPEECH_SYNTH_H_

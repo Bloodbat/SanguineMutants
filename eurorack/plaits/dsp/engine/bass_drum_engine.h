@@ -36,29 +36,29 @@
 #include "plaits/dsp/fx/sample_rate_reducer.h"
 
 namespace sanguineplaits {
-  
-class BassDrumEngine : public Engine {
- public:
-  BassDrumEngine() { }
-  ~BassDrumEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+
+  class BassDrumEngine : public Engine {
+  public:
+    BassDrumEngine() {}
+    ~BassDrumEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
 
- private:
-  AnalogBassDrum analog_bass_drum_;
-  SyntheticBassDrum synthetic_bass_drum_;
-  
-  Overdrive overdrive_;
-  
-  DISALLOW_COPY_AND_ASSIGN(BassDrumEngine);
-};
+  private:
+    AnalogBassDrum analog_bass_drum_;
+    SyntheticBassDrum synthetic_bass_drum_;
+
+    Overdrive overdrive_;
+
+    DISALLOW_COPY_AND_ASSIGN(BassDrumEngine);
+  };
 
 }  // namespace sanguineplaits
 

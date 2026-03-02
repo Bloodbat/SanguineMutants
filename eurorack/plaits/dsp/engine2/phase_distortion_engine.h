@@ -34,28 +34,28 @@
 #include "plaits/dsp/oscillator/variable_shape_oscillator.h"
 
 namespace sanguineplaits {
-  
-class PhaseDistortionEngine : public Engine {
- public:
-  PhaseDistortionEngine() { }
-  ~PhaseDistortionEngine() { }
-  
-  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-  virtual void Reset() override;
-  virtual void LoadUserData(const uint8_t* user_data) override { }
-  virtual void Render(const EngineParameters& parameters,
+
+  class PhaseDistortionEngine : public Engine {
+  public:
+    PhaseDistortionEngine() {}
+    ~PhaseDistortionEngine() {}
+
+    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+    virtual void Reset() override;
+    virtual void LoadUserData(const uint8_t* user_data) override {}
+    virtual void Render(const EngineParameters& parameters,
       float* out,
       float* aux,
       size_t size,
       bool* already_enveloped) override;
-  
- private:
-  VariableShapeOscillator shaper_;
-  VariableShapeOscillator modulator_;
-  float* temp_buffer_;
-  
-  DISALLOW_COPY_AND_ASSIGN(PhaseDistortionEngine);
-};
+
+  private:
+    VariableShapeOscillator shaper_;
+    VariableShapeOscillator modulator_;
+    float* temp_buffer_;
+
+    DISALLOW_COPY_AND_ASSIGN(PhaseDistortionEngine);
+  };
 
 }  // namespace sanguineplaits
 

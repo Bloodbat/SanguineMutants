@@ -35,17 +35,17 @@
 
 namespace sanguineplaits {
 
-class Particle {
- public:
-  Particle() { }
-  ~Particle() { }
+  class Particle {
+  public:
+    Particle() {}
+    ~Particle() {}
 
-  inline void Init() {
-    pre_gain_ = 0.0f;
-    filter_.Init();
-  }
-  
-  inline void Render(
+    inline void Init() {
+      pre_gain_ = 0.0f;
+      filter_.Init();
+    }
+
+    inline void Render(
       bool sync,
       float density,
       float gain,
@@ -55,38 +55,38 @@ class Particle {
       float* out,
       float* aux,
       size_t size) {
-    float u = sanguinestmlib::Random::GetFloat();
-    if (sync) {
-      u = density;
-    }
-    bool can_radomize_frequency = true;
-    while (size--) {
-      float s = 0.0f;
-      if (u <= density) {
-        s = u * gain;
-        if (can_radomize_frequency) {
-          const float u = 2.0f * sanguinestmlib::Random::GetFloat() - 1.0f;
-          const float f = std::min(
+      float u = sanguinestmlib::Random::GetFloat();
+      if (sync) {
+        u = density;
+      }
+      bool can_radomize_frequency = true;
+      while (size--) {
+        float s = 0.0f;
+        if (u <= density) {
+          s = u * gain;
+          if (can_radomize_frequency) {
+            const float u = 2.0f * sanguinestmlib::Random::GetFloat() - 1.0f;
+            const float f = std::min(
               sanguinestmlib::SemitonesToRatio(spread * u) * frequency,
               0.25f);
-          pre_gain_ = 0.5f / sanguinestmlib::Sqrt(q * f * sanguinestmlib::Sqrt(density));
-          filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(f, q);
-          // Keep the cutoff constant for this whole block.
-          can_radomize_frequency = false;
+            pre_gain_ = 0.5f / sanguinestmlib::Sqrt(q * f * sanguinestmlib::Sqrt(density));
+            filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(f, q);
+            // Keep the cutoff constant for this whole block.
+            can_radomize_frequency = false;
+          }
         }
+        *aux++ += s;
+        *out++ += filter_.Process<sanguinestmlib::FILTER_MODE_BAND_PASS>(pre_gain_ * s);
+        u = sanguinestmlib::Random::GetFloat();
       }
-      *aux++ += s;
-      *out++ += filter_.Process<sanguinestmlib::FILTER_MODE_BAND_PASS>(pre_gain_ * s);
-      u = sanguinestmlib::Random::GetFloat();
     }
-  }
- 
- private:
-  float pre_gain_;
-  sanguinestmlib::Svf filter_;
-  
-  DISALLOW_COPY_AND_ASSIGN(Particle);
-};
+
+  private:
+    float pre_gain_;
+    sanguinestmlib::Svf filter_;
+
+    DISALLOW_COPY_AND_ASSIGN(Particle);
+  };
 
 }  // namespace sanguineplaits
 

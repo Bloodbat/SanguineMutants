@@ -36,14 +36,14 @@
 
 namespace sanguineplaits {
 
-class StringVoice {
- public:
-  StringVoice() { }
-  ~StringVoice() { }
-  
-  void Init(sanguinestmlib::BufferAllocator* allocator);
-  void Reset();
-  void Render(
+  class StringVoice {
+  public:
+    StringVoice() {}
+    ~StringVoice() {}
+
+    void Init(sanguinestmlib::BufferAllocator* allocator);
+    void Reset();
+    void Render(
       bool sustain,
       bool trigger,
       float accent,
@@ -55,14 +55,14 @@ class StringVoice {
       float* out,
       float* aux,
       size_t size);
-  
- private:
-  sanguinestmlib::Svf excitation_filter_;
-  String string_;
-  size_t remaining_noise_samples_;
-  
-  DISALLOW_COPY_AND_ASSIGN(StringVoice);
-};
+
+  private:
+    sanguinestmlib::Svf excitation_filter_;
+    String string_;
+    size_t remaining_noise_samples_;
+
+    DISALLOW_COPY_AND_ASSIGN(StringVoice);
+  };
 
 }  // namespace sanguineplaits
 
