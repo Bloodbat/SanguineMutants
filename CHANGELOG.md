@@ -29,6 +29,8 @@ without the backticks.
 
 - Explorator: Sanguine white noise model.
 
+- Marmora: ability to optionally generate and use different random seeds when a patch is loaded.
+
 ## Changes
 
 - Plugin: performance tweaks.
