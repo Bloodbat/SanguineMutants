@@ -15,13 +15,15 @@ without the backticks.
 
 ### Funes Mk2
 
-- A remixed version of Funes with a smaller HP footprint and more polyphonic control capabilities.
+- A remixed version of Funes with a smaller HP footprint and more
+  polyphonic control capabilities.
 
 ## Additions
 
 - Aestus family: modules are fully polyphonic.
 
-- Aestus family: signal the Range button and input are disabled when Clock Sync/PLL mode is enabled by blinking the button's LED yellow.
+- Aestus family: signal the Range button and input are disabled when Clock
+  Sync/PLL mode is enabled by blinking the button's LED yellow.
 
 - Nodi family: polyphonic CV control of Attack and Decay parameters.
 
@@ -29,13 +31,17 @@ without the backticks.
 
 - Plugin: performance tweaks.
 
-- Aestus family: reorganize the faceplates to accommodate the polyphonic versions of the modules.
+- Aestus family: reorganize the faceplates to accommodate the polyphonic
+  versions of the modules.
 
-- Aestus family: signal PLL/Sync mode by lighting up the Sync button red and blink the Range button yellow.
+- Aestus family: signal PLL/Sync mode by lighting up the Sync button red
+  and blink the Range button yellow.
 
-- Aestus family: ignore Range button and voltages when PLL/Sync mode is enabled (hardware behavior).
+- Aestus family: ignore Range button and voltages when PLL/Sync mode is
+  enabled (hardware behavior).
 
-- Aestus family: use a more discrete and modern LED window for channel LEDs.
+- Aestus family: use a more discrete and modern LED window for channel
+  LEDs.
 
 - Nodi family: use a more discrete and modern LED window for channel LEDs.
 
