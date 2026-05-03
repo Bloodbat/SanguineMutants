@@ -38,7 +38,7 @@ class FMEngine : public Engine {
   FMEngine() { }
   ~FMEngine() { }
   
-  virtual void Init(stmlib::BufferAllocator* allocator) override;
+  virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
   virtual void Reset() override;
   virtual void LoadUserData(const uint8_t* user_data) override { }
   virtual void Render(const EngineParameters& parameters,

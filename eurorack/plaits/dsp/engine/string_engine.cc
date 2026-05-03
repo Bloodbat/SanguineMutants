@@ -33,7 +33,7 @@
 namespace plaits {
 
 using namespace std;
-using namespace stmlib;
+using namespace sanguinestmlib;
 
 void StringEngine::Init(BufferAllocator* allocator) {
   temp_buffer_ = allocator->Allocate<float>(kMaxBlockSize);

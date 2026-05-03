@@ -31,7 +31,7 @@
 #include "stmlib/dsp/units.h"
 
 namespace plaits {
-  using namespace stmlib;
+  using namespace sanguinestmlib;
 
 #ifdef JON_CHORDS
   // Alternative chord table by Jon Butler jonbutler88@gmail.com

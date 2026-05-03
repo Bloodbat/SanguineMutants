@@ -52,7 +52,7 @@ namespace plaits {
     ChordBank() {}
     ~ChordBank() {}
 
-    void Init(stmlib::BufferAllocator* allocator);
+    void Init(sanguinestmlib::BufferAllocator* allocator);
     void Reset();
 
     int ComputeChordInversion(float inversion, float* ratios, float* amplitudes);
@@ -93,7 +93,7 @@ namespace plaits {
     }
 
   private:
-    stmlib::HysteresisQuantizer2 chord_index_quantizer_;
+    sanguinestmlib::HysteresisQuantizer2 chord_index_quantizer_;
 
     float* ratios_;
     float* sorted_ratios_;
