@@ -18,6 +18,10 @@ without the backticks.
 - A remixed version of Funes with a smaller HP footprint and more
   polyphonic control capabilities.
 
+## Fixes
+
+- Aestus family: High and Low tide outputs when modules are set to AR or AD modes.
+
 ## Additions
 
 - Aestus family: modules are fully polyphonic.
