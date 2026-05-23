@@ -22,6 +22,8 @@ capabilities exclusive to Sanguine Mutants.
 
 - Aleae: typo in manifest (Thanks Don!).
 
+- Scalaria: frame handling for certain polyphonic channels sent to Input 1.
+
 ## Additions
 
 - Plugin: include HP sizes in module descriptions.
