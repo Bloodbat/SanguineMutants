@@ -43,6 +43,8 @@ when a patch is loaded.
 
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
+- Incurvationes family: default Level knobs to a lower value that doesn't distort.
+
 - Vimina: reset module logic when disconnecting clock input.
 
 ## Removals
