@@ -41,6 +41,8 @@ when a patch is loaded.
 
 - Plugin: revert event driven cable detection.
 
+- Plugin: reorganize Sanguine Modules context menu: Themes can now be found under the "Sanguine modules options" item.
+
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
 - Incurvationes family: default Level knobs to a lower value that doesn't distort.
