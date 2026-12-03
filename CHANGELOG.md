@@ -23,9 +23,9 @@ without the backticks.
 
 ## Additions
 
-- Anuli: polyphonic CV selection of FX for Disastrous Peace channels.
-
 - Plugin: include HP sizes in module descriptions.
+
+- Anuli: polyphonic CV selection of FX for Disastrous Peace channels.
 
 - Explorator: Sanguine white noise model.
 
