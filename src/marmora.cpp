@@ -106,14 +106,16 @@ struct Marmora : SanguineModule {
 	sanguinemarbles::GroupSettings y;
 
 	bool bDejaVuTEnabled = false;
-	bool bDejaVuXEnabled = false;
 	bool bTClockSourceExternal = false;
-	bool bXClockSourceExternal = false;
 	bool bWantTReset = false;
-	bool bWantXReset = false;
-	bool bModuleAdded = false;
 	bool bWantMenuTReset = false;
+
+	bool bDejaVuXEnabled = false;
+	bool bXClockSourceExternal = false;
+	bool bWantXReset = false;
 	bool bWantMenuXReset = false;
+
+	bool bModuleAdded = false;
 
 	bool bScaleEditMode = false;
 	bool bLastGate = false;
@@ -276,6 +278,9 @@ struct Marmora : SanguineModule {
 
 	void process(const ProcessArgs& args) override {
 		bool bIsLightsTurn = lightsDivider.process();
+
+		bXClockSourceExternal = inputs[INPUT_X_CLOCK].isConnected();
+		bTClockSourceExternal = inputs[INPUT_T_CLOCK].isConnected();
 
 		if (!bScaleEditMode) {
 			setupCommon();
@@ -715,23 +720,6 @@ struct Marmora : SanguineModule {
 		} else {
 			for (int scale = 0; scale < marmora::kMaxScales; ++scale) {
 				xyGenerator.LoadScale(scale, marmoraScales[scale].scale);
-			}
-		}
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		if (e.type == Port::INPUT) {
-			switch (e.portId) {
-			case INPUT_X_CLOCK:
-				bXClockSourceExternal = e.connecting;
-				break;
-
-			case INPUT_T_CLOCK:
-				bTClockSourceExternal = e.connecting;
-				break;
-
-			default:
-				break;
 			}
 		}
 	}
