@@ -68,7 +68,7 @@ struct Apices : SanguineModule {
 	uint8_t potValues[apicesCommon::kPotCount] = {};
 
 	bool bSnapMode = false;
-	bool bSnapped[apicesCommon::kKnobCount] = {};
+	bool snapped[apicesCommon::kKnobCount] = {};
 
 #ifndef METAMODULE
 	bool bExpanderConnected = false;
@@ -518,7 +518,7 @@ struct Apices : SanguineModule {
 	void lockPots() {
 		std::fill(&adcThreshold[0],
 			&adcThreshold[apicesCommon::kAdcChannelCount], apicesCommon::kAdcThresholdLocked);
-		std::fill(&bSnapped[0], &bSnapped[apicesCommon::kAdcChannelCount], false);
+		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 	}
 
 	void pollPots() {
@@ -564,10 +564,10 @@ struct Apices : SanguineModule {
 				delta = -delta;
 			}
 
-			if (!bSnapMode || bSnapped[knobId] || delta <= 2) {
+			if (!bSnapMode || snapped[knobId] || delta <= 2) {
 				processor->set_parameter(knobId, value);
 				potValues[index] = value >> 8;
-				bSnapped[knobId] = true;
+				snapped[knobId] = true;
 			}
 			break;
 
@@ -760,7 +760,7 @@ struct Apices : SanguineModule {
 		std::fill(&adcLp[0], &adcLp[apicesCommon::kAdcChannelCount], 0);
 		std::fill(&adcValue[0], &adcValue[apicesCommon::kAdcChannelCount], 0);
 		std::fill(&adcThreshold[0], &adcThreshold[apicesCommon::kAdcChannelCount], 0);
-		std::fill(&bSnapped[0], &bSnapped[apicesCommon::kAdcChannelCount], false);
+		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 
 		editMode = static_cast<apicesCommon::EditModes>(settings.editMode);
 		processorFunctions[0] = static_cast<apices::ProcessorFunctions>(settings.processorFunctions[0]);
