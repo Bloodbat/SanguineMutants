@@ -234,6 +234,17 @@ struct FunesMk2 : SanguineModule {
         channelCount = std::max(std::max(inputs[INPUT_NOTE].getChannels(),
             inputs[INPUT_TRIGGER].getChannels()), 1);
 
+        bFrequencyConnected = inputs[INPUT_FREQUENCY].isConnected();
+        bLevelConnected = inputs[INPUT_LEVEL].isConnected();
+        bTimbreConnected = inputs[INPUT_TIMBRE].isConnected();
+        bMorphConnected = inputs[INPUT_MORPH].isConnected();
+        bTriggerConnected = inputs[INPUT_TRIGGER].isConnected();
+        bModelConnected = inputs[INPUT_MODEL].isConnected();
+        bLpgColorConnected = inputs[INPUT_LPG_COLOR].isConnected();
+        bLpgDecayConnected = inputs[INPUT_LPG_DECAY].isConnected();
+        bChordBankConnected = inputs[INPUT_CHORD_BANK].isConnected();
+        bAuxSuboscillatorConnected = inputs[INPUT_AUX_SUBOSCILLATOR].isConnected();
+
         selectedChordBank = static_cast<int32_t>(params[PARAM_CHORD_BANK].getValue());
 
         bWantHoldModulations = static_cast<bool>(params[PARAM_HOLD_MODULATIONS].getValue());
@@ -599,45 +610,6 @@ struct FunesMk2 : SanguineModule {
         int newEngine;
         newEngine = random::u32() % 24;
         setEngine(newEngine);
-    }
-
-    void onPortChange(const PortChangeEvent& e) override {
-        if (e.type == Port::INPUT) {
-            switch (e.portId) {
-            case INPUT_MODEL:
-                bModelConnected = e.connecting;
-                break;
-            case INPUT_FREQUENCY:
-                bFrequencyConnected = e.connecting;
-                break;
-            case INPUT_LEVEL:
-                bLevelConnected = e.connecting;
-                break;
-            case INPUT_TIMBRE:
-                bTimbreConnected = e.connecting;
-                break;
-            case INPUT_MORPH:
-                bMorphConnected = e.connecting;
-                break;
-            case INPUT_TRIGGER:
-                bTriggerConnected = e.connecting;
-                break;
-            case INPUT_LPG_COLOR:
-                bLpgColorConnected = e.connecting;
-                break;
-            case INPUT_LPG_DECAY:
-                bLpgDecayConnected = e.connecting;
-                break;
-            case INPUT_CHORD_BANK:
-                bChordBankConnected = e.connecting;
-                break;
-            case INPUT_AUX_SUBOSCILLATOR:
-                bAuxSuboscillatorConnected = e.connecting;
-                break;
-            default:
-                break;
-            }
-        }
     }
 
     void onSampleRateChange(const SampleRateChangeEvent& e) override {
