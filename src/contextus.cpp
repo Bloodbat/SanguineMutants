@@ -237,6 +237,10 @@ struct Contextus : SanguineModule {
 		channelCount = std::max(std::max(inputs[INPUT_PITCH].getChannels(),
 			inputs[INPUT_TRIGGER].getChannels()), 1);
 
+		bMetaConnected = inputs[INPUT_META].isConnected();
+		bAttackConnected = inputs[INPUT_ATTACK].isConnected();
+		bDecayConnected = inputs[INPUT_DECAY].isConnected();
+
 		// Render frames.
 		if (drbOutputBuffers.empty()) {
 			dsp::Frame<PORT_MAX_CHANNELS> renderFrames[nodiCommon::kBlockSize];
@@ -649,27 +653,6 @@ struct Contextus : SanguineModule {
 				arrayLastSettings[setting] = arraySettings[setting];
 				lastSettingChanged = static_cast<renaissance::Setting>(setting);
 				displayTimeout = 0;
-				break;
-			}
-		}
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		if (e.type == Port::INPUT) {
-			switch (e.portId) {
-			case INPUT_META:
-				bMetaConnected = e.connecting;
-				break;
-
-			case INPUT_ATTACK:
-				bAttackConnected = e.connecting;
-				break;
-
-			case INPUT_DECAY:
-				bDecayConnected = e.connecting;
-				break;
-
-			default:
 				break;
 			}
 		}
