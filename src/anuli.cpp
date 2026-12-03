@@ -196,6 +196,16 @@ struct Anuli : SanguineModule {
 		channelCount = std::max(std::max(std::max(inputs[INPUT_STRUM].getChannels(), inputs[INPUT_PITCH].getChannels()),
 			inputs[INPUT_IN].getChannels()), 1);
 
+		bool bPitchConnected = inputs[INPUT_PITCH].isConnected();
+		parametersInfo.useInternalExciter = !inputs[INPUT_IN].isConnected();
+		parametersInfo.useInternalStrum = !inputs[INPUT_STRUM].isConnected();
+		bModeConnected = inputs[INPUT_MODE].isConnected();
+		bFxConnected = inputs[INPUT_FX].isConnected();
+		connectedOutputs[OUTPUT_ODD] = outputs[OUTPUT_ODD].isConnected();
+		connectedOutputs[OUTPUT_EVEN] = outputs[OUTPUT_EVEN].isConnected();
+		parametersInfo.useInternalNote = !bPitchConnected;
+		parametersInfo.havePitchCable = bPitchConnected;
+
 		// TODO: "Normalized to a pulse/burst generator that reacts to note changes on the V/OCT input."
 		if (!drbInputBuffers.full()) {
 			float_4 inVoltages;
@@ -553,42 +563,6 @@ struct Anuli : SanguineModule {
 
 		performanceState.chord = clamp(static_cast<int>(roundf(unclampedStructure * (sanguinerings::kNumChords - 1))),
 			0, sanguinerings::kNumChords - 1);
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		switch (e.type) {
-		case Port::INPUT:
-			switch (e.portId) {
-			case INPUT_IN:
-				parametersInfo.useInternalExciter = !(e.connecting);
-				break;
-
-			case INPUT_STRUM:
-				parametersInfo.useInternalStrum = !(e.connecting);
-				break;
-
-			case INPUT_PITCH:
-				parametersInfo.useInternalNote = !(e.connecting);
-				parametersInfo.havePitchCable = e.connecting;
-				break;
-
-			case INPUT_MODE:
-				bModeConnected = e.connecting;
-				break;
-
-			case INPUT_FX:
-				bFxConnected = e.connecting;
-				break;
-
-			default:
-				break;
-			}
-			break;
-
-		case Port::OUTPUT:
-			connectedOutputs[e.portId] = e.connecting;
-			break;
-		}
 	}
 
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
