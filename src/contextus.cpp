@@ -777,9 +777,6 @@ struct ContextusWidget : SanguineModuleWidget {
 
 		addScrews(SCREW_ALL);
 
-		// TODO: tie the option to something actually useful and remove the line below!
-		bShowSanguineOptions = false;
-
 		FramebufferWidget* nodiFramebuffer = new FramebufferWidget();
 		addChild(nodiFramebuffer);
 
