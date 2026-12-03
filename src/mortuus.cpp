@@ -134,7 +134,7 @@ struct Mortuus : SanguineModule {
 		{ deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE, deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE },
 		{ deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE, deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE },
 		{ deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE, deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_BOUNCING_BALL, deadman::PROCESSOR_FUNCTION_BOUNCING_BALL},
+		{ deadman::PROCESSOR_FUNCTION_BOUNCING_BALL, deadman::PROCESSOR_FUNCTION_BOUNCING_BALL },
 		{ deadman::PROCESSOR_FUNCTION_FMLFO, deadman::PROCESSOR_FUNCTION_FMLFO },
 		{ deadman::PROCESSOR_FUNCTION_RFMLFO, deadman::PROCESSOR_FUNCTION_RFMLFO },
 		{ deadman::PROCESSOR_FUNCTION_WSMLFO, deadman::PROCESSOR_FUNCTION_WSMLFO },
@@ -150,7 +150,7 @@ struct Mortuus : SanguineModule {
 		{ deadman::PROCESSOR_FUNCTION_CYMBAL, deadman::PROCESSOR_FUNCTION_CYMBAL },
 		{ deadman::PROCESSOR_FUNCTION_RANDOMISED_BASS_DRUM, deadman::PROCESSOR_FUNCTION_RANDOMISED_SNARE_DRUM },
 		{ deadman::PROCESSOR_FUNCTION_HIGH_HAT, deadman::PROCESSOR_FUNCTION_HIGH_HAT },
-		{ deadman::PROCESSOR_FUNCTION_NUMBER_STATION, deadman::PROCESSOR_FUNCTION_NUMBER_STATION}
+		{ deadman::PROCESSOR_FUNCTION_NUMBER_STATION, deadman::PROCESSOR_FUNCTION_NUMBER_STATION }
 	};
 
 	Mortuus() {
@@ -290,13 +290,8 @@ struct Mortuus : SanguineModule {
 				switch (editMode) {
 				case apicesCommon::EDIT_MODE_TWIN:
 					for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
-						if (ansaExpander->getChannel1PortConnected(knob) ||
-							ansaExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-							processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							ansaExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
+						processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					if (bIsLightsTurn) {
 						ansaExpander->
@@ -324,20 +319,10 @@ struct Mortuus : SanguineModule {
 
 				case apicesCommon::EDIT_MODE_SPLIT:
 					for (knob = 0; knob < 2; ++knob) {
-						if (ansaExpander->getChannel1PortConnected(knob) ||
-							ansaExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							ansaExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					for (knob = 2; knob < apicesCommon::kKnobCount; ++knob) {
-						if (ansaExpander->getChannel1PortConnected(knob) ||
-							ansaExpander->getChannel1PortChanged(knob)) {
-							processors[1].set_parameter(knob - 2, expanderModulatedValues1[knob]);
-
-							ansaExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[1].set_parameter(knob - 2, expanderModulatedValues1[knob]);
 					}
 
 					if (bIsLightsTurn) {
@@ -376,19 +361,8 @@ struct Mortuus : SanguineModule {
 				case apicesCommon::EDIT_MODE_FIRST:
 				case apicesCommon::EDIT_MODE_SECOND:
 					for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
-						if (ansaExpander->getChannel1PortConnected(knob) ||
-							ansaExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							ansaExpander->setChannel1PortChanged(knob, false);
-						}
-
-						if (ansaExpander->getChannel2PortConnected(knob) ||
-							ansaExpander->getChannel2PortChanged(knob)) {
-							processors[1].set_parameter(knob, expanderModulatedValues2[knob]);
-
-							ansaExpander->setChannel2PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
+						processors[1].set_parameter(knob, expanderModulatedValues2[knob]);
 					}
 
 					if (bIsLightsTurn) {

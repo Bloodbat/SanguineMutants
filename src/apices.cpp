@@ -136,8 +136,8 @@ struct Apices : SanguineModule {
 		{ sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER, sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER },
 		{ sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM, sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM },
 
-		{ sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION, sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION},
-		{ sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL, sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL}
+		{ sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION, sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION },
+		{ sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL, sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL }
 	};
 
 	Apices() {
@@ -277,13 +277,8 @@ struct Apices : SanguineModule {
 				switch (editMode) {
 				case apicesCommon::EDIT_MODE_TWIN:
 					for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
-						if (nixExpander->getChannel1PortConnected(knob) ||
-							nixExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-							processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							nixExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
+						processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					if (bIsLightsTurn) {
 						nixExpander->
@@ -311,20 +306,10 @@ struct Apices : SanguineModule {
 
 				case apicesCommon::EDIT_MODE_SPLIT:
 					for (knob = 0; knob < 2; ++knob) {
-						if (nixExpander->getChannel1PortConnected(knob) ||
-							nixExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							nixExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					for (knob = 2; knob < apicesCommon::kKnobCount; ++knob) {
-						if (nixExpander->getChannel1PortConnected(knob) ||
-							nixExpander->getChannel1PortChanged(knob)) {
-							processors[1].set_parameter(knob - 2, expanderModulatedValues1[knob]);
-
-							nixExpander->setChannel1PortChanged(knob, false);
-						}
+						processors[1].set_parameter(knob - 2, expanderModulatedValues1[knob]);
 					}
 
 					if (bIsLightsTurn) {
@@ -363,19 +348,8 @@ struct Apices : SanguineModule {
 				case apicesCommon::EDIT_MODE_FIRST:
 				case apicesCommon::EDIT_MODE_SECOND:
 					for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
-						if (nixExpander->getChannel1PortConnected(knob) ||
-							nixExpander->getChannel1PortChanged(knob)) {
-							processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
-
-							nixExpander->setChannel1PortChanged(knob, false);
-						}
-
-						if (nixExpander->getChannel2PortConnected(knob) ||
-							nixExpander->getChannel2PortChanged(knob)) {
-							processors[1].set_parameter(knob, expanderModulatedValues2[knob]);
-
-							nixExpander->setChannel2PortChanged(knob, false);
-						}
+						processors[0].set_parameter(knob, expanderModulatedValues1[knob]);
+						processors[1].set_parameter(knob, expanderModulatedValues2[knob]);
 					}
 
 					if (bIsLightsTurn) {

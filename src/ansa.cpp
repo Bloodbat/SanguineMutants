@@ -13,12 +13,6 @@ Ansa::Ansa() {
             string::f("Expert channel 2 parameter %d CV", functionNumber), "%", 0.f, 100.f);
         configInput(INPUT_PARAM_CV_1 + parameter + apicesCommon::kChannel2Offset,
             string::f("Expert channel 2 parameter %d", functionNumber));
-
-        expanderPorts1Changed[parameter] = false;
-        expanderPorts2Changed[parameter] = false;
-
-        expanderPorts1Connected[parameter] = false;
-        expanderPorts2Connected[parameter] = false;
     }
 }
 
@@ -43,16 +37,6 @@ void Ansa::onExpanderChange(const ExpanderChangeEvent& e) {
         }
     }
     Module::onExpanderChange(e);
-}
-
-void Ansa::onPortChange(const PortChangeEvent& e) {
-    if (e.portId < INPUT_PARAM_CV_CHANNEL_2_1) {
-        setChannel1PortConnected(e.portId, e.connecting);
-    } else {
-        setChannel2PortConnected(e.portId - INPUT_PARAM_CV_CHANNEL_2_1, e.connecting);
-    }
-
-    Module::onPortChange(e);
 }
 
 struct AnsaWidget : SanguineModuleWidget {
