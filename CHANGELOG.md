@@ -37,6 +37,8 @@ when a patch is loaded.
 
 - Plugin: performance tweaks.
 
+- Plugin: revert event driven cable detection.
+
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
 - Vimina: reset module logic when disconnecting clock input.
