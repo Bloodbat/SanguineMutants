@@ -144,6 +144,9 @@ struct Vimina : SanguineModule {
 
 		bool resetRequests[vimina::kMaxModuleSections] = {};
 
+		bResetConnected = inputs[INPUT_RESET].isConnected();
+		bClockConnected = inputs[INPUT_CLOCK].isConnected();
+
 		SectionFunctions functionSection1 =
 			static_cast<SectionFunctions>(params[PARAM_MODE_1].getValue());
 		SectionFunctions functionSection2 =
@@ -571,13 +574,8 @@ struct Vimina : SanguineModule {
 	void onPortChange(const PortChangeEvent& e) override {
 		if (e.type == Port::INPUT) {
 			switch (e.portId) {
-			case INPUT_RESET:
-				bResetConnected = e.connecting;
-				break;
 			case INPUT_CLOCK:
-				bClockConnected = e.connecting;
-
-				if (!bClockConnected) {
+				if (!e.connecting) {
 					init();
 				}
 			default:
