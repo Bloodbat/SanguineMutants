@@ -15,7 +15,8 @@ without the backticks.
 
 ### Reticula
 
-- A topographic drum sequencer based on Mutable Instruments' Grids, with capabilities exclusive to Sanguine Mutants.
+- A topographic drum sequencer based on Mutable Instruments' Grids, with 
+capabilities exclusive to Sanguine Mutants.
 
 ## Fixes
 
@@ -29,7 +30,8 @@ without the backticks.
 
 - Explorator: Sanguine white noise model.
 
-- Marmora: ability to optionally generate and use different random seeds when a patch is loaded.
+- Marmora: ability to optionally generate and use different random seeds 
+when a patch is loaded.
 
 ## Changes
 
