@@ -274,6 +274,11 @@ struct Fluctus : SanguineModule {
 	void process(const ProcessArgs& args) override {
 		channelCount = std::max(std::max(inputs[INPUT_LEFT].getChannels(), inputs[INPUT_RIGHT].getChannels()), 1);
 
+		bModeConnected = inputs[INPUT_MODE].isConnected();
+		bRightInputConnected = inputs[INPUT_RIGHT].isConnected();
+		connectedOutputs[OUTPUT_LEFT] = outputs[OUTPUT_LEFT].isConnected();
+		connectedOutputs[OUTPUT_RIGHT] = outputs[OUTPUT_RIGHT].isConnected();
+
 		if (displayChannel >= channelCount) {
 			displayChannel = channelCount - 1;
 		}
@@ -752,29 +757,6 @@ struct Fluctus : SanguineModule {
 			lights[LIGHT_STEREO].setBrightnessSmooth(params[PARAM_STEREO].getValue() *
 				kSanguineButtonLightValue, sampleTime);
 		} // lightsDivider
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		switch (e.type) {
-		case Port::INPUT:
-			switch (e.portId) {
-			case INPUT_MODE:
-				bModeConnected = e.connecting;
-				break;
-
-			case INPUT_RIGHT:
-				bRightInputConnected = e.connecting;
-				break;
-
-			default:
-				break;
-			}
-			break;
-
-		case Port::OUTPUT:
-			connectedOutputs[e.portId] = e.connecting;
-			break;
-		}
 	}
 
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
