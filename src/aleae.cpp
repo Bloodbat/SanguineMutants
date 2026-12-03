@@ -53,8 +53,6 @@ struct Aleae : SanguineModule {
 
 	aleae::RollModes rollModes[aleae::kMaxModuleSections] = { aleae::ROLL_DIRECT, aleae::ROLL_DIRECT };
 	aleae::OutModes outModes[aleae::kMaxModuleSections] = { aleae::OUT_MODE_TRIGGER, aleae::OUT_MODE_TRIGGER };
-	bool outputsConnected[OUTPUTS_COUNT] = {};
-	bool bInput2Connected = false;
 
 	aleae::ActiveGates activeGates[aleae::kMaxModuleSections][PORT_MAX_CHANNELS] = {};
 
@@ -88,7 +86,7 @@ struct Aleae : SanguineModule {
 		bool bIsLightsTurn = lightsDivider.process();
 
 		// 2nd input is normalized to 1st.
-		if (!bInput2Connected) {
+		if (!inputs[INPUT_IN_2].isConnected()) {
 			sectionInputs[1] = &inputs[INPUT_IN_1];
 		} else {
 			sectionInputs[1] = &inputs[INPUT_IN_2];
@@ -181,24 +179,6 @@ struct Aleae : SanguineModule {
 			for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
 				lastRollResults[section][channel] = aleae::ROLL_HEADS;
 			}
-		}
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		switch (e.type) {
-		case Port::INPUT:
-			switch (e.portId) {
-			case INPUT_IN_2:
-				bInput2Connected = e.connecting;
-				break;
-			default:
-				break;
-			}
-			break;
-
-		case Port::OUTPUT:
-			outputsConnected[e.portId] = e.connecting;
-			break;
 		}
 	}
 
