@@ -91,8 +91,6 @@ struct Reticula : SanguineModule {
     bool bUseTapTempo = false;
     bool bWantSequencerResets = true;
 
-    bool bIsRunConnected = false;
-
     // Drum triggers.
     bool gateStates[kMaxDrumPorts];
 
@@ -227,13 +225,15 @@ struct Reticula : SanguineModule {
     void process(const ProcessArgs& args) override {
         using simd::float_4;
 
+        bUseExternalClock = inputs[INPUT_EXTERNAL_CLOCK].isConnected();
+
         if (runMode == reticula::MODE_TRIGGER) {
             if (btRun.process(params[PARAM_RUN].getValue()) ||
                 stRun.process(inputs[INPUT_RUN].getVoltage())) {
                 bIsModuleRunning = !bIsModuleRunning;
             }
         } else {
-            if (bIsRunConnected) {
+            if (inputs[INPUT_RUN].isConnected()) {
                 bIsModuleRunning = inputs[INPUT_RUN].getVoltage() >= 1.f;
             } else {
                 if (btRun.process(params[PARAM_RUN].getValue())) {
@@ -502,23 +502,6 @@ struct Reticula : SanguineModule {
         params[PARAM_SD_DENSITY].setValue(random::uniform());
         params[PARAM_HH_DENSITY].setValue(random::uniform());
         params[PARAM_SWING].setValue(random::uniform());
-    }
-
-    void onPortChange(const PortChangeEvent& e) override {
-        if (e.type == Port::INPUT) {
-            switch (e.portId) {
-            case INPUT_RUN:
-                bIsRunConnected = e.connecting;
-                break;
-
-            case INPUT_EXTERNAL_CLOCK:
-                bUseExternalClock = e.connecting;
-                break;
-
-            default:
-                break;
-            }
-        }
     }
 
     void onAdd(const AddEvent& e) override {
