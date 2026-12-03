@@ -101,6 +101,10 @@ struct Velamina : SanguineModule {
 			float knobOffset = params[PARAM_OFFSET_1 + channel].getValue();
 			float knobResponse = params[PARAM_RESPONSE_1 + channel].getValue();
 
+			signalInputsConnected[channel] = inputs[INPUT_IN_1 + channel].isConnected();
+			cvInputsConnected[channel] = inputs[INPUT_CV_1 + channel].isConnected();
+			outputsConnected[channel] = outputs[OUTPUT_1 + channel].isConnected();
+
 			for (int polyChannel = 0; polyChannel < polyChannelCount; polyChannel += 4) {
 				int currentChannel = polyChannel >> 2;
 
@@ -185,50 +189,6 @@ struct Velamina : SanguineModule {
 					lights[(LIGHT_GAIN_1 + channelLight) + 1].setBrightnessSmooth(rescaledLight, sampleTime);
 				}
 			}
-		}
-	}
-
-	void onPortChange(const PortChangeEvent& e) override {
-		switch (e.type) {
-		case Port::INPUT:
-			switch (e.portId) {
-			case INPUT_IN_1:
-				signalInputsConnected[0] = e.connecting;
-				break;
-
-			case INPUT_IN_2:
-				signalInputsConnected[1] = e.connecting;
-				break;
-
-			case INPUT_IN_3:
-				signalInputsConnected[2] = e.connecting;
-				break;
-
-			case INPUT_IN_4:
-				signalInputsConnected[3] = e.connecting;
-				break;
-
-			case INPUT_CV_1:
-				cvInputsConnected[0] = e.connecting;
-				break;
-
-			case INPUT_CV_2:
-				cvInputsConnected[1] = e.connecting;
-				break;
-
-			case INPUT_CV_3:
-				cvInputsConnected[2] = e.connecting;
-				break;
-
-			case INPUT_CV_4:
-				cvInputsConnected[3] = e.connecting;
-				break;
-			}
-			break;
-
-		case Port::OUTPUT:
-			outputsConnected[e.portId] = e.connecting;
-			break;
 		}
 	}
 
