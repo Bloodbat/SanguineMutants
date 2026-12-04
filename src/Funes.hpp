@@ -113,4 +113,6 @@ namespace funes {
   static const int kLightsFrequency = 16;
 
   static const int kModelLightsCount = 8;
+
+  static const int kBufferSize = 50176;
 }
