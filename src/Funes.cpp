@@ -77,7 +77,7 @@ struct Funes : SanguineModule {
 	sanguineplaits::Modulations modulations[PORT_MAX_CHANNELS];
 	sanguineplaits::UserData userData;
 	// Hardware uses 16384; but new chords crash Rack on mode change if left as such.
-	char sharedBuffers[PORT_MAX_CHANNELS][funes::kBufferSize] = {};
+	uint8_t sharedBuffers[PORT_MAX_CHANNELS][funes::kBufferSize] = {};
 
 	float triPhase = 0.f;
 	float lastModelVoltage = 0.f;
