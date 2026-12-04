@@ -83,7 +83,7 @@ struct FunesMk2 : SanguineModule {
     sanguineplaits::Modulations modulations[PORT_MAX_CHANNELS] = {};
     sanguineplaits::UserData userDatas[PORT_MAX_CHANNELS];
     // Hardware uses 16384; but new chords crash Rack on mode change if left as such.
-    uint8_t sharedBuffers[PORT_MAX_CHANNELS][50176] = {};
+    uint8_t sharedBuffers[PORT_MAX_CHANNELS][funes::kBufferSize] = {};
 
     int jitteredLightsFrequency;
 
@@ -219,7 +219,7 @@ struct FunesMk2 : SanguineModule {
         configOutput(OUTPUT_AUX, "Auxiliary");
 
         for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-            sanguinestmlib::BufferAllocator allocator(sharedBuffers[channel], sizeof(sharedBuffers[channel]));
+            sanguinestmlib::BufferAllocator allocator(sharedBuffers[channel], funes::kBufferSize);
             voices[channel].Init(&allocator, &userDatas[channel]);
 
             octaveQuantizers[channel].Init(9, 0.01f, false);
