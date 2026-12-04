@@ -9,7 +9,7 @@ Just type:
 
 without the backticks.
 
-# Next version
+# 2.8.1
 
 ## New Modules
 
