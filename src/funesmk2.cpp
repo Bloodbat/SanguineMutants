@@ -170,6 +170,10 @@ struct FunesMk2 : SanguineModule {
     float voltagesFrequency[PORT_MAX_CHANNELS] = {};
     float voltagesTrigger[PORT_MAX_CHANNELS] = {};
 
+    float_4 voltagesOut;
+    float_4 voltagesAux;
+    float_4 inVoltages;
+
     FunesMk2() {
         config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
 
@@ -281,7 +285,6 @@ struct FunesMk2 : SanguineModule {
 
         if (drbOutputBuffers.empty()) {
             simd::int32_4 int32Voltages;
-            float_4 inVoltages;
 
             for (int channel = 0; channel < channelCount; channel += 4) {
                 if (!bChordBankConnected) {
@@ -499,10 +502,14 @@ struct FunesMk2 : SanguineModule {
             for (int channel = 0; channel < channelCount; channel += 4) {
                 currentSample = channel << 1;
                 // Inverting op-amp on outputs
-                float_4 voltagesOut = { -outputFrames.samples[currentSample], -outputFrames.samples[currentSample + 2],
-                    -outputFrames.samples[currentSample + 4], -outputFrames.samples[currentSample + 6] };
-                float_4 voltagesAux = { -outputFrames.samples[currentSample + 1], -outputFrames.samples[currentSample + 3],
-                     -outputFrames.samples[currentSample + 5], -outputFrames.samples[currentSample + 7] };
+                voltagesOut[0] = -outputFrames.samples[currentSample];
+                voltagesOut[1] = -outputFrames.samples[currentSample + 2];
+                voltagesOut[2] = -outputFrames.samples[currentSample + 4];
+                voltagesOut[3] = -outputFrames.samples[currentSample + 6];
+                voltagesAux[0] = -outputFrames.samples[currentSample + 1];
+                voltagesOut[1] = -outputFrames.samples[currentSample + 3];
+                voltagesOut[2] = -outputFrames.samples[currentSample + 5];
+                voltagesOut[3] = -outputFrames.samples[currentSample + 7];
                 voltagesOut *= 5.f;
                 voltagesAux *= 5.f;
 
