@@ -78,7 +78,18 @@ namespace sanguineplaits {
         }
         sorted_ratios_[i] = r;
       }
-      std::sort(&sorted_ratios_[0], &sorted_ratios_[kChordNumNotes]);
+      /*
+      A four-input sorting network. std::sort here went through introsort
+      and insertion sort (with a memmove) on every call, and Helix calls this
+      on every block. The sorted order of four floats is unique, so the result
+      is identical.
+      */
+      float* s = sorted_ratios_;
+      CompareSwap(&s[0], &s[1]);
+      CompareSwap(&s[2], &s[3]);
+      CompareSwap(&s[0], &s[2]);
+      CompareSwap(&s[1], &s[3]);
+      CompareSwap(&s[1], &s[2]);
     }
 
     /*
@@ -119,6 +130,14 @@ namespace sanguineplaits {
     }
 
   private:
+    static inline void CompareSwap(float* a, float* b) {
+      if (*b < *a) {
+        const float t = *a;
+        *a = *b;
+        *b = t;
+      }
+    }
+
     sanguinestmlib::HysteresisQuantizer2 chord_index_quantizer_[kNumChordSetOpts];
 
     uint8_t chord_set_option_;
