@@ -4,3 +4,9 @@ dist
 plugin.dll
 *.so
 .DS_Store
+/.vscode/
+/.settings/
+*.code-workspace
+/.cproject
+/.project
+/compile_commands.json
