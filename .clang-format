@@ -1,0 +1,7 @@
+BasedOnStyle: Microsoft
+BreakBeforeBraces: Attach
+UseTab: ForIndentation
+ColumnLimit: 100
+PointerAlignment: Left
+AlignAfterOpenBracket: false
+AlignOperands: DontAlign
