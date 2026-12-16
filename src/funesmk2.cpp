@@ -272,7 +272,7 @@ struct FunesMk2 : SanguineModule {
 
             const float fineTune = params[PARAM_FREQUENCY_ROOT].getValue() / 4.f;
 
-            float inVoltage;
+            float inVoltage = 0.f;
 
             float voltageLpgColor;
             float voltageLpgDecay;
@@ -325,65 +325,47 @@ struct FunesMk2 : SanguineModule {
                 if (!bLpgColorConnected) {
                     voltageLpgColor = knobLpgColor;
                 } else {
-                    inVoltage = inputs[INPUT_LPG_COLOR].getPolyVoltage(channel);
-                    inVoltage /= 5.f;
-                    inVoltage *= attenLpgColor;
-                    inVoltage += knobLpgColor;
-                    inVoltage = clamp(inVoltage, 0.f, 1.f);
-                    voltageLpgColor = inVoltage;
+                    voltageLpgColor = inputs[INPUT_LPG_COLOR].getPolyVoltage(channel);
+                    voltageLpgColor /= 5.f;
+                    voltageLpgColor *= attenLpgColor;
+                    voltageLpgColor += knobLpgColor;
+                    voltageLpgColor = clamp(inVoltage, 0.f, 1.f);
                 }
 
                 if (!bLpgDecayConnected) {
                     voltageLpgDecay = knobLpgDecay;
                 } else {
-                    inVoltage = inputs[INPUT_LPG_DECAY].getPolyVoltage(channel);
-                    inVoltage /= 5.f;
-                    inVoltage *= attenLpgDecay;
-                    inVoltage += knobLpgDecay;
-                    inVoltage = clamp(inVoltage, 0.f, 1.f);
-                    voltageLpgDecay = inVoltage;
+                    voltageLpgDecay = inputs[INPUT_LPG_DECAY].getPolyVoltage(channel);
+                    voltageLpgDecay /= 5.f;
+                    voltageLpgDecay *= attenLpgDecay;
+                    voltageLpgDecay += knobLpgDecay;
+                    voltageLpgDecay = clamp(inVoltage, 0.f, 1.f);
                 }
 
-                inVoltage = inputs[INPUT_MODEL].getPolyVoltage(channel);
-                inVoltage /= 5.f;
-                voltageModel = inVoltage;
-
-                inVoltage = inputs[INPUT_AUX_CROSSFADE].getPolyVoltage(channel);
-                inVoltage /= 5.f;
-                voltageAuxCrossfade = inVoltage;
-
-                inVoltage = inputs[INPUT_HARMONICS].getPolyVoltage(channel);
-                inVoltage /= 5.f;
-                inVoltage *= attenHarmonics;
-                voltageHarmonics = inVoltage;
-
-                inVoltage = inputs[INPUT_TIMBRE].getPolyVoltage(channel);
-                inVoltage /= 8.f;
-                voltageTimbre = inVoltage;
-
-                inVoltage = inputs[INPUT_MORPH].getPolyVoltage(channel);
-                inVoltage /= 8.f;
-                voltageMorph = inVoltage;
-
-                inVoltage = inputs[INPUT_LEVEL].getPolyVoltage(channel);
-                inVoltage /= 8.f;
-                voltageLevel = inVoltage;
-
-                inVoltage = inputs[INPUT_HOLD_MODULATIONS].getPolyVoltage(channel);
-                voltageHoldModulations = inVoltage;
-
-                inVoltage = inputs[INPUT_NOTE].getPolyVoltage(channel);
-                inVoltage *= 12.f;
-                voltageNote = inVoltage;
-
-                inVoltage = inputs[INPUT_FREQUENCY].getPolyVoltage(channel);
-                inVoltage *= 6.f;
-                voltageFrequency = inVoltage;
-
+                voltageModel = inputs[INPUT_MODEL].getPolyVoltage(channel);
+                voltageAuxCrossfade = inputs[INPUT_AUX_CROSSFADE].getPolyVoltage(channel);
+                voltageHarmonics = inputs[INPUT_HARMONICS].getPolyVoltage(channel);
+                voltageTimbre = inputs[INPUT_TIMBRE].getPolyVoltage(channel);
+                voltageMorph = inputs[INPUT_MORPH].getPolyVoltage(channel);
+                voltageLevel = inputs[INPUT_LEVEL].getPolyVoltage(channel);
+                voltageHoldModulations = inputs[INPUT_HOLD_MODULATIONS].getPolyVoltage(channel);
+                voltageNote = inputs[INPUT_NOTE].getPolyVoltage(channel);
+                voltageFrequency = inputs[INPUT_FREQUENCY].getPolyVoltage(channel);
                 // Triggers at around 0.7 V
-                inVoltage = inputs[INPUT_TRIGGER].getPolyVoltage(channel);
-                inVoltage /= 3.f;
-                voltageTrigger = inVoltage;
+                voltageTrigger = inputs[INPUT_TRIGGER].getPolyVoltage(channel);
+
+                voltageModel /= 5.f;
+                voltageAuxCrossfade /= 5.f;
+                voltageHarmonics /= 5.f;
+                voltageTimbre /= 8.f;
+                voltageMorph /= 8.f;
+                voltageLevel /= 8.f;
+                // Triggers at around 0.7 V
+                voltageTrigger /= 3.f;
+
+                voltageHarmonics *= attenHarmonics;
+                voltageNote *= 12.f;
+                voltageFrequency *= 6.f;
 
                 // Switch models.
                 if (selectedModel != static_cast<int32_t>(patches[channel].engine)) {
