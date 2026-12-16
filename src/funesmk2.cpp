@@ -18,8 +18,6 @@
 #include "Funes.hpp"
 #include "funesmk2.hpp"
 
-using simd::float_4;
-
 struct FunesMk2 : SanguineModule {
     enum ParamIds {
         PARAM_MODEL,
@@ -99,9 +97,8 @@ struct FunesMk2 : SanguineModule {
 
     int32_t selectedChordBank = 0;
     int32_t knobModel = 8;
+
     int32_t chordBanks[PORT_MAX_CHANNELS] = {};
-    int32_t auxSubOscillators[PORT_MAX_CHANNELS] = {};
-    int32_t selectedModels[PORT_MAX_CHANNELS] = {};
 
     funes::SuboscillatorModes suboscillatorModes[PORT_MAX_CHANNELS] = {};
 
@@ -157,18 +154,6 @@ struct FunesMk2 : SanguineModule {
     float attenMorph;
 
     float selectedSubOscillator = 0.f;
-    float voltagesLpgColor[PORT_MAX_CHANNELS] = {};
-    float voltagesLpgDecay[PORT_MAX_CHANNELS] = {};
-    float voltagesModel[PORT_MAX_CHANNELS] = {};
-    float voltagesHarmonics[PORT_MAX_CHANNELS] = {};
-    float voltagesAuxCrossfade[PORT_MAX_CHANNELS] = {};
-    float voltagesTimbre[PORT_MAX_CHANNELS] = {};
-    float voltagesMorph[PORT_MAX_CHANNELS] = {};
-    float voltagesLevel[PORT_MAX_CHANNELS] = {};
-    float voltagesHoldModulations[PORT_MAX_CHANNELS] = {};
-    float voltagesNote[PORT_MAX_CHANNELS] = {};
-    float voltagesFrequency[PORT_MAX_CHANNELS] = {};
-    float voltagesTrigger[PORT_MAX_CHANNELS] = {};
 
     FunesMk2() {
         config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
@@ -234,6 +219,9 @@ struct FunesMk2 : SanguineModule {
         channelCount = std::max(std::max(inputs[INPUT_NOTE].getChannels(),
             inputs[INPUT_TRIGGER].getChannels()), 1);
 
+        outputs[OUTPUT_OUT].setChannels(channelCount);
+        outputs[OUTPUT_AUX].setChannels(channelCount);
+
         bFrequencyConnected = inputs[INPUT_FREQUENCY].isConnected();
         bLevelConnected = inputs[INPUT_LEVEL].isConnected();
         bTimbreConnected = inputs[INPUT_TIMBRE].isConnected();
@@ -280,126 +268,126 @@ struct FunesMk2 : SanguineModule {
         }
 
         if (drbOutputBuffers.empty()) {
-            simd::int32_4 int32Voltages;
-            float_4 inVoltages;
-
-            for (int channel = 0; channel < channelCount; channel += 4) {
-                if (!bChordBankConnected) {
-                    int32Voltages = selectedChordBank;
-                    int32Voltages.store(&chordBanks[channel]);
-                } else {
-                    inVoltages = inputs[INPUT_CHORD_BANK].getPolyVoltageSimd<float_4>(channel);
-                    inVoltages = simd::round(inVoltages);
-                    inVoltages = simd::clamp(inVoltages, 0.f, 2.f);
-
-                    int32Voltages = inVoltages;
-
-                    int32Voltages.store(&chordBanks[channel]);
-                }
-
-                if (!bAuxSuboscillatorConnected) {
-                    int32Voltages = static_cast<int32_t>(selectedSubOscillator);
-                    int32Voltages.store(&auxSubOscillators[channel]);
-                } else {
-                    inVoltages = inputs[INPUT_AUX_SUBOSCILLATOR].getPolyVoltageSimd<float_4>(channel);
-                    inVoltages = simd::round(inVoltages);
-                    inVoltages = simd::clamp(inVoltages, 0.f, 4.f);
-
-                    int32Voltages = inVoltages;
-
-                    int32Voltages.store(&auxSubOscillators[channel]);
-                }
-
-                if (bModelConnected && bNotesModelSelection) {
-                    inVoltages = inputs[INPUT_MODEL].getPolyVoltageSimd<float_4>(channel);
-                    inVoltages += 4.f;
-                    inVoltages *= 12.f;
-                    inVoltages = simd::round(inVoltages);
-                    inVoltages = simd::clamp(inVoltages, 0.f, 23.f);
-
-                    int32Voltages = inVoltages;
-                    int32Voltages.store(&selectedModels[channel]);
-                } else {
-                    int32Voltages = knobModel;
-                    int32Voltages.store(&selectedModels[channel]);
-                }
-
-                if (!bLpgColorConnected) {
-                    inVoltages = knobLpgColor;
-                    inVoltages.store(&voltagesLpgColor[channel]);
-                } else {
-                    inVoltages = inputs[INPUT_LPG_COLOR].getPolyVoltageSimd<float_4>(channel);
-                    inVoltages /= 5.f;
-                    inVoltages *= attenLpgColor;
-                    inVoltages += knobLpgColor;
-                    inVoltages = simd::clamp(inVoltages, 0.f, 1.f);
-                    inVoltages.store(&voltagesLpgColor[channel]);
-                }
-
-                if (!bLpgDecayConnected) {
-                    inVoltages = knobLpgDecay;
-                    inVoltages.store(&voltagesLpgDecay[channel]);
-                } else {
-                    inVoltages = inputs[INPUT_LPG_DECAY].getPolyVoltageSimd<float_4>(channel);
-                    inVoltages /= 5.f;
-                    inVoltages *= attenLpgDecay;
-                    inVoltages += knobLpgDecay;
-                    inVoltages = simd::clamp(inVoltages, 0.f, 1.f);
-                    inVoltages.store(&voltagesLpgDecay[channel]);
-                }
-
-                inVoltages = inputs[INPUT_MODEL].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 5.f;
-                inVoltages.store(&voltagesModel[channel]);
-
-                inVoltages = inputs[INPUT_AUX_CROSSFADE].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 5.f;
-                inVoltages.store(&voltagesAuxCrossfade[channel]);
-
-                inVoltages = inputs[INPUT_HARMONICS].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 5.f;
-                inVoltages *= attenHarmonics;
-                inVoltages.store(&voltagesHarmonics[channel]);
-
-                inVoltages = inputs[INPUT_TIMBRE].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 8.f;
-                inVoltages.store(&voltagesTimbre[channel]);
-
-                inVoltages = inputs[INPUT_MORPH].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 8.f;
-                inVoltages.store(&voltagesMorph[channel]);
-
-                inVoltages = inputs[INPUT_LEVEL].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 8.f;
-                inVoltages.store(&voltagesLevel[channel]);
-
-                inVoltages = inputs[INPUT_HOLD_MODULATIONS].getPolyVoltageSimd<float_4>(channel);
-                inVoltages.store(&voltagesHoldModulations[channel]);
-
-                inVoltages = inputs[INPUT_NOTE].getPolyVoltageSimd<float_4>(channel);
-                inVoltages *= 12.f;
-                inVoltages.store(&voltagesNote[channel]);
-
-                inVoltages = inputs[INPUT_FREQUENCY].getPolyVoltageSimd<float_4>(channel);
-                inVoltages *= 6.f;
-                inVoltages.store(&voltagesFrequency[channel]);
-
-                // Triggers at around 0.7 V
-                inVoltages = inputs[INPUT_TRIGGER].getPolyVoltageSimd<float_4>(channel);
-                inVoltages /= 3.f;
-                inVoltages.store(&voltagesTrigger[channel]);
-            }
-
             dsp::Frame<PORT_MAX_CHANNELS * 2> renderFrames[sanguineplaits::kBlockSize];
 
             const float fineTune = params[PARAM_FREQUENCY_ROOT].getValue() / 4.f;
 
+            float inVoltage;
+
+            float voltageLpgColor;
+            float voltageLpgDecay;
+            float voltageModel;
+            float voltageHarmonics;
+            float voltageAuxCrossfade;
+            float voltageTimbre;
+            float voltageMorph;
+            float voltageLevel;
+            float voltageHoldModulations;
+            float voltageNote;
+            float voltageFrequency;
+            float voltageTrigger;
+
+            int32_t auxSubOscillator;
+            int32_t selectedModel;
+
+            int32_t intVoltage;
+
             for (int channel = 0; channel < channelCount; ++channel) {
-                int selectedModel = static_cast<int>(selectedModels[channel]);
+                if (!bChordBankConnected) {
+                    chordBanks[channel] = selectedChordBank;
+                } else {
+                    inVoltage = inputs[INPUT_CHORD_BANK].getPolyVoltage(channel);
+                    intVoltage = round(inVoltage);
+                    intVoltage = clamp(intVoltage, 0, 2);
+                    chordBanks[channel] = intVoltage;
+                }
+
+                if (!bAuxSuboscillatorConnected) {
+                    auxSubOscillator = static_cast<int32_t>(selectedSubOscillator);
+                } else {
+                    inVoltage = inputs[INPUT_AUX_SUBOSCILLATOR].getPolyVoltage(channel);
+                    intVoltage = round(inVoltage);
+                    intVoltage = clamp(intVoltage, 0, 4);
+                    auxSubOscillator = intVoltage;
+                }
+
+                if (bModelConnected && bNotesModelSelection) {
+                    inVoltage = inputs[INPUT_MODEL].getPolyVoltage(channel);
+                    inVoltage += 4.f;
+                    inVoltage *= 12.f;
+                    intVoltage = round(inVoltage);
+                    intVoltage = clamp(intVoltage, 0, 23);
+                    selectedModel = intVoltage;
+                } else {
+                    selectedModel = knobModel;
+                }
+
+                if (!bLpgColorConnected) {
+                    voltageLpgColor = knobLpgColor;
+                } else {
+                    inVoltage = inputs[INPUT_LPG_COLOR].getPolyVoltage(channel);
+                    inVoltage /= 5.f;
+                    inVoltage *= attenLpgColor;
+                    inVoltage += knobLpgColor;
+                    inVoltage = clamp(inVoltage, 0.f, 1.f);
+                    voltageLpgColor = inVoltage;
+                }
+
+                if (!bLpgDecayConnected) {
+                    voltageLpgDecay = knobLpgDecay;
+                } else {
+                    inVoltage = inputs[INPUT_LPG_DECAY].getPolyVoltage(channel);
+                    inVoltage /= 5.f;
+                    inVoltage *= attenLpgDecay;
+                    inVoltage += knobLpgDecay;
+                    inVoltage = clamp(inVoltage, 0.f, 1.f);
+                    voltageLpgDecay = inVoltage;
+                }
+
+                inVoltage = inputs[INPUT_MODEL].getPolyVoltage(channel);
+                inVoltage /= 5.f;
+                voltageModel = inVoltage;
+
+                inVoltage = inputs[INPUT_AUX_CROSSFADE].getPolyVoltage(channel);
+                inVoltage /= 5.f;
+                voltageAuxCrossfade = inVoltage;
+
+                inVoltage = inputs[INPUT_HARMONICS].getPolyVoltage(channel);
+                inVoltage /= 5.f;
+                inVoltage *= attenHarmonics;
+                voltageHarmonics = inVoltage;
+
+                inVoltage = inputs[INPUT_TIMBRE].getPolyVoltage(channel);
+                inVoltage /= 8.f;
+                voltageTimbre = inVoltage;
+
+                inVoltage = inputs[INPUT_MORPH].getPolyVoltage(channel);
+                inVoltage /= 8.f;
+                voltageMorph = inVoltage;
+
+                inVoltage = inputs[INPUT_LEVEL].getPolyVoltage(channel);
+                inVoltage /= 8.f;
+                voltageLevel = inVoltage;
+
+                inVoltage = inputs[INPUT_HOLD_MODULATIONS].getPolyVoltage(channel);
+                voltageHoldModulations = inVoltage;
+
+                inVoltage = inputs[INPUT_NOTE].getPolyVoltage(channel);
+                inVoltage *= 12.f;
+                voltageNote = inVoltage;
+
+                inVoltage = inputs[INPUT_FREQUENCY].getPolyVoltage(channel);
+                inVoltage *= 6.f;
+                voltageFrequency = inVoltage;
+
+                // Triggers at around 0.7 V
+                inVoltage = inputs[INPUT_TRIGGER].getPolyVoltage(channel);
+                inVoltage /= 3.f;
+                voltageTrigger = inVoltage;
 
                 // Switch models.
-                if (selectedModel != patches[channel].engine) {
-                    patches[channel].engine = selectedModel;
+                if (selectedModel != static_cast<int32_t>(patches[channel].engine)) {
+                    patches[channel].engine = static_cast<int>(selectedModel);
                 }
 
                 // Update patches
@@ -425,41 +413,41 @@ struct FunesMk2 : SanguineModule {
                 patches[channel].harmonics = knobHarmonics;
                 patches[channel].timbre = knobTimbre;
                 patches[channel].morph = knobMorph;
-                patches[channel].lpg_colour = voltagesLpgColor[channel];
-                patches[channel].decay = voltagesLpgDecay[channel];
+                patches[channel].lpg_colour = voltageLpgColor;
+                patches[channel].decay = voltageLpgDecay;
                 patches[channel].frequency_modulation_amount = attenFm;
                 patches[channel].timbre_modulation_amount = attenTimbre;
                 patches[channel].morph_modulation_amount = attenMorph;
                 patches[channel].chordBank = static_cast<uint8_t>(chordBanks[channel]);
                 patches[channel].auxCrossfade = knobAuxCrossfade;
-                suboscillatorModes[channel] = static_cast<funes::SuboscillatorModes>(auxSubOscillators[channel]);
+                suboscillatorModes[channel] = static_cast<funes::SuboscillatorModes>(auxSubOscillator);
                 bIsSubOscillatorOctave = suboscillatorModes[channel] > funes::SUBOSCILLATOR_SINE;
                 patches[channel].auxSuboscillatorWave = bIsSubOscillatorOctave ? funes::SUBOSCILLATOR_SINE :
                     suboscillatorModes[channel];
                 patches[channel].auxSuboscillatorOctave = (suboscillatorModes[channel] - 2) * bIsSubOscillatorOctave;
 
                 holdModulations[channel] = bWantHoldModulations |
-                    (voltagesHoldModulations[channel] >= 1.f);
+                    (voltageHoldModulations >= 1.f);
                 patches[channel].wantHoldModulations = holdModulations[channel];
 
                 // Render output buffer for each channel.
 
                 // Construct modulations.
                 if (!bNotesModelSelection) {
-                    modulations[channel].engine = voltagesModel[channel];
+                    modulations[channel].engine = voltageModel;
                 }
 
-                modulations[channel].harmonics = voltagesHarmonics[channel];
-                modulations[channel].auxCrossfade = voltagesAuxCrossfade[channel];
+                modulations[channel].harmonics = voltageHarmonics;
+                modulations[channel].auxCrossfade = voltageAuxCrossfade;
 
-                modulations[channel].timbre = voltagesTimbre[channel];
-                modulations[channel].morph = voltagesMorph[channel];
-                modulations[channel].level = voltagesLevel[channel];
+                modulations[channel].timbre = voltageTimbre;
+                modulations[channel].morph = voltageMorph;
+                modulations[channel].level = voltageLevel;
 
-                modulations[channel].note = voltagesNote[channel];
-                modulations[channel].frequency = voltagesFrequency[channel];
+                modulations[channel].note = voltageNote;
+                modulations[channel].frequency = voltageFrequency;
 
-                modulations[channel].trigger = voltagesTrigger[channel];
+                modulations[channel].trigger = voltageTrigger;
 
                 modulations[channel].frequency_patched = bFrequencyConnected;
                 modulations[channel].level_patched = bLevelConnected;
@@ -495,24 +483,23 @@ struct FunesMk2 : SanguineModule {
         // Set output
         if (!drbOutputBuffers.empty()) {
             dsp::Frame<PORT_MAX_CHANNELS * 2> outputFrames = drbOutputBuffers.shift();
-            int currentSample;
-            for (int channel = 0; channel < channelCount; channel += 4) {
-                currentSample = channel << 1;
-                // Inverting op-amp on outputs
-                float_4 voltagesOut = { -outputFrames.samples[currentSample], -outputFrames.samples[currentSample + 2],
-                    -outputFrames.samples[currentSample + 4], -outputFrames.samples[currentSample + 6] };
-                float_4 voltagesAux = { -outputFrames.samples[currentSample + 1], -outputFrames.samples[currentSample + 3],
-                     -outputFrames.samples[currentSample + 5], -outputFrames.samples[currentSample + 7] };
-                voltagesOut *= 5.f;
-                voltagesAux *= 5.f;
 
-                outputs[OUTPUT_OUT].setVoltageSimd(voltagesOut, channel);
-                outputs[OUTPUT_AUX].setVoltageSimd(voltagesAux, channel);
+            float voltageOut;
+            float voltageAux;
+
+            int currentChannel;
+            for (int channel = 0; channel < channelCount; ++channel) {
+                currentChannel = channel * 2;
+                voltageOut = -outputFrames.samples[currentChannel];
+                voltageAux = -outputFrames.samples[currentChannel + 1];
+
+                voltageOut *= 5.f;
+                voltageAux *= 5.f;
+
+                outputs[OUTPUT_OUT].setVoltage(voltageOut, channel);
+                outputs[OUTPUT_AUX].setVoltage(voltageAux, channel);
             }
         }
-
-        outputs[OUTPUT_OUT].setChannels(channelCount);
-        outputs[OUTPUT_AUX].setChannels(channelCount);
 
         // Update model text, custom data lights, chord bank light and frequency mode every 16 samples only.
         if (lightsDivider.process()) {
