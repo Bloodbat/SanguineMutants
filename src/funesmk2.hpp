@@ -27,7 +27,8 @@ static const sanguineCommonCode::RGBLightColor lightColors[24]{
     {0.625, 0, 0.625},
     {0.75, 0.1111111111, 0.75},
     {0.875, 0.2222222222, 0.875},
-    {0.1, 0.4444444444, 1}};
+    {0.1, 0.4444444444, 1},
+};
 
 static const std::string kUserDataFileName = "userdata%lld_%d.funesbin";
 } // namespace funesmk2

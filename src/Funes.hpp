@@ -15,17 +15,13 @@ static const std::string displayLabels[24] = {
 };
 
 static const std::vector<std::string> frequencyModeLabels = {
-    "LFO mode",
-    "C0 +/- 7 semitones",
-    "C1 +/- 7 semitones",
-    "C2 +/- 7 semitones",
-    "C3 +/- 7 semitones",
-    "C4 +/- 7 semitones",
-    "C5 +/- 7 semitones",
-    "C6 +/- 7 semitones",
-    "C7 +/- 7 semitones",
-    "Octaves",
-    "C0 to C8"};
+    "LFO mode",           "C0 +/- 7 semitones",
+    "C1 +/- 7 semitones", "C2 +/- 7 semitones",
+    "C3 +/- 7 semitones", "C4 +/- 7 semitones",
+    "C5 +/- 7 semitones", "C6 +/- 7 semitones",
+    "C7 +/- 7 semitones", "Octaves",
+    "C0 to C8",
+};
 
 static const std::vector<std::string> modelLabels = {
     "Classic waveshapes with filter",
@@ -51,10 +47,14 @@ static const std::vector<std::string> modelLabels = {
     "Modal resonator",
     "Analog bass drum",
     "Analog snare drum",
-    "Analog hi-hat"};
+    "Analog hi-hat",
+};
 
 static const std::vector<std::string> chordBankLabels = {
-    "Original", "Alternate 1 (Jon Butler)", "Alternate 2 (Joe McMullen)"};
+    "Original",
+    "Alternate 1 (Jon Butler)",
+    "Alternate 2 (Joe McMullen)",
+};
 
 enum SuboscillatorModes {
   SUBOSCILLATOR_OFF,
