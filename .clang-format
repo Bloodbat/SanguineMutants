@@ -5,3 +5,5 @@ ColumnLimit: 100
 PointerAlignment: Left
 AlignAfterOpenBracket: false
 AlignOperands: DontAlign
+ArrayInitializerAlignmentStyle: Left
+AllowShortEnumsOnASingleLine: false
