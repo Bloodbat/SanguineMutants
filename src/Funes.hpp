@@ -1,6 +1,7 @@
 #pragma once
 
-using namespace sanguineCommonCode;
+#include <string>
+#include <vector>
 
 namespace funes {
 static const char CUSTOM_DATA_FILENAME_FILTERS[] = "BIN (*.bin):bin, BIN";
