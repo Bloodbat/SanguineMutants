@@ -8,10 +8,30 @@ static const char CUSTOM_DATA_FILENAME_FILTERS[] = "BIN (*.bin):bin, BIN";
 static std::string customDataDir;
 
 static const std::string displayLabels[24] = {
-    "FLTRWAVE", "PHASDIST", "6 OP.FM1", "6 OP.FM2", "6 OP.FM3", "WAVETRRN",
-    "STRGMACH", "CHIPTUNE", "DUALWAVE", "WAVESHAP", "2 OP.FM",  "GRANFORM",
-    "HARMONIC", "WAVETABL", "CHORDS",   "VOWLSPCH", "GR.CLOUD", "FLT.NOIS",
-    "PRT.NOIS", "STG.MODL", "MODALRES", "BASSDRUM", "SNARDRUM", "HI-HAT",
+    "FLTRWAVE",
+    "PHASDIST",
+    "6 OP.FM1",
+    "6 OP.FM2",
+    "6 OP.FM3",
+    "WAVETRRN",
+    "STRGMACH",
+    "CHIPTUNE",
+    "DUALWAVE",
+    "WAVESHAP",
+    "2 OP.FM",
+    "GRANFORM",
+    "HARMONIC",
+    "WAVETABL",
+    "CHORDS",
+    "VOWLSPCH",
+    "GR.CLOUD",
+    "FLT.NOIS",
+    "PRT.NOIS",
+    "STG.MODL",
+    "MODALRES",
+    "BASSDRUM",
+    "SNARDRUM",
+    "HI-HAT",
 };
 
 static const std::vector<std::string> frequencyModeLabels = {
@@ -25,7 +45,8 @@ static const std::vector<std::string> frequencyModeLabels = {
     "C6 +/- 7 semitones",
     "C7 +/- 7 semitones",
     "Octaves",
-    "C0 to C8"};
+    "C0 to C8",
+};
 
 static const std::vector<std::string> modelLabels = {
     "Classic waveshapes with filter",
@@ -51,35 +72,43 @@ static const std::vector<std::string> modelLabels = {
     "Modal resonator",
     "Analog bass drum",
     "Analog snare drum",
-    "Analog hi-hat"};
+    "Analog hi-hat",
+};
 
 static const std::vector<std::string> chordBankLabels = {
-    "Original", "Alternate 1 (Jon Butler)", "Alternate 2 (Joe McMullen)"};
+    "Original",
+    "Alternate 1 (Jon Butler)",
+    "Alternate 2 (Joe McMullen)",
+};
 
 enum SuboscillatorModes {
-  SUBOSCILLATOR_OFF,
-  SUBOSCILLATOR_SQUARE,
-  SUBOSCILLATOR_SINE,
-  SUBOSCILLATOR_SINE_MINUS_ONE,
-  SUBOSCILLATOR_SINE_MINUS_TWO
+	SUBOSCILLATOR_OFF,
+	SUBOSCILLATOR_SQUARE,
+	SUBOSCILLATOR_SINE,
+	SUBOSCILLATOR_SINE_MINUS_ONE,
+	SUBOSCILLATOR_SINE_MINUS_TWO
 };
 
 enum FrequencyModes {
-  FM_LFO,
-  FM_C0,
-  FM_C1,
-  FM_C2,
-  FM_C3,
-  FM_C4,
-  FM_C5,
-  FM_C6,
-  FM_C7,
-  FM_OCTAVES,
-  FM_FULL
+	FM_LFO,
+	FM_C0,
+	FM_C1,
+	FM_C2,
+	FM_C3,
+	FM_C4,
+	FM_C5,
+	FM_C6,
+	FM_C7,
+	FM_OCTAVES,
+	FM_FULL
 };
 
 static const std::vector<std::string> suboscillatorLabels = {
-    "Off", "Square", "Sine", "Sine minus 1 octave", "Sine minus 2 octaves",
+    "Off",
+    "Square",
+    "Sine",
+    "Sine minus 1 octave",
+    "Sine minus 2 octaves",
 };
 
 static const int kLightsFrequency = 16;
