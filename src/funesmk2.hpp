@@ -3,7 +3,7 @@
 #include "sanguinecomponents.hpp"
 
 namespace funesmk2 {
-static const RGBLightColor lightColors[24]{
+static const sanguineCommonCode::RGBLightColor lightColors[24]{
     {0, 0, 1},
     {0, 0.142857142857143, 0.857142857142857},
     {0, 0.285714285714286, 0.714285714285714},
