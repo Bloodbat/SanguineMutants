@@ -33,30 +33,30 @@
 #include "plaits/dsp/oscillator/harmonic_oscillator.h"
 
 namespace sanguineplaits {
-    const int kHarmonicBatchSize = 12;
-    const int kNumHarmonics = 36;
-    const int kNumHarmonicOscillators = kNumHarmonics / kHarmonicBatchSize;
+const int kHarmonicBatchSize = 12;
+const int kNumHarmonics = 36;
+const int kNumHarmonicOscillators = kNumHarmonics / kHarmonicBatchSize;
 
-    class AdditiveEngine : public Engine {
-    public:
-        AdditiveEngine() {}
-        ~AdditiveEngine() {}
+class AdditiveEngine : public Engine {
+  public:
+	AdditiveEngine() {}
+	~AdditiveEngine() {}
 
-        virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-        virtual void Reset() override;
-        virtual void LoadUserData(const uint8_t* user_data) override {}
-        virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-            bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override {}
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
-    private:
-        void UpdateAmplitudes(float centroid, float slope, float bumps, float* amplitudes, const int* harmonic_indices,
-            size_t num_harmonics);
+  private:
+	void UpdateAmplitudes(float centroid, float slope, float bumps, float* amplitudes,
+		const int* harmonic_indices, size_t num_harmonics);
 
-        HarmonicOscillator<kHarmonicBatchSize> harmonic_oscillator_[kNumHarmonicOscillators];
+	HarmonicOscillator<kHarmonicBatchSize> harmonic_oscillator_[kNumHarmonicOscillators];
 
-        float* amplitudes_;
+	float* amplitudes_;
 
-        DISALLOW_COPY_AND_ASSIGN(AdditiveEngine);
-    };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_ADDITIVE_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(AdditiveEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_ADDITIVE_ENGINE_H_

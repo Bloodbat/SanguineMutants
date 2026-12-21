@@ -36,42 +36,43 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 
 namespace sanguineplaits {
-  class LowPassGate {
+class LowPassGate {
   public:
-    LowPassGate() {}
-    ~LowPassGate() {}
+	LowPassGate() {}
+	~LowPassGate() {}
 
-    void Init() {
-      previous_gain_ = 0.0f;
-      filter_.Init();
-    }
+	void Init() {
+		previous_gain_ = 0.0f;
+		filter_.Init();
+	}
 
-    void Process(float gain, float frequency, float hf_bleed, float* in_out, size_t size) {
-      sanguinestmlib::ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
-      filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(frequency, 0.4f);
-      while (size--) {
-        const float s = *in_out * gain_modulation.Next();
-        const float lp = filter_.Process<sanguinestmlib::FILTER_MODE_LOW_PASS>(s);
-        *in_out++ = lp + (s - lp) * hf_bleed;
-      }
-    }
+	void Process(float gain, float frequency, float hf_bleed, float* in_out, size_t size) {
+		sanguinestmlib::ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
+		filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(frequency, 0.4f);
+		while (size--) {
+			const float s = *in_out * gain_modulation.Next();
+			const float lp = filter_.Process<sanguinestmlib::FILTER_MODE_LOW_PASS>(s);
+			*in_out++ = lp + (s - lp) * hf_bleed;
+		}
+	}
 
-    void Process(float gain, float frequency, float hf_bleed, const float* in, short* out, size_t size, size_t stride) {
-      sanguinestmlib::ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
-      filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(frequency, 0.4f);
-      while (size--) {
-        const float s = *in++ * gain_modulation.Next();
-        const float lp = filter_.Process<sanguinestmlib::FILTER_MODE_LOW_PASS>(s);
-        *out = sanguinestmlib::Clip16(1 + static_cast<int32_t>(lp + (s - lp) * hf_bleed));
-        out += stride;
-      }
-    }
+	void Process(float gain, float frequency, float hf_bleed, const float* in, short* out,
+		size_t size, size_t stride) {
+		sanguinestmlib::ParameterInterpolator gain_modulation(&previous_gain_, gain, size);
+		filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(frequency, 0.4f);
+		while (size--) {
+			const float s = *in++ * gain_modulation.Next();
+			const float lp = filter_.Process<sanguinestmlib::FILTER_MODE_LOW_PASS>(s);
+			*out = sanguinestmlib::Clip16(1 + static_cast<int32_t>(lp + (s - lp) * hf_bleed));
+			out += stride;
+		}
+	}
 
   private:
-    float previous_gain_;
-    sanguinestmlib::Svf filter_;
+	float previous_gain_;
+	sanguinestmlib::Svf filter_;
 
-    DISALLOW_COPY_AND_ASSIGN(LowPassGate);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_FX_LOW_PASS_GATE_H_
+	DISALLOW_COPY_AND_ASSIGN(LowPassGate);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_FX_LOW_PASS_GATE_H_

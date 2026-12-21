@@ -33,44 +33,44 @@
 #include "plaits/dsp/oscillator/wavetable_oscillator.h"
 
 namespace sanguineplaits {
-  class WavetableEngine : public Engine {
+class WavetableEngine : public Engine {
   public:
-    WavetableEngine() {}
-    ~WavetableEngine() {}
+	WavetableEngine() {}
+	~WavetableEngine() {}
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
-    virtual void LoadUserData(const uint8_t* user_data) override;
-    virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-      bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override;
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
   private:
-    float ReadWave(int x, int y, int z, int phase_i, float phase_f);
+	float ReadWave(int x, int y, int z, int phase_i, float phase_f);
 
-    float phase_;
+	float phase_;
 
-    float x_pre_lp_;
-    float y_pre_lp_;
-    float z_pre_lp_;
+	float x_pre_lp_;
+	float y_pre_lp_;
+	float z_pre_lp_;
 
-    float x_lp_;
-    float y_lp_;
-    float z_lp_;
+	float x_lp_;
+	float y_lp_;
+	float z_lp_;
 
-    float previous_x_;
-    float previous_y_;
-    float previous_z_;
-    float previous_f0_;
+	float previous_x_;
+	float previous_y_;
+	float previous_z_;
+	float previous_f0_;
 
-    /*
-       Maps a (bank, X, Y) coordinate to a waveform index.
-       This allows all waveforms to be reshuffled by the user to create new maps.
-    */
-    const int16_t** wave_map_;
+	/*
+	Maps a (bank, X, Y) coordinate to a waveform index.
+	This allows all waveforms to be reshuffled by the user to create new maps.
+	*/
+	const int16_t** wave_map_;
 
-    Differentiator diff_out_;
+	Differentiator diff_out_;
 
-    DISALLOW_COPY_AND_ASSIGN(WavetableEngine);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_WAVETABLE_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(WavetableEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_WAVETABLE_ENGINE_H_

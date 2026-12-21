@@ -9,43 +9,43 @@
 #include "plaits/resources.h"
 
 namespace sanguineplaits {
-  class SquareOscillator {
+class SquareOscillator {
   public:
-    SquareOscillator() {}
-    ~SquareOscillator() {}
+	SquareOscillator() {}
+	~SquareOscillator() {}
 
-    void Init() {
-      phase_ = 0.0f;
-      frequency_ = 0.0f;
-    }
+	void Init() {
+		phase_ = 0.0f;
+		frequency_ = 0.0f;
+	}
 
-    void Render(float frequency, float* out, size_t size) {
-      if (frequency >= 0.5f) {
-        frequency = 0.5f;
-      }
-      sanguinestmlib::ParameterInterpolator fm(&frequency_, frequency, size);
+	void Render(float frequency, float* out, size_t size) {
+		if (frequency >= 0.5f) {
+			frequency = 0.5f;
+		}
+		sanguinestmlib::ParameterInterpolator fm(&frequency_, frequency, size);
 
-      while (size--) {
-        phase_ += fm.Next();
-        if (phase_ >= 1.0f) {
-          phase_ -= 1.0f;
-        }
+		while (size--) {
+			phase_ += fm.Next();
+			if (phase_ >= 1.0f) {
+				phase_ -= 1.0f;
+			}
 
-        if (phase_ < 0.5f) {
-          *out++ = 0.5f;
-        } else {
-          *out++ = -0.5f;
-        }
-      }
-    }
+			if (phase_ < 0.5f) {
+				*out++ = 0.5f;
+			} else {
+				*out++ = -0.5f;
+			}
+		}
+	}
 
-    // Oscillator state.
-    float phase_;
+	// Oscillator state.
+	float phase_;
 
-    // For interpolation of parameters.
-    float frequency_;
+	// For interpolation of parameters.
+	float frequency_;
 
-    DISALLOW_COPY_AND_ASSIGN(SquareOscillator);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_OSCILLATOR_SQUARE_OSCILLATOR_H_
+	DISALLOW_COPY_AND_ASSIGN(SquareOscillator);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_OSCILLATOR_SQUARE_OSCILLATOR_H_

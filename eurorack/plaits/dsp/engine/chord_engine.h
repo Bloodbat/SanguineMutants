@@ -35,31 +35,31 @@
 #include "plaits/dsp/oscillator/wavetable_oscillator.h"
 
 namespace sanguineplaits {
-    const int kChordNumHarmonics = 3;
+const int kChordNumHarmonics = 3;
 
-    class ChordEngine : public Engine {
-    public:
-        ChordEngine() {}
-        ~ChordEngine() {}
+class ChordEngine : public Engine {
+  public:
+	ChordEngine() {}
+	~ChordEngine() {}
 
-        virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-        virtual void Reset() override;
-        virtual void LoadUserData(const uint8_t* user_data) override {}
-        virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-            bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override {}
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
-    private:
-        void ComputeRegistration(float registration, float* amplitudes);
-        int ComputeChordInversion(float inversion, float* ratios, float* amplitudes);
+  private:
+	void ComputeRegistration(float registration, float* amplitudes);
+	int ComputeChordInversion(float inversion, float* ratios, float* amplitudes);
 
-        StringSynthOscillator divide_down_voice_[kChordNumVoices];
-        WavetableOscillator<128, 15> wavetable_voice_[kChordNumVoices];
-        ChordBank chords_;
+	StringSynthOscillator divide_down_voice_[kChordNumVoices];
+	WavetableOscillator<128, 15> wavetable_voice_[kChordNumVoices];
+	ChordBank chords_;
 
-        float morph_lp_;
-        float timbre_lp_;
+	float morph_lp_;
+	float timbre_lp_;
 
-        DISALLOW_COPY_AND_ASSIGN(ChordEngine);
-    };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_CHORD_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(ChordEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_CHORD_ENGINE_H_

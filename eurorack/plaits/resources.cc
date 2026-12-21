@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@
 #include "plaits/resources.h"
 
 namespace sanguineplaits {
-
+// clang-format off
   const uint8_t syx_bank_0[] = {
         99,     58,     99,     60,
         99,      0,      0,      0,
@@ -1060,6 +1060,7 @@ namespace sanguineplaits {
        117,    110,     99,    101,
         32,     52,     32,     32,
   };
+
   const uint8_t syx_bank_1[] = {
         95,     29,     20,     50,
         99,     95,      0,      0,
@@ -2086,6 +2087,7 @@ namespace sanguineplaits {
         68,     82,     77,     45,
         83,     78,     65,     82,
   };
+
   const uint8_t syx_bank_2[] = {
         97,     99,     85,     68,
         99,     99,      0,      0,
@@ -3113,7 +3115,6 @@ namespace sanguineplaits {
         77,     80,     69,     84,
   };
 
-
   const uint8_t* const fm_patches_table[] = {
     syx_bank_0,
     syx_bank_1,
@@ -3283,6 +3284,7 @@ namespace sanguineplaits {
      9.987954562e-01,  9.993223846e-01,  9.996988187e-01,  9.999247018e-01,
      1.000000000e+00,
   };
+
   const float lut_fm_frequency_quantizer[] = {
     -1.200000000e+01, -1.200000000e+01, -1.200000000e+01, -1.184000000e+01,
     -1.184000000e+01, -1.184000000e+01, -1.111000000e+01, -1.038000000e+01,
@@ -3318,6 +3320,7 @@ namespace sanguineplaits {
      3.525000000e+01,  3.600000000e+01,  3.600000000e+01,  3.600000000e+01,
      3.600000000e+01,  3.600000000e+01,
   };
+
   const float lut_fold[] = {
     -9.980545825e-01, -9.970653772e-01, -9.960649692e-01, -9.950532582e-01,
     -9.940301939e-01, -9.929957802e-01, -9.919500809e-01, -9.908932239e-01,
@@ -3449,6 +3452,7 @@ namespace sanguineplaits {
      9.940301939e-01,  9.950532582e-01,  9.960649692e-01,  9.970653772e-01,
      9.980545825e-01,  9.990327291e-01,  1.000000000e+00,  1.000000000e+00,
   };
+
   const float lut_fold_2[] = {
      1.000000000e+00,  9.992967758e-01,  9.985815484e-01,  9.978540078e-01,
      9.971138332e-01,  9.963606927e-01,  9.955942426e-01,  9.948141269e-01,
@@ -3599,6 +3603,7 @@ namespace sanguineplaits {
      1.048005353e+00,  1.183990632e+00,  1.457101344e+00,  2.000000000e+00,
      2.000000000e+00,
   };
+
   const float lut_svf_shift[] = {
      7.500000000e-01,  7.591880421e-01,  7.683455389e-01,  7.774424499e-01,
      7.864497239e-01,  7.953397451e-01,  8.040867240e-01,  8.126670211e-01,
@@ -3666,10 +3671,10 @@ namespace sanguineplaits {
      9.999998482e-01,  9.999998567e-01,  9.999998648e-01,  9.999998724e-01,
      9.999998795e-01,
   };
+  // clang-format om
   const float lut_4x_downsampler_fir[] = {
      2.442415000e-02,  9.297315000e-02,  1.671293800e-01,  2.154733200e-01,
   };
-
 
   const float* const lookup_table_table[] = {
     lut_sine,
@@ -3681,6 +3686,7 @@ namespace sanguineplaits {
     lut_4x_downsampler_fir,
   };
 
+  // clang-format off
   const int16_t lut_ws_inverse_tan[] = {
     -32767, -26872, -24921, -23661,
     -22748, -22047, -21486, -21026,
@@ -3748,6 +3754,7 @@ namespace sanguineplaits {
      22748,  23661,  24921,  26872,
      32767,
   };
+
   const int16_t lut_ws_inverse_sin[] = {
     -32767, -30921, -30153, -29561,
     -29060, -28617, -28215, -27843,
@@ -3815,6 +3822,7 @@ namespace sanguineplaits {
      29060,  29561,  30153,  30921,
      32767,
   };
+
   const int16_t lut_ws_linear[] = {
     -32767, -32511, -32255, -31999,
     -31743, -31487, -31231, -30975,
@@ -3882,6 +3890,7 @@ namespace sanguineplaits {
      31743,  31999,  32255,  32511,
      32767,
   };
+
   const int16_t lut_ws_bump[] = {
          0,    -36,   -150,   -348,
       -636,  -1017,  -1496,  -2074,
@@ -3949,6 +3958,7 @@ namespace sanguineplaits {
        636,    348,    150,     36,
          0,
   };
+
   const int16_t lut_ws_double_bump[] = {
      32767,  32745,  32678,  32567,
      32412,  32213,  31971,  31685,
@@ -4016,22 +4026,20 @@ namespace sanguineplaits {
     -32412, -32567, -32678, -32745,
     -32767,
   };
+// clang-format on
 
+const int16_t* const lookup_table_i16_table[] = {
+	lut_ws_inverse_tan,
+	lut_ws_inverse_sin,
+	lut_ws_linear,
+	lut_ws_bump,
+	lut_ws_double_bump,
+	lut_ws_double_bump,
+};
 
-  const int16_t* const lookup_table_i16_table[] = {
-    lut_ws_inverse_tan,
-    lut_ws_inverse_sin,
-    lut_ws_linear,
-    lut_ws_bump,
-    lut_ws_double_bump,
-    lut_ws_double_bump,
-  };
+const int32_t* const lookup_table_i32_table[] = {};
 
-
-
-  const int32_t* const lookup_table_i32_table[] = {
-  };
-
+// clang-format off
   const int8_t lut_lpc_excitation_pulse[] = {
          0,      0,      0,      0,
          1,      1,      1,      2,
@@ -4194,12 +4202,13 @@ namespace sanguineplaits {
         -1,     -1,     -1,      0,
          0,      0,      0,      0,
   };
+// clang-format on
 
+const int8_t* const lookup_table_i8_table[] = {
+	lut_lpc_excitation_pulse,
+};
 
-  const int8_t* const lookup_table_i8_table[] = {
-    lut_lpc_excitation_pulse,
-  };
-
+// clang-format off
   const int16_t wav_integrated_waves[] = {
     -20556, -20706, -20806, -20857,
     -20857, -20806, -20706, -20556,
@@ -10538,11 +10547,9 @@ namespace sanguineplaits {
       5839,   5240,   4578,   3843,
       3044,   2181,   1253,    261,
   };
+// clang-format on
 
-
-  const int16_t* const wavetables_table[] = {
-    wav_integrated_waves,
-  };
-
-
-}  // namespace sanguineplaits
+const int16_t* const wavetables_table[] = {
+	wav_integrated_waves,
+};
+} // namespace sanguineplaits

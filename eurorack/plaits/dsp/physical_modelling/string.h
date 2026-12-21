@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -39,59 +39,46 @@
 #include "plaits/dsp/physical_modelling/delay_line.h"
 
 namespace sanguineplaits {
+const size_t kDelayLineSize = 1024;
 
-  const size_t kDelayLineSize = 1024;
+enum StringNonLinearity {
+	STRING_NON_LINEARITY_CURVED_BRIDGE,
+	STRING_NON_LINEARITY_DISPERSION
+};
 
-  enum StringNonLinearity {
-    STRING_NON_LINEARITY_CURVED_BRIDGE,
-    STRING_NON_LINEARITY_DISPERSION
-  };
-
-  class String {
+class String {
   public:
-    String() {}
-    ~String() {}
+	String() {}
+	~String() {}
 
-    void Init(sanguinestmlib::BufferAllocator* allocator);
-    void Reset();
-    void Process(
-      float f0,
-      float non_linearity_amount,
-      float brightness,
-      float damping,
-      const float* in,
-      float* out,
-      size_t size);
+	void Init(sanguinestmlib::BufferAllocator* allocator);
+	void Reset();
+	void Process(float f0, float non_linearity_amount, float brightness, float damping,
+		const float* in, float* out, size_t size);
 
   private:
-    template<StringNonLinearity non_linearity>
-    void ProcessInternal(
-      float f0,
-      float non_linearity_amount,
-      float brightness,
-      float damping,
-      const float* in,
-      float* out,
-      size_t size);
+	template <StringNonLinearity non_linearity>
+	void ProcessInternal(float f0, float non_linearity_amount, float brightness, float damping,
+		const float* in, float* out, size_t size);
 
-    DelayLine<float, kDelayLineSize> string_;
-    DelayLine<float, kDelayLineSize / 4> stretch_;
+	DelayLine<float, kDelayLineSize> string_;
+	DelayLine<float, kDelayLineSize / 4> stretch_;
 
-    sanguinestmlib::Svf iir_damping_filter_;
-    sanguinestmlib::DCBlocker dc_blocker_;
+	sanguinestmlib::Svf iir_damping_filter_;
+	sanguinestmlib::DCBlocker dc_blocker_;
 
-    float delay_;
-    float dispersion_noise_;
-    float curved_bridge_;
+	float delay_;
+	float dispersion_noise_;
+	float curved_bridge_;
 
-    // Very crappy linear interpolation upsampler used for low pitches that
-    // do not fit the delay line. Rarely used.
-    float src_phase_;
-    float out_sample_[2];
+	/*
+	Very crappy linear interpolation upsampler used for low pitches that
+	do not fit the delay line. Rarely used.
+	*/
+	float src_phase_;
+	float out_sample_[2];
 
-    DISALLOW_COPY_AND_ASSIGN(String);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_PHYSICAL_MODELLING_STRING_H_
+	DISALLOW_COPY_AND_ASSIGN(String);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_PHYSICAL_MODELLING_STRING_H_

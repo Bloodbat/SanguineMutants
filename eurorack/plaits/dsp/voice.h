@@ -69,201 +69,207 @@
 #include "plaits/user_data.h"
 
 namespace sanguineplaits {
-  const int kMaxEngines = 24;
-  const int kMaxTriggerDelay = 8;
-  const int kTriggerDelay = 5;
+const int kMaxEngines = 24;
+const int kMaxTriggerDelay = 8;
+const int kTriggerDelay = 5;
 
-  class ChannelPostProcessor {
+class ChannelPostProcessor {
   public:
-    ChannelPostProcessor() {}
-    ~ChannelPostProcessor() {}
+	ChannelPostProcessor() {}
+	~ChannelPostProcessor() {}
 
-    void Init() {
-      lpg_.Init();
-      Reset();
-    }
+	void Init() {
+		lpg_.Init();
+		Reset();
+	}
 
-    void Reset() {
-      limiter_.Init();
-    }
+	void Reset() {
+		limiter_.Init();
+	}
 
-    void Process(float gain, bool bypass_lpg, float low_pass_gate_gain, float low_pass_gate_frequency,
-      float low_pass_gate_hf_bleed, float* in, short* out, size_t size, size_t stride) {
-      if (gain < 0.0f) {
-        limiter_.Process(-gain, in, size);
-      }
-      const float post_gain = (gain < 0.0f ? 1.0f : gain) * -32767.0f;
-      if (!bypass_lpg) {
-        lpg_.Process(post_gain * low_pass_gate_gain, low_pass_gate_frequency, low_pass_gate_hf_bleed, in, out, size, stride);
-      } else {
-        while (size--) {
-          *out = sanguinestmlib::Clip16(1 + static_cast<int32_t>(*in++ * post_gain));
-          out += stride;
-        }
-      }
-    }
+	void Process(float gain, bool bypass_lpg, float low_pass_gate_gain,
+		float low_pass_gate_frequency, float low_pass_gate_hf_bleed, float* in, short* out,
+		size_t size, size_t stride) {
+		if (gain < 0.0f) {
+			limiter_.Process(-gain, in, size);
+		}
+		const float post_gain = (gain < 0.0f ? 1.0f : gain) * -32767.0f;
+		if (!bypass_lpg) {
+			lpg_.Process(post_gain * low_pass_gate_gain, low_pass_gate_frequency,
+				low_pass_gate_hf_bleed, in, out, size, stride);
+		} else {
+			while (size--) {
+				*out = sanguinestmlib::Clip16(1 + static_cast<int32_t>(*in++ * post_gain));
+				out += stride;
+			}
+		}
+	}
 
   private:
-    sanguinestmlib::Limiter limiter_;
-    LowPassGate lpg_;
+	sanguinestmlib::Limiter limiter_;
+	LowPassGate lpg_;
 
-    DISALLOW_COPY_AND_ASSIGN(ChannelPostProcessor);
-  };
+	DISALLOW_COPY_AND_ASSIGN(ChannelPostProcessor);
+};
 
-  struct Patch {
-    float note;
-    float harmonics;
-    float timbre;
-    float morph;
-    float frequency_modulation_amount;
-    float timbre_modulation_amount;
-    float morph_modulation_amount;
+struct Patch {
+	float note;
+	float harmonics;
+	float timbre;
+	float morph;
+	float frequency_modulation_amount;
+	float timbre_modulation_amount;
+	float morph_modulation_amount;
 
-    int engine;
-    float decay;
-    float lpg_colour;
+	int engine;
+	float decay;
+	float lpg_colour;
 
-    /*
-      0 - Regular aux model.
-      1 - Square wave.
-      2 - Sine wave.
-    */
-    uint8_t auxSuboscillatorWave;
-    /*
-      0 - No octave shift.
-      1 - 1 octave down.
-      2 - 2 octaves down.
-    */
-    uint8_t auxSuboscillatorOctave;
+	/*
+	  0 - Regular aux model.
+	  1 - Square wave.
+	  2 - Sine wave.
+	*/
+	uint8_t auxSuboscillatorWave;
+	/*
+	  0 - No octave shift.
+	  1 - 1 octave down.
+	  2 - 2 octaves down.
+	*/
+	uint8_t auxSuboscillatorOctave;
 
-    float auxCrossfade;
+	float auxCrossfade;
 
-    /*
-     0 - Original chord set.
-     1 - Jon Butler chord set.
-     2 - Joe Mcmullen chord set.
-    */
-    uint8_t chordBank;
+	/*
+	 0 - Original chord set.
+	 1 - Jon Butler chord set.
+	 2 - Joe Mcmullen chord set.
+	*/
+	uint8_t chordBank;
 
-    /*
-      False - Don't hold params on trigger (original).
-      True - Hold Timbre, Morph, Harmo, Level, V/Oct CV modulations on trigger (not FM).
-    */
-    bool wantHoldModulations;
-  };
+	/*
+	  False - Don't hold params on trigger (original).
+	  True - Hold Timbre, Morph, Harmo, Level, V/Oct CV modulations on trigger (not FM).
+	*/
+	bool wantHoldModulations;
+};
 
-  struct Modulations {
-    float engine;
-    float note;
-    float frequency;
-    float harmonics;
-    float timbre;
-    float morph;
-    float trigger;
-    float level;
+struct Modulations {
+	float engine;
+	float note;
+	float frequency;
+	float harmonics;
+	float timbre;
+	float morph;
+	float trigger;
+	float level;
 
-    float auxCrossfade;
+	float auxCrossfade;
 
-    bool frequency_patched;
-    bool timbre_patched;
-    bool morph_patched;
-    bool trigger_patched;
-    bool level_patched;
-  };
+	bool frequency_patched;
+	bool timbre_patched;
+	bool morph_patched;
+	bool trigger_patched;
+	bool level_patched;
+};
 
-  class Voice {
+class Voice {
   public:
-    Voice() {}
-    ~Voice() {}
+	Voice() {}
+	~Voice() {}
 
-    struct Frame {
-      short out;
-      short aux;
-    };
+	struct Frame {
+		short out;
+		short aux;
+	};
 
-    void Init(sanguinestmlib::BufferAllocator* allocator, UserData* user_data);
-    void ReloadUserData() {
-      reload_user_data_ = true;
-    }
-    void Render(const Patch& patch, const Modulations& modulations, Frame* frames, size_t size);
-    inline int active_engine() const { return previous_engine_index_; }
+	void Init(sanguinestmlib::BufferAllocator* allocator, UserData* user_data);
+	void ReloadUserData() {
+		reload_user_data_ = true;
+	}
+	void Render(const Patch& patch, const Modulations& modulations, Frame* frames, size_t size);
+	inline int active_engine() const {
+		return previous_engine_index_;
+	}
 
   private:
-    void ComputeDecayParameters(const Patch& settings);
+	void ComputeDecayParameters(const Patch& settings);
 
-    inline float ApplyModulations(float base_value, float modulation_amount, bool use_external_modulation,
-      float external_modulation, bool use_internal_envelope, float envelope, float default_internal_modulation,
-      float minimum_value, float maximum_value) {
-      float value = base_value;
-      modulation_amount *= std::max(fabsf(modulation_amount) - 0.05f, 0.05f);
-      modulation_amount *= 1.05f;
+	inline float ApplyModulations(float base_value, float modulation_amount,
+		bool use_external_modulation, float external_modulation, bool use_internal_envelope,
+		float envelope, float default_internal_modulation, float minimum_value,
+		float maximum_value) {
+		float value = base_value;
+		modulation_amount *= std::max(fabsf(modulation_amount) - 0.05f, 0.05f);
+		modulation_amount *= 1.05f;
 
-      float modulation = use_external_modulation ? external_modulation :
-        (use_internal_envelope ? envelope : default_internal_modulation);
-      value += modulation_amount * modulation;
-      CONSTRAIN(value, minimum_value, maximum_value);
-      return value;
-    }
+		float modulation = use_external_modulation
+			? external_modulation
+			: (use_internal_envelope ? envelope : default_internal_modulation);
+		value += modulation_amount * modulation;
+		CONSTRAIN(value, minimum_value, maximum_value);
+		return value;
+	}
 
-    VirtualAnalogEngine virtual_analog_engine_;
-    WaveshapingEngine waveshaping_engine_;
-    FMEngine fm_engine_;
-    GrainEngine grain_engine_;
-    AdditiveEngine additive_engine_;
-    WavetableEngine wavetable_engine_;
-    ChordEngine chord_engine_;
-    SpeechEngine speech_engine_;
+	VirtualAnalogEngine virtual_analog_engine_;
+	WaveshapingEngine waveshaping_engine_;
+	FMEngine fm_engine_;
+	GrainEngine grain_engine_;
+	AdditiveEngine additive_engine_;
+	WavetableEngine wavetable_engine_;
+	ChordEngine chord_engine_;
+	SpeechEngine speech_engine_;
 
-    SwarmEngine swarm_engine_;
-    NoiseEngine noise_engine_;
-    ParticleEngine particle_engine_;
-    StringEngine string_engine_;
-    ModalEngine modal_engine_;
-    BassDrumEngine bass_drum_engine_;
-    SnareDrumEngine snare_drum_engine_;
-    HiHatEngine hi_hat_engine_;
+	SwarmEngine swarm_engine_;
+	NoiseEngine noise_engine_;
+	ParticleEngine particle_engine_;
+	StringEngine string_engine_;
+	ModalEngine modal_engine_;
+	BassDrumEngine bass_drum_engine_;
+	SnareDrumEngine snare_drum_engine_;
+	HiHatEngine hi_hat_engine_;
 
-    VirtualAnalogVCFEngine virtual_analog_vcf_engine_;
-    PhaseDistortionEngine phase_distortion_engine_;
-    SixOpEngine six_op_engine_;
-    WaveTerrainEngine wave_terrain_engine_;
-    StringMachineEngine string_machine_engine_;
-    ChiptuneEngine chiptune_engine_;
+	VirtualAnalogVCFEngine virtual_analog_vcf_engine_;
+	PhaseDistortionEngine phase_distortion_engine_;
+	SixOpEngine six_op_engine_;
+	WaveTerrainEngine wave_terrain_engine_;
+	StringMachineEngine string_machine_engine_;
+	ChiptuneEngine chiptune_engine_;
 
-    FastSineOscillator sine_oscillator_;
-    SquareOscillator square_oscillator_;
-    sanguinestmlib::HysteresisQuantizer2 engine_quantizer_;
+	FastSineOscillator sine_oscillator_;
+	SquareOscillator square_oscillator_;
+	sanguinestmlib::HysteresisQuantizer2 engine_quantizer_;
 
-    UserData* user_data_;
+	UserData* user_data_;
 
-    bool reload_user_data_;
-    int previous_engine_index_;
-    float engine_cv_;
+	bool reload_user_data_;
+	int previous_engine_index_;
+	float engine_cv_;
 
-    float previous_note_;
-    bool trigger_state_;
+	float previous_note_;
+	bool trigger_state_;
 
-    float heldTimbre;
-    float heldMorph;
-    float heldHarmo;
-    float heldLevel;
-    float heldNote;
+	float heldTimbre;
+	float heldMorph;
+	float heldHarmo;
+	float heldLevel;
+	float heldNote;
 
-    DecayEnvelope decay_envelope_;
-    LPGEnvelope lpg_envelope_;
+	DecayEnvelope decay_envelope_;
+	LPGEnvelope lpg_envelope_;
 
-    float trigger_delay_line_[kMaxTriggerDelay];
-    DelayLine<float, kMaxTriggerDelay> trigger_delay_;
+	float trigger_delay_line_[kMaxTriggerDelay];
+	DelayLine<float, kMaxTriggerDelay> trigger_delay_;
 
-    ChannelPostProcessor out_post_processor_;
-    ChannelPostProcessor aux_post_processor_;
+	ChannelPostProcessor out_post_processor_;
+	ChannelPostProcessor aux_post_processor_;
 
-    EngineRegistry<kMaxEngines> engines_;
+	EngineRegistry<kMaxEngines> engines_;
 
-    float out_buffer_[kMaxBlockSize];
-    float aux_buffer_[kMaxBlockSize];
+	float out_buffer_[kMaxBlockSize];
+	float aux_buffer_[kMaxBlockSize];
 
-    DISALLOW_COPY_AND_ASSIGN(Voice);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_VOICE_H_
+	DISALLOW_COPY_AND_ASSIGN(Voice);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_VOICE_H_

@@ -29,40 +29,40 @@
 #ifndef PLAITS_DSP_DOWNSAMPLER_4X_DOWNSAMPLER_H_
 #define PLAITS_DSP_DOWNSAMPLER_4X_DOWNSAMPLER_H_
 
+#include "plaits/resources.h"
 #include "stmlib/stmlib.h"
 
-#include "plaits/resources.h"
-
 namespace sanguineplaits {
-  const size_t kOversampling = 4;
+const size_t kOversampling = 4;
 
-  class Downsampler {
+class Downsampler {
   public:
-    explicit Downsampler(float* state) {
-      head_ = *state;
-      tail_ = 0.0f;
-      state_ = state;
-    }
-    ~Downsampler() {
-      *state_ = head_;
-    }
-    inline void Accumulate(int i, float sample) {
-      head_ += sample * lut_4x_downsampler_fir[3 - (i & 3)];
-      tail_ += sample * lut_4x_downsampler_fir[i & 3];
-    }
+	explicit Downsampler(float* state) {
+		head_ = *state;
+		tail_ = 0.0f;
+		state_ = state;
+	}
+	~Downsampler() {
+		*state_ = head_;
+	}
+	inline void Accumulate(int i, float sample) {
+		head_ += sample * lut_4x_downsampler_fir[3 - (i & 3)];
+		tail_ += sample * lut_4x_downsampler_fir[i & 3];
+	}
 
-    inline float Read() {
-      float value = head_;
-      head_ = tail_;
-      tail_ = 0.0f;
-      return value;
-    }
+	inline float Read() {
+		float value = head_;
+		head_ = tail_;
+		tail_ = 0.0f;
+		return value;
+	}
+
   private:
-    float head_;
-    float tail_;
-    float* state_;
+	float head_;
+	float tail_;
+	float* state_;
 
-    DISALLOW_COPY_AND_ASSIGN(Downsampler);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_DOWNSAMPLER_4X_DOWNSAMPLER_H_
+	DISALLOW_COPY_AND_ASSIGN(Downsampler);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_DOWNSAMPLER_4X_DOWNSAMPLER_H_

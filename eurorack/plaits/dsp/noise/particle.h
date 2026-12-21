@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -34,60 +34,48 @@
 #include "stmlib/utils/random.h"
 
 namespace sanguineplaits {
-
-  class Particle {
+class Particle {
   public:
-    Particle() {}
-    ~Particle() {}
+	Particle() {}
+	~Particle() {}
 
-    inline void Init() {
-      pre_gain_ = 0.0f;
-      filter_.Init();
-    }
+	inline void Init() {
+		pre_gain_ = 0.0f;
+		filter_.Init();
+	}
 
-    inline void Render(
-      bool sync,
-      float density,
-      float gain,
-      float frequency,
-      float spread,
-      float q,
-      float* out,
-      float* aux,
-      size_t size) {
-      float u = sanguinestmlib::Random::GetFloat();
-      if (sync) {
-        u = density;
-      }
-      bool can_radomize_frequency = true;
-      while (size--) {
-        float s = 0.0f;
-        if (u <= density) {
-          s = u * gain;
-          if (can_radomize_frequency) {
-            const float u = 2.0f * sanguinestmlib::Random::GetFloat() - 1.0f;
-            const float f = std::min(
-              sanguinestmlib::SemitonesToRatio(spread * u) * frequency,
-              0.25f);
-            pre_gain_ = 0.5f / sanguinestmlib::Sqrt(q * f * sanguinestmlib::Sqrt(density));
-            filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(f, q);
-            // Keep the cutoff constant for this whole block.
-            can_radomize_frequency = false;
-          }
-        }
-        *aux++ += s;
-        *out++ += filter_.Process<sanguinestmlib::FILTER_MODE_BAND_PASS>(pre_gain_ * s);
-        u = sanguinestmlib::Random::GetFloat();
-      }
-    }
+	inline void Render(bool sync, float density, float gain, float frequency, float spread, float q,
+		float* out, float* aux, size_t size) {
+		float u = sanguinestmlib::Random::GetFloat();
+		if (sync) {
+			u = density;
+		}
+		bool can_radomize_frequency = true;
+		while (size--) {
+			float s = 0.0f;
+			if (u <= density) {
+				s = u * gain;
+				if (can_radomize_frequency) {
+					const float u = 2.0f * sanguinestmlib::Random::GetFloat() - 1.0f;
+					const float f =
+						std::min(sanguinestmlib::SemitonesToRatio(spread * u) * frequency, 0.25f);
+					pre_gain_ = 0.5f / sanguinestmlib::Sqrt(q * f * sanguinestmlib::Sqrt(density));
+					filter_.set_f_q<sanguinestmlib::FREQUENCY_DIRTY>(f, q);
+					// Keep the cutoff constant for this whole block.
+					can_radomize_frequency = false;
+				}
+			}
+			*aux++ += s;
+			*out++ += filter_.Process<sanguinestmlib::FILTER_MODE_BAND_PASS>(pre_gain_ * s);
+			u = sanguinestmlib::Random::GetFloat();
+		}
+	}
 
   private:
-    float pre_gain_;
-    sanguinestmlib::Svf filter_;
+	float pre_gain_;
+	sanguinestmlib::Svf filter_;
 
-    DISALLOW_COPY_AND_ASSIGN(Particle);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_NOISE_PARTICLE_H_
+	DISALLOW_COPY_AND_ASSIGN(Particle);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_NOISE_PARTICLE_H_
