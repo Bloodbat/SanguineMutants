@@ -6,7 +6,6 @@
 
 #ifndef METAMODULE
 #include "osdialog.h"
-#include <fstream>
 #include <thread>
 #else
 #include "async_filebrowser.hh"
