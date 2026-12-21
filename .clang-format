@@ -1,9 +1,15 @@
 BasedOnStyle: Microsoft
 BreakBeforeBraces: Attach
-UseTab: ForIndentation
+UseTab: ForContinuationAndIndentation
 ColumnLimit: 100
 PointerAlignment: Left
 AlignAfterOpenBracket: false
 AlignOperands: DontAlign
 AlignArrayOfStructures: Left
 AllowShortEnumsOnASingleLine: false
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 2
+MaxEmptyLinesToKeep: 2
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: Empty
