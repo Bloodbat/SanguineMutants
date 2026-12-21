@@ -5,17 +5,17 @@
 #include "sanguinejson.hpp"
 
 #ifndef METAMODULE
-#include "osdialog.h"
 #include <thread>
+
+#include "osdialog.h"
 #else
 #include "async_filebrowser.hh"
 #endif
 
-#include "plaits/dsp/voice.h"
-#include "plaits/user_data.h"
-
 #include "Funes.hpp"
 #include "funesmk2.hpp"
+#include "plaits/dsp/voice.h"
+#include "plaits/user_data.h"
 
 using simd::float_4;
 
@@ -180,7 +180,7 @@ struct FunesMk2 : SanguineModule {
 
 		configParam(PARAM_FREQUENCY, -4.f, 4.f, 0.f, "Frequency", " semitones", 0.f, 12.f);
 		configParam(
-		    PARAM_FREQUENCY_ROOT, -4.f, 4.f, 0.f, "Frequency Root", " semitones", 0.f, 12.f);
+			PARAM_FREQUENCY_ROOT, -4.f, 4.f, 0.f, "Frequency Root", " semitones", 0.f, 12.f);
 		configParam(PARAM_HARMONICS, 0.f, 1.f, 0.5f, "Harmonics", "%", 0.f, 100.f);
 		configParam(PARAM_TIMBRE, 0.f, 1.f, 0.5f, "Timbre", "%", 0.f, 100.f);
 		configParam(PARAM_LPG_COLOR, 0.f, 1.f, 0.5f, "Lowpass gate response", "%", 0.f, 100.f);
@@ -190,10 +190,10 @@ struct FunesMk2 : SanguineModule {
 		configParam(PARAM_FREQUENCY_CV, -1.f, 1.f, 0.f, "Frequency CV", "%", 0.f, 100.f);
 		configParam(PARAM_MORPH_CV, -1.f, 1.f, 0.f, "Morph CV", "%", 0.f, 100.f);
 		configSwitch(
-		    PARAM_FREQ_MODE, 0.f, 10.f, 10.f, "Frequency mode", funes::frequencyModeLabels);
+			PARAM_FREQ_MODE, 0.f, 10.f, 10.f, "Frequency mode", funes::frequencyModeLabels);
 		configParam(PARAM_HARMONICS_CV, -1.f, 1.f, 0.f, "Harmonics CV", "%", 0.f, 100.f);
 		configParam(
-		    PARAM_LPG_COLOR_CV, -1.f, 1.f, 0.f, "Lowpass gate response CV", "%", 0.f, 100.f);
+			PARAM_LPG_COLOR_CV, -1.f, 1.f, 0.f, "Lowpass gate response CV", "%", 0.f, 100.f);
 		configParam(PARAM_LPG_DECAY_CV, -1.f, 1.f, 0.f, "Lowpass gate decay CV", "%", 0.f, 100.f);
 
 		configSwitch(PARAM_HOLD_MODULATIONS, 0.f, 1.f, 0.f, "Hold modulation voltages on trigger");
@@ -201,10 +201,10 @@ struct FunesMk2 : SanguineModule {
 		configSwitch(PARAM_CHORD_BANK, 0.f, 2.f, 0.f, "Chord bank", {funes::chordBankLabels});
 
 		configParam(
-		    PARAM_AUX_CROSSFADE, 0.f, 1.f, 0.f, "Main Out → Aux crossfader", "%", 0.f, 100.f);
+			PARAM_AUX_CROSSFADE, 0.f, 1.f, 0.f, "Main Out → Aux crossfader", "%", 0.f, 100.f);
 
 		configSwitch(PARAM_AUX_SUBOSCILLATOR, 0.f, 4.f, 0.f, "Aux sub-oscillator",
-		    {funes::suboscillatorLabels});
+			{funes::suboscillatorLabels});
 
 		configInput(INPUT_MODEL, "Model");
 		configInput(INPUT_TIMBRE, "Timbre");
@@ -240,7 +240,7 @@ struct FunesMk2 : SanguineModule {
 
 	void process(const ProcessArgs& args) override {
 		channelCount = std::max(
-		    std::max(inputs[INPUT_NOTE].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
+			std::max(inputs[INPUT_NOTE].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
 
 		bFrequencyConnected = inputs[INPUT_FREQUENCY].isConnected();
 		bLevelConnected = inputs[INPUT_LEVEL].isConnected();
@@ -310,7 +310,7 @@ struct FunesMk2 : SanguineModule {
 					int32Voltages.store(&auxSubOscillators[channel]);
 				} else {
 					inVoltages =
-					    inputs[INPUT_AUX_SUBOSCILLATOR].getPolyVoltageSimd<float_4>(channel);
+						inputs[INPUT_AUX_SUBOSCILLATOR].getPolyVoltageSimd<float_4>(channel);
 					inVoltages = simd::round(inVoltages);
 					inVoltages = simd::clamp(inVoltages, 0.f, 4.f);
 
@@ -420,9 +420,9 @@ struct FunesMk2 : SanguineModule {
 					break;
 				case funes::FM_OCTAVES: {
 					patches[channel].note = 53.f + fineTune * 14.f +
-					    12.f *
-					        static_cast<float>(
-					            octaveQuantizers[channel].Process(0.5f * pitch / 4.f + 0.5f) - 4.f);
+						12.f *
+							static_cast<float>(
+								octaveQuantizers[channel].Process(0.5f * pitch / 4.f + 0.5f) - 4.f);
 					break;
 				}
 				case funes::FM_FULL:
@@ -430,7 +430,7 @@ struct FunesMk2 : SanguineModule {
 					break;
 				default:
 					patches[channel].note =
-					    static_cast<float>(frequencyMode) * 12.f + pitch * 7.f / 4.f;
+						static_cast<float>(frequencyMode) * 12.f + pitch * 7.f / 4.f;
 					break;
 				}
 
@@ -445,16 +445,16 @@ struct FunesMk2 : SanguineModule {
 				patches[channel].chordBank = static_cast<uint8_t>(chordBanks[channel]);
 				patches[channel].auxCrossfade = knobAuxCrossfade;
 				suboscillatorModes[channel] =
-				    static_cast<funes::SuboscillatorModes>(auxSubOscillators[channel]);
+					static_cast<funes::SuboscillatorModes>(auxSubOscillators[channel]);
 				bIsSubOscillatorOctave = suboscillatorModes[channel] > funes::SUBOSCILLATOR_SINE;
 				patches[channel].auxSuboscillatorWave = bIsSubOscillatorOctave
-				    ? funes::SUBOSCILLATOR_SINE
-				    : suboscillatorModes[channel];
+					? funes::SUBOSCILLATOR_SINE
+					: suboscillatorModes[channel];
 				patches[channel].auxSuboscillatorOctave =
-				    (suboscillatorModes[channel] - 2) * bIsSubOscillatorOctave;
+					(suboscillatorModes[channel] - 2) * bIsSubOscillatorOctave;
 
 				holdModulations[channel] =
-				    bWantHoldModulations | (voltagesHoldModulations[channel] >= 1.f);
+					bWantHoldModulations | (voltagesHoldModulations[channel] >= 1.f);
 				patches[channel].wantHoldModulations = holdModulations[channel];
 
 				// Render output buffer for each channel.
@@ -485,13 +485,13 @@ struct FunesMk2 : SanguineModule {
 				// Render frames
 				sanguineplaits::Voice::Frame output[sanguineplaits::kBlockSize];
 				voices[channel].Render(
-				    patches[channel], modulations[channel], output, sanguineplaits::kBlockSize);
+					patches[channel], modulations[channel], output, sanguineplaits::kBlockSize);
 				// Convert output to frames
 				const int channelFrame = channel << 1;
 				for (size_t blockNum = 0; blockNum < sanguineplaits::kBlockSize; ++blockNum) {
 					renderFrames[blockNum].samples[channelFrame] = output[blockNum].out / 32768.f;
 					renderFrames[blockNum].samples[channelFrame + 1] =
-					    output[blockNum].aux / 32768.f;
+						output[blockNum].aux / 32768.f;
 				}
 			}
 
@@ -504,9 +504,9 @@ struct FunesMk2 : SanguineModule {
 				drbOutputBuffers.endIncr(outLen);
 			} else {
 				int len = std::min(static_cast<int>(drbOutputBuffers.capacity()),
-				    static_cast<int>(sanguineplaits::kBlockSize));
+					static_cast<int>(sanguineplaits::kBlockSize));
 				std::memcpy(
-				    drbOutputBuffers.endData(), renderFrames, len * sizeof(renderFrames[0]));
+					drbOutputBuffers.endData(), renderFrames, len * sizeof(renderFrames[0]));
 				drbOutputBuffers.endIncr(len);
 			}
 		}
@@ -519,13 +519,13 @@ struct FunesMk2 : SanguineModule {
 				currentSample = channel << 1;
 				// Inverting op-amp on outputs
 				float_4 voltagesOut = {-outputFrames.samples[currentSample],
-				    -outputFrames.samples[currentSample + 2],
-				    -outputFrames.samples[currentSample + 4],
-				    -outputFrames.samples[currentSample + 6]};
+					-outputFrames.samples[currentSample + 2],
+					-outputFrames.samples[currentSample + 4],
+					-outputFrames.samples[currentSample + 6]};
 				float_4 voltagesAux = {-outputFrames.samples[currentSample + 1],
-				    -outputFrames.samples[currentSample + 3],
-				    -outputFrames.samples[currentSample + 5],
-				    -outputFrames.samples[currentSample + 7]};
+					-outputFrames.samples[currentSample + 3],
+					-outputFrames.samples[currentSample + 5],
+					-outputFrames.samples[currentSample + 7]};
 				voltagesOut *= 5.f;
 				voltagesAux *= 5.f;
 
@@ -558,11 +558,11 @@ struct FunesMk2 : SanguineModule {
 				currentLight = LIGHT_CHANNEL + channel * 3;
 				currentModel = voices[channel].active_engine();
 				lights[currentLight].setBrightnessSmooth(
-				    funesmk2::lightColors[currentModel].red, sampleTime);
+					funesmk2::lightColors[currentModel].red, sampleTime);
 				lights[currentLight + 1].setBrightnessSmooth(
-				    funesmk2::lightColors[currentModel].green, sampleTime);
+					funesmk2::lightColors[currentModel].green, sampleTime);
 				lights[currentLight + 2].setBrightnessSmooth(
-				    funesmk2::lightColors[currentModel].blue, sampleTime);
+					funesmk2::lightColors[currentModel].blue, sampleTime);
 			}
 
 			for (int channel = channelCount; channel < PORT_MAX_CHANNELS; ++channel) {
@@ -581,13 +581,13 @@ struct FunesMk2 : SanguineModule {
 			bool bHasCustomData = customDataStates[displayChannel] == activeEngine;
 
 			lights[LIGHT_FACTORY_DATA].setBrightness(
-			    ((bCanUseCustomData & (!bHasCustomData)) & (errorTimeOut == 0)) *
-			    kSanguineButtonLightValue);
+				((bCanUseCustomData & (!bHasCustomData)) & (errorTimeOut == 0)) *
+				kSanguineButtonLightValue);
 			lights[LIGHT_CUSTOM_DATA].setBrightness(
-			    ((bCanUseCustomData & bHasCustomData) & (errorTimeOut == 0)) *
-			    kSanguineButtonLightValue);
+				((bCanUseCustomData & bHasCustomData) & (errorTimeOut == 0)) *
+				kSanguineButtonLightValue);
 			lights[LIGHT_CUSTOM_DATA + 1].setBrightness(
-			    (bCanUseCustomData & (errorTimeOut > 0)) * kSanguineButtonLightValue);
+				(bCanUseCustomData & (errorTimeOut > 0)) * kSanguineButtonLightValue);
 
 			if (errorTimeOut != 0) {
 				--errorTimeOut;
@@ -598,29 +598,29 @@ struct FunesMk2 : SanguineModule {
 			}
 
 			bool bEngineHasChords = (voices[displayChannel].active_engine() == 6) |
-			    (voices[displayChannel].active_engine() == 7) |
-			    (voices[displayChannel].active_engine() == 14);
+				(voices[displayChannel].active_engine() == 7) |
+				(voices[displayChannel].active_engine() == 14);
 
 			lights[LIGHT_CHORD_BANK].setBrightness(
-			    (bEngineHasChords &
-			        ((chordBanks[displayChannel] == 0) | (chordBanks[displayChannel] == 2))) *
-			    kSanguineButtonLightValue);
+				(bEngineHasChords &
+					((chordBanks[displayChannel] == 0) | (chordBanks[displayChannel] == 2))) *
+				kSanguineButtonLightValue);
 			lights[LIGHT_CHORD_BANK + 1].setBrightness(
-			    (bEngineHasChords & (chordBanks[displayChannel] > 0)) * kSanguineButtonLightValue);
+				(bEngineHasChords & (chordBanks[displayChannel] > 0)) * kSanguineButtonLightValue);
 
 			lights[LIGHT_AUX_SUBOSCILLATOR].setBrightness(
-			    (suboscillatorModes[displayChannel] > funes::SUBOSCILLATOR_SQUARE) *
-			    kSanguineButtonLightValue);
+				(suboscillatorModes[displayChannel] > funes::SUBOSCILLATOR_SQUARE) *
+				kSanguineButtonLightValue);
 			lights[LIGHT_AUX_SUBOSCILLATOR + 1].setBrightness(
-			    ((suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SQUARE) |
-			        (suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SINE_MINUS_ONE)) *
-			    kSanguineButtonLightValue);
+				((suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SQUARE) |
+					(suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SINE_MINUS_ONE)) *
+				kSanguineButtonLightValue);
 			lights[LIGHT_AUX_SUBOSCILLATOR + 2].setBrightness(
-			    (suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SINE_MINUS_TWO) *
-			    kSanguineButtonLightValue);
+				(suboscillatorModes[displayChannel] == funes::SUBOSCILLATOR_SINE_MINUS_TWO) *
+				kSanguineButtonLightValue);
 
 			lights[LIGHT_HOLD_MODULATIONS].setBrightness(
-			    holdModulations[displayChannel] * kSanguineButtonLightValue);
+				holdModulations[displayChannel] * kSanguineButtonLightValue);
 		}
 	}
 
@@ -648,7 +648,7 @@ struct FunesMk2 : SanguineModule {
 
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
 		srcOutputs.setRates(
-		    static_cast<int>(sanguineplaits::kSampleRate), static_cast<int>(e.sampleRate));
+			static_cast<int>(sanguineplaits::kSampleRate), static_cast<int>(e.sampleRate));
 	}
 
 	void onAdd(const AddEvent& e) override {
@@ -668,14 +668,14 @@ struct FunesMk2 : SanguineModule {
 			const uint8_t* userDataBuffer = userDatas[channel].getBuffer();
 
 			const std::string userDataFilePath = system::join(
-			    patchStorageDir, string::f(funesmk2::kUserDataFileName, moduleId, channel));
+				patchStorageDir, string::f(funesmk2::kUserDataFileName, moduleId, channel));
 
 			if (userDataBuffer != nullptr) {
 				FILE* userDataFile = fopen(userDataFilePath.c_str(), "wb");
 
 				if (userDataFile != NULL) {
 					fwrite(userDataBuffer, sizeof(uint8_t),
-					    sanguineplaits::UserData::MAX_USER_DATA_SIZE, userDataFile);
+						sanguineplaits::UserData::MAX_USER_DATA_SIZE, userDataFile);
 					fclose(userDataFile);
 				}
 			} else {
@@ -697,9 +697,9 @@ struct FunesMk2 : SanguineModule {
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
 			setJsonString(rootJ, string::f("customDataPath%d", channel).c_str(),
-			    customDataPaths[channel].c_str());
+				customDataPaths[channel].c_str());
 			setJsonInt(
-			    rootJ, string::f("channelEngine%d", channel).c_str(), customDataStates[channel]);
+				rootJ, string::f("channelEngine%d", channel).c_str(), customDataStates[channel]);
 		}
 
 		return rootJ;
@@ -724,14 +724,14 @@ struct FunesMk2 : SanguineModule {
 		std::string filePath;
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
 			bool bChannelStored =
-			    getJsonInt(rootJ, string::f("channelEngine%d", channel).c_str(), intValue);
+				getJsonInt(rootJ, string::f("channelEngine%d", channel).c_str(), intValue);
 
 			if (bChannelStored) {
 				customDataStates[channel] = intValue;
 			}
 
 			bool bPathStored =
-			    getJsonString(rootJ, string::f("customDataPath%d", channel).c_str(), filePath);
+				getJsonString(rootJ, string::f("customDataPath%d", channel).c_str(), filePath);
 
 			if (bPathStored) {
 				customDataPaths[channel] = filePath;
@@ -817,19 +817,19 @@ struct FunesMk2 : SanguineModule {
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
 			const std::string userDataFilePath = system::join(
-			    patchStorageDir, string::f(funesmk2::kUserDataFileName, moduleId, channel));
+				patchStorageDir, string::f(funesmk2::kUserDataFileName, moduleId, channel));
 			FILE* userDataFile = fopen(userDataFilePath.c_str(), "rb");
 
 			if (userDataFile != NULL) {
 				uint8_t userDataBuffer[sanguineplaits::UserData::MAX_USER_DATA_SIZE];
 
 				fread(userDataBuffer, sizeof(uint8_t), sanguineplaits::UserData::MAX_USER_DATA_SIZE,
-				    userDataFile);
+					userDataFile);
 				if (userDataBuffer[sanguineplaits::UserData::MAX_USER_DATA_SIZE - 2] == 'U') {
 					userDatas[channel].setBuffer(userDataBuffer);
 					voices[channel].ReloadUserData();
 					customDataStates[channel] =
-					    userDataBuffer[sanguineplaits::UserData::MAX_USER_DATA_SIZE - 1] - ' ';
+						userDataBuffer[sanguineplaits::UserData::MAX_USER_DATA_SIZE - 1] - ' ';
 				}
 				fclose(userDataFile);
 			}
@@ -844,7 +844,7 @@ struct FunesMk2 : SanguineModule {
 		DEFER({ osdialog_filters_free(filters); });
 
 		char* dialogFilePath = osdialog_file(OSDIALOG_OPEN,
-		    funes::customDataDir.empty() ? NULL : funes::customDataDir.c_str(), NULL, filters);
+			funes::customDataDir.empty() ? NULL : funes::customDataDir.c_str(), NULL, filters);
 
 		if (!dialogFilePath) {
 			errorTimeOut = 4;
@@ -856,21 +856,21 @@ struct FunesMk2 : SanguineModule {
 
 		funes::customDataDir = system::getDirectory(filePath);
 		loadCustomData(filePath);
-#else // USING_CARDINAL_NOT_RACK
+#else  // USING_CARDINAL_NOT_RACK
 		async_dialog_filebrowser(false, nullptr,
-		    funes::customDataDir.empty() ? nullptr : funes::customDataDir.c_str(),
-		    "Load custom data .bin file", [this](char* dialogFilePath) {
-			    if (dialogFilePath == nullptr) {
-				    errorTimeOut = 4;
-				    return;
-			    }
+			funes::customDataDir.empty() ? nullptr : funes::customDataDir.c_str(),
+			"Load custom data .bin file", [this](char* dialogFilePath) {
+				if (dialogFilePath == nullptr) {
+					errorTimeOut = 4;
+					return;
+				}
 
-			    const std::string filePath = dialogFilePath;
-			    std::free(dialogFilePath);
+				const std::string filePath = dialogFilePath;
+				std::free(dialogFilePath);
 
-			    funes::customDataDir = system::getDirectory(filePath);
-			    loadCustomData(filePath);
-		    });
+				funes::customDataDir = system::getDirectory(filePath);
+				loadCustomData(filePath);
+			});
 #endif
 #else
 		// TODO: this needs testing!
@@ -879,18 +879,18 @@ struct FunesMk2 : SanguineModule {
 		DEFER({ osdialog_filters_free(filters); });
 
 		async_osdialog_file(OSDIALOG_OPEN,
-		    funes::customDataDir.empty() ? NULL : funes::customDataDir.c_str(), NULL, filters,
-		    [this](char* dialogFilePath) {
-			    if (!dialogFilePath) {
-				    errorTimeOut = 4;
-				    return;
-			    }
-			    const std::string filePath = dialogFilePath;
-			    std::free(dialogFilePath);
+			funes::customDataDir.empty() ? NULL : funes::customDataDir.c_str(), NULL, filters,
+			[this](char* dialogFilePath) {
+				if (!dialogFilePath) {
+					errorTimeOut = 4;
+					return;
+				}
+				const std::string filePath = dialogFilePath;
+				std::free(dialogFilePath);
 
-			    funes::customDataDir = system::getDirectory(filePath);
-			    loadCustomData(filePath);
-		    });
+				funes::customDataDir = system::getDirectory(filePath);
+				loadCustomData(filePath);
+			});
 #endif // METAMODULE
 	}
 
@@ -954,16 +954,16 @@ struct FunesMk2Widget : SanguineModuleWidget {
 		addChild(funesFramebuffer);
 
 		SanguineLedDisplayRounded* customDataDisplay =
-		    new SanguineLedDisplayRounded(76.999f, 12.677f, 11.201f, 2.835f, 3.625f);
+			new SanguineLedDisplayRounded(76.999f, 12.677f, 11.201f, 2.835f, 3.625f);
 		funesFramebuffer->addChild(customDataDisplay);
 
 		addChild(createLightCentered<SmallSimpleLight<GreenLight>>(
-		    millimetersToPixelsVec(72.947, 12.677), module, FunesMk2::LIGHT_FACTORY_DATA));
+			millimetersToPixelsVec(72.947, 12.677), module, FunesMk2::LIGHT_FACTORY_DATA));
 		addChild(createLightCentered<SmallSimpleLight<GreenRedLight>>(
-		    millimetersToPixelsVec(80.952, 12.677), module, FunesMk2::LIGHT_CUSTOM_DATA));
+			millimetersToPixelsVec(80.952, 12.677), module, FunesMk2::LIGHT_CUSTOM_DATA));
 
 		addInput(createInputCentered<BananutBlackPoly>(
-		    millimetersToPixelsVec(7.821, 26.029), module, FunesMk2::INPUT_MODEL));
+			millimetersToPixelsVec(7.821, 26.029), module, FunesMk2::INPUT_MODEL));
 		SanguineMatrixDisplay* alphaDisplay = new SanguineMatrixDisplay(8, module, 43.18, 26.029);
 		funesFramebuffer->addChild(alphaDisplay);
 		alphaDisplay->fallbackString = funes::displayLabels[8];
@@ -971,20 +971,20 @@ struct FunesMk2Widget : SanguineModuleWidget {
 			alphaDisplay->values.displayText = &module->displayText;
 		}
 		addParam(createParamCentered<Sanguine1SGray>(
-		    millimetersToPixelsVec(76.949, 26.029), module, FunesMk2::PARAM_MODEL));
+			millimetersToPixelsVec(76.949, 26.029), module, FunesMk2::PARAM_MODEL));
 
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(7.821, 36.379), module, FunesMk2::PARAM_FREQUENCY_ROOT));
+			millimetersToPixelsVec(7.821, 36.379), module, FunesMk2::PARAM_FREQUENCY_ROOT));
 
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(7.821, 46.753), module, FunesMk2::INPUT_FREQUENCY));
+			millimetersToPixelsVec(7.821, 46.753), module, FunesMk2::INPUT_FREQUENCY));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(18.797, 46.741), module, FunesMk2::PARAM_FREQUENCY_CV));
+			millimetersToPixelsVec(18.797, 46.741), module, FunesMk2::PARAM_FREQUENCY_CV));
 		addParam(createParamCentered<Sanguine1PRed>(
-		    millimetersToPixelsVec(33.794, 46.932), module, FunesMk2::PARAM_FREQUENCY));
+			millimetersToPixelsVec(33.794, 46.932), module, FunesMk2::PARAM_FREQUENCY));
 
 		SanguineLedDisplayRounded* channelDisplay =
-		    new SanguineLedDisplayRounded(43.18f, 66.812f, 2.782f, 45.893f, 3.558f);
+			new SanguineLedDisplayRounded(43.18f, 66.812f, 2.782f, 45.893f, 3.558f);
 		funesFramebuffer->addChild(channelDisplay);
 
 		const float baseY = 45.512f;
@@ -995,84 +995,84 @@ struct FunesMk2Widget : SanguineModuleWidget {
 
 		for (int light = 0; light < PORT_MAX_CHANNELS; ++light) {
 			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
-			    millimetersToPixelsVec(43.18, currentY), module,
-			    FunesMk2::LIGHT_CHANNEL + light * 3));
+				millimetersToPixelsVec(43.18, currentY), module,
+				FunesMk2::LIGHT_CHANNEL + light * 3));
 			currentY += lightOffsetY;
 		}
 
 		addParam(createParamCentered<Sanguine1PGreen>(
-		    millimetersToPixelsVec(52.566, 46.932), module, FunesMk2::PARAM_HARMONICS));
+			millimetersToPixelsVec(52.566, 46.932), module, FunesMk2::PARAM_HARMONICS));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(67.556, 46.741), module, FunesMk2::PARAM_HARMONICS_CV));
+			millimetersToPixelsVec(67.556, 46.741), module, FunesMk2::PARAM_HARMONICS_CV));
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(78.545, 46.753), module, FunesMk2::INPUT_HARMONICS));
+			millimetersToPixelsVec(78.545, 46.753), module, FunesMk2::INPUT_HARMONICS));
 
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(7.821, 56.914), module, FunesMk2::PARAM_FREQ_MODE));
+			millimetersToPixelsVec(7.821, 56.914), module, FunesMk2::PARAM_FREQ_MODE));
 
 		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
-		    millimetersToPixelsVec(61.35, 56.914), module, FunesMk2::PARAM_CHORD_BANK,
-		    FunesMk2::LIGHT_CHORD_BANK));
+			millimetersToPixelsVec(61.35, 56.914), module, FunesMk2::PARAM_CHORD_BANK,
+			FunesMk2::LIGHT_CHORD_BANK));
 		addInput(createInputCentered<BananutBlackPoly>(
-		    millimetersToPixelsVec(78.545, 56.914), module, FunesMk2::INPUT_CHORD_BANK));
+			millimetersToPixelsVec(78.545, 56.914), module, FunesMk2::INPUT_CHORD_BANK));
 
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(7.821, 67.099), module, FunesMk2::INPUT_TIMBRE));
+			millimetersToPixelsVec(7.821, 67.099), module, FunesMk2::INPUT_TIMBRE));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(18.797, 67.087), module, FunesMk2::PARAM_TIMBRE_CV));
+			millimetersToPixelsVec(18.797, 67.087), module, FunesMk2::PARAM_TIMBRE_CV));
 		addParam(createParamCentered<Sanguine1PYellow>(
-		    millimetersToPixelsVec(33.794, 67.281), module, FunesMk2::PARAM_TIMBRE));
+			millimetersToPixelsVec(33.794, 67.281), module, FunesMk2::PARAM_TIMBRE));
 
 		addParam(createParamCentered<Sanguine1PPurple>(
-		    millimetersToPixelsVec(52.566, 67.281), module, FunesMk2::PARAM_MORPH));
+			millimetersToPixelsVec(52.566, 67.281), module, FunesMk2::PARAM_MORPH));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(67.556, 67.087), module, FunesMk2::PARAM_MORPH_CV));
+			millimetersToPixelsVec(67.556, 67.087), module, FunesMk2::PARAM_MORPH_CV));
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(78.545, 67.099), module, FunesMk2::INPUT_MORPH));
+			millimetersToPixelsVec(78.545, 67.099), module, FunesMk2::INPUT_MORPH));
 
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(7.821, 87.667), module, FunesMk2::INPUT_LPG_COLOR));
+			millimetersToPixelsVec(7.821, 87.667), module, FunesMk2::INPUT_LPG_COLOR));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(18.797, 87.667), module, FunesMk2::PARAM_LPG_COLOR_CV));
+			millimetersToPixelsVec(18.797, 87.667), module, FunesMk2::PARAM_LPG_COLOR_CV));
 		addParam(createParamCentered<Sanguine1PBlue>(
-		    millimetersToPixelsVec(33.794, 87.849), module, FunesMk2::PARAM_LPG_COLOR));
+			millimetersToPixelsVec(33.794, 87.849), module, FunesMk2::PARAM_LPG_COLOR));
 
 		addParam(createParamCentered<Sanguine1PBlue>(
-		    millimetersToPixelsVec(52.566, 87.849), module, FunesMk2::PARAM_LPG_DECAY));
+			millimetersToPixelsVec(52.566, 87.849), module, FunesMk2::PARAM_LPG_DECAY));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(67.556, 87.667), module, FunesMk2::PARAM_LPG_DECAY_CV));
+			millimetersToPixelsVec(67.556, 87.667), module, FunesMk2::PARAM_LPG_DECAY_CV));
 		addInput(createInputCentered<BananutPurplePoly>(
-		    millimetersToPixelsVec(78.545, 87.667), module, FunesMk2::INPUT_LPG_DECAY));
+			millimetersToPixelsVec(78.545, 87.667), module, FunesMk2::INPUT_LPG_DECAY));
 
 		addInput(createInputCentered<BananutBlackPoly>(
-		    millimetersToPixelsVec(7.821, 101.783), module, FunesMk2::INPUT_HOLD_MODULATIONS));
+			millimetersToPixelsVec(7.821, 101.783), module, FunesMk2::INPUT_HOLD_MODULATIONS));
 		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(
-		    millimetersToPixelsVec(18.797, 101.783), module, FunesMk2::PARAM_HOLD_MODULATIONS,
-		    FunesMk2::LIGHT_HOLD_MODULATIONS));
+			millimetersToPixelsVec(18.797, 101.783), module, FunesMk2::PARAM_HOLD_MODULATIONS,
+			FunesMk2::LIGHT_HOLD_MODULATIONS));
 
 		addChild(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedGreenBlueLight>>>(
-		    millimetersToPixelsVec(43.18, 101.783), module, FunesMk2::PARAM_AUX_SUBOSCILLATOR,
-		    FunesMk2::LIGHT_AUX_SUBOSCILLATOR));
+			millimetersToPixelsVec(43.18, 101.783), module, FunesMk2::PARAM_AUX_SUBOSCILLATOR,
+			FunesMk2::LIGHT_AUX_SUBOSCILLATOR));
 
 		addInput(createInputCentered<BananutBlackPoly>(
-		    millimetersToPixelsVec(78.545, 101.783), module, FunesMk2::INPUT_AUX_CROSSFADE));
+			millimetersToPixelsVec(78.545, 101.783), module, FunesMk2::INPUT_AUX_CROSSFADE));
 
 		addInput(createInputCentered<BananutGreenPoly>(
-		    millimetersToPixelsVec(7.821, 117.152), module, FunesMk2::INPUT_TRIGGER));
+			millimetersToPixelsVec(7.821, 117.152), module, FunesMk2::INPUT_TRIGGER));
 		addInput(createInputCentered<BananutGreenPoly>(
-		    millimetersToPixelsVec(18.797, 117.152), module, FunesMk2::INPUT_LEVEL));
+			millimetersToPixelsVec(18.797, 117.152), module, FunesMk2::INPUT_LEVEL));
 		addInput(createInputCentered<BananutGreenPoly>(
-		    millimetersToPixelsVec(29.774, 117.152), module, FunesMk2::INPUT_NOTE));
+			millimetersToPixelsVec(29.774, 117.152), module, FunesMk2::INPUT_NOTE));
 
 		addInput(createInputCentered<BananutBlackPoly>(
-		    millimetersToPixelsVec(43.18, 117.152), module, FunesMk2::INPUT_AUX_SUBOSCILLATOR));
+			millimetersToPixelsVec(43.18, 117.152), module, FunesMk2::INPUT_AUX_SUBOSCILLATOR));
 
 		addOutput(createOutputCentered<BananutRedPoly>(
-		    millimetersToPixelsVec(56.567, 117.152), module, FunesMk2::OUTPUT_OUT));
+			millimetersToPixelsVec(56.567, 117.152), module, FunesMk2::OUTPUT_OUT));
 		addParam(createParamCentered<Trimpot>(
-		    millimetersToPixelsVec(67.556, 114.133), module, FunesMk2::PARAM_AUX_CROSSFADE));
+			millimetersToPixelsVec(67.556, 114.133), module, FunesMk2::PARAM_AUX_CROSSFADE));
 		addOutput(createOutputCentered<BananutRedPoly>(
-		    millimetersToPixelsVec(78.545, 117.152), module, FunesMk2::OUTPUT_AUX));
+			millimetersToPixelsVec(78.545, 117.152), module, FunesMk2::OUTPUT_AUX));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -1086,24 +1086,24 @@ struct FunesMk2Widget : SanguineModuleWidget {
 			menu->addChild(createSubmenuItem("New", "", [=](Menu* menu) {
 				for (int i = 0; i < 8; ++i) {
 					menu->addChild(createCheckMenuItem(
-					    funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
-					    [=]() { module->setEngine(i); }));
+						funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
+						[=]() { module->setEngine(i); }));
 				}
 			}));
 
 			menu->addChild(createSubmenuItem("Pitched", "", [=](Menu* menu) {
 				for (int i = 8; i < 16; ++i) {
 					menu->addChild(createCheckMenuItem(
-					    funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
-					    [=]() { module->setEngine(i); }));
+						funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
+						[=]() { module->setEngine(i); }));
 				}
 			}));
 
 			menu->addChild(createSubmenuItem("Noise/percussive", "", [=](Menu* menu) {
 				for (int i = 16; i < 24; ++i) {
 					menu->addChild(createCheckMenuItem(
-					    funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
-					    [=]() { module->setEngine(i); }));
+						funes::modelLabels[i], "", [=]() { return module->knobModel == i; },
+						[=]() { module->setEngine(i); }));
 				}
 			}));
 		}));
@@ -1111,71 +1111,71 @@ struct FunesMk2Widget : SanguineModuleWidget {
 		menu->addChild(new MenuSeparator);
 
 		menu->addChild(createIndexSubmenuItem(
-		    "Frequency mode", funes::frequencyModeLabels, [=]() { return module->frequencyMode; },
-		    [=](int i) { module->setFrequencyMode(i); }));
+			"Frequency mode", funes::frequencyModeLabels, [=]() { return module->frequencyMode; },
+			[=](int i) { module->setFrequencyMode(i); }));
 
 		menu->addChild(createIndexSubmenuItem(
-		    "Chord bank", funes::chordBankLabels, [=]() { return module->selectedChordBank; },
-		    [=](int i) { module->setChordBank(i); }));
+			"Chord bank", funes::chordBankLabels, [=]() { return module->selectedChordBank; },
+			[=](int i) { module->setChordBank(i); }));
 
 		menu->addChild(createCheckMenuItem(
-		    "Hold modulation voltages on trigger", "",
-		    [=]() { return module->bWantHoldModulations; },
-		    [=]() { module->toggleHoldVoltagesOnTrigger(); }));
+			"Hold modulation voltages on trigger", "",
+			[=]() { return module->bWantHoldModulations; },
+			[=]() { module->toggleHoldVoltagesOnTrigger(); }));
 
 		menu->addChild(createIndexSubmenuItem(
-		    "Aux sub-oscillator", funes::suboscillatorLabels,
-		    [=]() { return static_cast<int>(module->selectedSubOscillator); },
-		    [=](int i) { module->setSuboscillatorMode(i); }));
+			"Aux sub-oscillator", funes::suboscillatorLabels,
+			[=]() { return static_cast<int>(module->selectedSubOscillator); },
+			[=](int i) { module->setSuboscillatorMode(i); }));
 
 		menu->addChild(new MenuSeparator);
 
 		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
 			menu->addChild(createCheckMenuItem(
-			    "Display follows modulated Model", "",
-			    [=]() { return module->bDisplayModulatedModel; },
-			    [=]() { module->toggleModulatedDisplay(); }));
+				"Display follows modulated Model", "",
+				[=]() { return module->bDisplayModulatedModel; },
+				[=]() { module->toggleModulatedDisplay(); }));
 
 			std::vector<std::string> availableChannels;
 			for (int i = 0; i < module->channelCount; ++i) {
 				availableChannels.push_back(channelNumbers[i]);
 			}
 			menu->addChild(createIndexSubmenuItem(
-			    "Display channel", availableChannels, [=]() { return module->displayChannel; },
-			    [=](int i) { module->displayChannel = i; }));
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
 
 			menu->addChild(new MenuSeparator);
 
 			menu->addChild(createCheckMenuItem(
-			    "C0 model modulation (monophonic)", "",
-			    [=]() { return module->bNotesModelSelection; },
-			    [=]() { module->toggleNotesModelSelection(); }));
+				"C0 model modulation (monophonic)", "",
+				[=]() { return module->bNotesModelSelection; },
+				[=]() { module->toggleNotesModelSelection(); }));
 
 			menu->addChild(new MenuSeparator);
 
 			menu->addChild(
-			    createBoolPtrMenuItem("Low CPU (disable resampling)", "", &module->bWantLowCpu));
+				createBoolPtrMenuItem("Low CPU (disable resampling)", "", &module->bWantLowCpu));
 		}));
 
 		menu->addChild(new MenuSeparator);
 
 		menu->addChild(createSubmenuItem(
-		    string::f("Channel %d custom data", module->displayChannel + 1), "", [=](Menu* menu) {
-			    if (module->isEngineCustomizable(module->patches[module->displayChannel].engine)) {
-				    menu->addChild(createMenuItem(
-				        "Load...", "", [=]() { module->showCustomDataLoadDialog(); }));
+			string::f("Channel %d custom data", module->displayChannel + 1), "", [=](Menu* menu) {
+				if (module->isEngineCustomizable(module->patches[module->displayChannel].engine)) {
+					menu->addChild(createMenuItem(
+						"Load...", "", [=]() { module->showCustomDataLoadDialog(); }));
 
-				    menu->addChild(createMenuItem(
-				        "Reset to factory default", "", [=]() { module->resetCustomData(); }));
-			    } else {
-				    menu->addChild(createMenuLabel("6 OP-FMx, WAVETRRN & WAVETABL only"));
-			    }
+					menu->addChild(createMenuItem(
+						"Reset to factory default", "", [=]() { module->resetCustomData(); }));
+				} else {
+					menu->addChild(createMenuLabel("6 OP-FMx, WAVETRRN & WAVETABL only"));
+				}
 
-			    menu->addChild(new MenuSeparator);
+				menu->addChild(new MenuSeparator);
 
-			    menu->addChild(createMenuItem("Open editors in web browser...", "",
-			        [=]() { system::openBrowser("https://bloodbat.github.io/Funes-Editors/"); }));
-		    }));
+				menu->addChild(createMenuItem("Open editors in web browser...", "",
+					[=]() { system::openBrowser("https://bloodbat.github.io/Funes-Editors/"); }));
+			}));
 	}
 };
 
