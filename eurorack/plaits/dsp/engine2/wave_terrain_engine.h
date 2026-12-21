@@ -40,31 +40,32 @@
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
 namespace sanguineplaits {
-  class WaveTerrainEngine : public Engine {
+class WaveTerrainEngine : public Engine {
   public:
-    WaveTerrainEngine() {}
-    ~WaveTerrainEngine() {}
+	WaveTerrainEngine() {}
+	~WaveTerrainEngine() {}
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
 
-    virtual void LoadUserData(const uint8_t* user_data) override {
-      user_terrain_ = reinterpret_cast<const int8_t*>(user_data);
-    }
+	virtual void LoadUserData(const uint8_t* user_data) override {
+		user_terrain_ = reinterpret_cast<const int8_t*>(user_data);
+	}
 
-    virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size, bool* already_enveloped) override;
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
   private:
-    float Terrain(float x, float y, int terrain_index);
+	float Terrain(float x, float y, int terrain_index);
 
-    FastSineOscillator path_;
-    float offset_;
-    float terrain_;
+	FastSineOscillator path_;
+	float offset_;
+	float terrain_;
 
-    float* temp_buffer_;
-    const int8_t* user_terrain_;
+	float* temp_buffer_;
+	const int8_t* user_terrain_;
 
-    DISALLOW_COPY_AND_ASSIGN(WaveTerrainEngine);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_WAVE_TERRAIN_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(WaveTerrainEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_WAVE_TERRAIN_ENGINE_H_

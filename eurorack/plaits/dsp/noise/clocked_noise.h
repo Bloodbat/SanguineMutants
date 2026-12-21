@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -35,70 +35,67 @@
 #include "stmlib/utils/random.h"
 
 namespace sanguineplaits {
-
-  class ClockedNoise {
+class ClockedNoise {
   public:
-    ClockedNoise() {}
-    ~ClockedNoise() {}
+	ClockedNoise() {}
+	~ClockedNoise() {}
 
-    void Init() {
-      phase_ = 0.0f;
-      sample_ = 0.0f;
-      next_sample_ = 0.0f;
-      frequency_ = 0.001f;
-    }
+	void Init() {
+		phase_ = 0.0f;
+		sample_ = 0.0f;
+		next_sample_ = 0.0f;
+		frequency_ = 0.001f;
+	}
 
-    void Render(bool sync, float frequency, float* out, size_t size) {
-      CONSTRAIN(frequency, 0.0f, 1.0f);
+	void Render(bool sync, float frequency, float* out, size_t size) {
+		CONSTRAIN(frequency, 0.0f, 1.0f);
 
-      sanguinestmlib::ParameterInterpolator fm(&frequency_, frequency, size);
+		sanguinestmlib::ParameterInterpolator fm(&frequency_, frequency, size);
 
-      float next_sample = next_sample_;
-      float sample = sample_;
+		float next_sample = next_sample_;
+		float sample = sample_;
 
-      if (sync) {
-        phase_ = 1.0f;
-      }
+		if (sync) {
+			phase_ = 1.0f;
+		}
 
-      while (size--) {
-        float this_sample = next_sample;
-        next_sample = 0.0f;
+		while (size--) {
+			float this_sample = next_sample;
+			next_sample = 0.0f;
 
-        const float frequency = fm.Next();
-        const float raw_sample = sanguinestmlib::Random::GetFloat() * 2.0f - 1.0f;
-        float raw_amount = 4.0f * (frequency - 0.25f);
-        CONSTRAIN(raw_amount, 0.0f, 1.0f);
+			const float frequency = fm.Next();
+			const float raw_sample = sanguinestmlib::Random::GetFloat() * 2.0f - 1.0f;
+			float raw_amount = 4.0f * (frequency - 0.25f);
+			CONSTRAIN(raw_amount, 0.0f, 1.0f);
 
-        phase_ += frequency;
+			phase_ += frequency;
 
-        if (phase_ >= 1.0f) {
-          phase_ -= 1.0f;
-          float t = phase_ / frequency;
-          float new_sample = raw_sample;
-          float discontinuity = new_sample - sample;
-          this_sample += discontinuity * sanguinestmlib::ThisBlepSample(t);
-          next_sample += discontinuity * sanguinestmlib::NextBlepSample(t);
-          sample = new_sample;
-        }
-        next_sample += sample;
-        *out++ = this_sample + raw_amount * (raw_sample - this_sample);
-      }
-      next_sample_ = next_sample;
-      sample_ = sample;
-    }
+			if (phase_ >= 1.0f) {
+				phase_ -= 1.0f;
+				float t = phase_ / frequency;
+				float new_sample = raw_sample;
+				float discontinuity = new_sample - sample;
+				this_sample += discontinuity * sanguinestmlib::ThisBlepSample(t);
+				next_sample += discontinuity * sanguinestmlib::NextBlepSample(t);
+				sample = new_sample;
+			}
+			next_sample += sample;
+			*out++ = this_sample + raw_amount * (raw_sample - this_sample);
+		}
+		next_sample_ = next_sample;
+		sample_ = sample;
+	}
 
   private:
-    // Oscillator state.
-    float phase_;
-    float sample_;
-    float next_sample_;
+	// Oscillator state.
+	float phase_;
+	float sample_;
+	float next_sample_;
 
-    // For interpolation of parameters.
-    float frequency_;
+	// For interpolation of parameters.
+	float frequency_;
 
-    DISALLOW_COPY_AND_ASSIGN(ClockedNoise);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_NOISE_CLOCKED_NOISE_H_
+	DISALLOW_COPY_AND_ASSIGN(ClockedNoise);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_NOISE_CLOCKED_NOISE_H_

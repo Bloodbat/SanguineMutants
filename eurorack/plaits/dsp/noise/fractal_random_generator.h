@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -32,42 +32,38 @@
 #include "stmlib/stmlib.h"
 
 namespace sanguineplaits {
-
-  template<typename T, int order>
-  class FractalRandomGenerator {
+template <typename T, int order> class FractalRandomGenerator {
   public:
-    FractalRandomGenerator() {}
-    ~FractalRandomGenerator() {}
+	FractalRandomGenerator() {}
+	~FractalRandomGenerator() {}
 
-    void Init() {
-      for (int i = 0; i < order; ++i) {
-        generator_[i].Init();
-      }
-    }
+	void Init() {
+		for (int i = 0; i < order; ++i) {
+			generator_[i].Init();
+		}
+	}
 
-    float Render(float frequency) {
-      return Render(frequency, 0.5f);
-    }
+	float Render(float frequency) {
+		return Render(frequency, 0.5f);
+	}
 
-    float Render(float frequency, float decay) {
-      float gain = 0.5f;
-      float sum = 0.0f;
+	float Render(float frequency, float decay) {
+		float gain = 0.5f;
+		float sum = 0.0f;
 
-      for (int i = 0; i < order; ++i) {
-        sum += generator_[i].Render(frequency) * gain;
-        gain *= decay;
-        frequency *= 2.0f;
-      }
+		for (int i = 0; i < order; ++i) {
+			sum += generator_[i].Render(frequency) * gain;
+			gain *= decay;
+			frequency *= 2.0f;
+		}
 
-      return sum;
-    }
+		return sum;
+	}
 
   private:
-    T generator_[order];
+	T generator_[order];
 
-    DISALLOW_COPY_AND_ASSIGN(FractalRandomGenerator);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_NOISE_FRACTAL_RANDOM_GENERATOR_H_
+	DISALLOW_COPY_AND_ASSIGN(FractalRandomGenerator);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_NOISE_FRACTAL_RANDOM_GENERATOR_H_

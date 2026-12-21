@@ -30,92 +30,88 @@
 
 #include <algorithm>
 
-#include "stmlib/dsp/cosine_oscillator.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
+#include "stmlib/dsp/cosine_oscillator.h"
 
 namespace sanguineplaits {
-  using namespace std;
-  using namespace sanguinestmlib;
+using namespace std;
+using namespace sanguinestmlib;
 
-  void AdditiveEngine::Init(BufferAllocator* allocator) {
-    amplitudes_ = allocator->Allocate<float>(kNumHarmonics);
-    for (int i = 0; i < kNumHarmonicOscillators; ++i) {
-      harmonic_oscillator_[i].Init();
-    }
-  }
+void AdditiveEngine::Init(BufferAllocator* allocator) {
+	amplitudes_ = allocator->Allocate<float>(kNumHarmonics);
+	for (int i = 0; i < kNumHarmonicOscillators; ++i) {
+		harmonic_oscillator_[i].Init();
+	}
+}
 
-  void AdditiveEngine::Reset() {
-    fill(&amplitudes_[0], &amplitudes_[kNumHarmonics], 0.0f);
-  }
+void AdditiveEngine::Reset() {
+	fill(&amplitudes_[0], &amplitudes_[kNumHarmonics], 0.0f);
+}
 
-  void AdditiveEngine::UpdateAmplitudes(float centroid, float slope, float bumps, float* amplitudes,
-    const int* harmonic_indices, size_t num_harmonics) {
-    const float n = (static_cast<float>(num_harmonics) - 1.0f);
-    const float margin = (1.0f / slope - 1.0f) / (1.0f + bumps);
-    const float center = centroid * (n + margin) - 0.5f * margin;
+void AdditiveEngine::UpdateAmplitudes(float centroid, float slope, float bumps, float* amplitudes,
+	const int* harmonic_indices, size_t num_harmonics) {
+	const float n = (static_cast<float>(num_harmonics) - 1.0f);
+	const float margin = (1.0f / slope - 1.0f) / (1.0f + bumps);
+	const float center = centroid * (n + margin) - 0.5f * margin;
 
-    float sum = 0.001f;
+	float sum = 0.001f;
 
-    for (size_t i = 0; i < num_harmonics; ++i) {
-      float order = fabsf(static_cast<float>(i) - center) * slope;
-      float gain = 1.0f - order;
-      gain += fabsf(gain);
-      gain *= gain;
+	for (size_t i = 0; i < num_harmonics; ++i) {
+		float order = fabsf(static_cast<float>(i) - center) * slope;
+		float gain = 1.0f - order;
+		gain += fabsf(gain);
+		gain *= gain;
 
-      float b = 0.25f + order * bumps;
-      float bump_factor = 1.0f + Sine(b);
+		float b = 0.25f + order * bumps;
+		float bump_factor = 1.0f + Sine(b);
 
-      gain *= bump_factor;
-      gain *= gain;
-      gain *= gain;
+		gain *= bump_factor;
+		gain *= gain;
+		gain *= gain;
 
-      int j = harmonic_indices[i];
+		int j = harmonic_indices[i];
 
-      /*
-         Warning about the following line: this is not a proper LP filter because
-         of the normalization. But in spite of its strange working, this line
-         turns out to be absolutely essential.
+		/*
+		Warning about the following line: this is not a proper LP filter because
+		of the normalization. But in spite of its strange working, this line
+		turns out to be absolutely essential.
 
-         I have tried both normalizing the LP-ed spectrum, and LP-ing the
-         normalized spectrum, and both of them cause more annoyances than this
-         "incorrect" solution.
-      */
+		I have tried both normalizing the LP-ed spectrum, and LP-ing the
+		normalized spectrum, and both of them cause more annoyances than this
+		"incorrect" solution.
+		*/
 
-      ONE_POLE(amplitudes[j], gain, 0.001f);
-      sum += amplitudes[j];
-    }
+		ONE_POLE(amplitudes[j], gain, 0.001f);
+		sum += amplitudes[j];
+	}
 
-    sum = 1.0f / sum;
+	sum = 1.0f / sum;
 
-    for (size_t i = 0; i < num_harmonics; ++i) {
-      amplitudes[harmonic_indices[i]] *= sum;
-    }
-  }
+	for (size_t i = 0; i < num_harmonics; ++i) {
+		amplitudes[harmonic_indices[i]] *= sum;
+	}
+}
 
-  const int integer_harmonics[24] = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-    16, 17, 18, 19, 20, 21, 22, 23
-  };
+const int integer_harmonics[24] = {
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23};
 
-  const int organ_harmonics[8] = {
-    0, 1, 2, 3, 5, 7, 9, 11
-  };
+const int organ_harmonics[8] = {0, 1, 2, 3, 5, 7, 9, 11};
 
-  void AdditiveEngine::Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-    bool* already_enveloped) {
-    const float f0 = NoteToFrequency(parameters.note);
+void AdditiveEngine::Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+	bool* already_enveloped) {
+	const float f0 = NoteToFrequency(parameters.note);
 
-    const float centroid = parameters.timbre;
-    const float raw_bumps = parameters.harmonics;
-    const float raw_slope = (1.0f - 0.6f * raw_bumps) * parameters.morph;
-    const float slope = 0.01f + 1.99f * raw_slope * raw_slope * raw_slope;
-    const float bumps = 16.0f * raw_bumps * raw_bumps;
-    UpdateAmplitudes(centroid, slope, bumps, &amplitudes_[0], integer_harmonics, 24);
-    harmonic_oscillator_[0].Render<1>(f0, &amplitudes_[0], out, size);
-    harmonic_oscillator_[1].Render<13>(f0, &amplitudes_[12], out, size);
+	const float centroid = parameters.timbre;
+	const float raw_bumps = parameters.harmonics;
+	const float raw_slope = (1.0f - 0.6f * raw_bumps) * parameters.morph;
+	const float slope = 0.01f + 1.99f * raw_slope * raw_slope * raw_slope;
+	const float bumps = 16.0f * raw_bumps * raw_bumps;
+	UpdateAmplitudes(centroid, slope, bumps, &amplitudes_[0], integer_harmonics, 24);
+	harmonic_oscillator_[0].Render<1>(f0, &amplitudes_[0], out, size);
+	harmonic_oscillator_[1].Render<13>(f0, &amplitudes_[12], out, size);
 
-    UpdateAmplitudes(centroid, slope, bumps, &amplitudes_[24], organ_harmonics, 8);
+	UpdateAmplitudes(centroid, slope, bumps, &amplitudes_[24], organ_harmonics, 8);
 
-    harmonic_oscillator_[2].Render<1>(f0, &amplitudes_[24], aux, size);
-  }
-}  // namespace sanguineplaits
+	harmonic_oscillator_[2].Render<1>(f0, &amplitudes_[24], aux, size);
+}
+} // namespace sanguineplaits

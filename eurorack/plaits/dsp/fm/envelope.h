@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -50,209 +50,196 @@
 #include "plaits/dsp/fm/dx_units.h"
 
 namespace sanguineplaits {
+namespace fm {
+template <int num_stages = 4, bool reshape_ascending_segments = false> class Envelope {
+  public:
+	Envelope() {}
+	~Envelope() {}
 
-  namespace fm {
+	enum {
+		NUM_STAGES = num_stages,
+		PREVIOUS_LEVEL = -100
+	};
 
-    template<int num_stages = 4, bool reshape_ascending_segments = false>
-    class Envelope {
-    public:
-      Envelope() {}
-      ~Envelope() {}
+	inline void Init() {
+		Init(1.0f);
+	}
 
-      enum {
-        NUM_STAGES = num_stages,
-        PREVIOUS_LEVEL = -100
-      };
+	inline void Init(float scale) {
+		scale_ = scale;
+		stage_ = num_stages - 1;
+		phase_ = 1.0f;
+		start_ = 0.0f;
+		for (int i = 0; i < num_stages; ++i) {
+			increment_[i] = 0.001f;
+			level_[i] = 1.0f / float(1 << i);
+		}
+		level_[num_stages - 1] = 0.0f;
+	}
 
-      inline void Init() {
-        Init(1.0f);
-      }
+	// Directly copy the variables.
+	void Set(const float increment[num_stages], const float level[num_stages]) {
+		std::copy(&increment[0], &increment[num_stages], &increment_[0]);
+		std::copy(&level[0], &level[num_stages], &level_[0]);
+	}
 
-      inline void Init(float scale) {
-        scale_ = scale;
-        stage_ = num_stages - 1;
-        phase_ = 1.0f;
-        start_ = 0.0f;
-        for (int i = 0; i < num_stages; ++i) {
-          increment_[i] = 0.001f;
-          level_[i] = 1.0f / float(1 << i);
-        }
-        level_[num_stages - 1] = 0.0f;
-      }
+	inline float RenderAtSample(float t, const float gate_duration) {
+		if (t > gate_duration) {
+			// Check how far we are into the release phase.
+			const float phase = (t - gate_duration) * increment_[num_stages - 1];
+			return phase >= 1.0f
+				? level_[num_stages - 1]
+				: value(num_stages - 1, phase, RenderAtSample(gate_duration, gate_duration));
+		}
 
-      // Directly copy the variables.
-      void Set(const float increment[num_stages], const float level[num_stages]) {
-        std::copy(&increment[0], &increment[num_stages], &increment_[0]);
-        std::copy(&level[0], &level[num_stages], &level_[0]);
-      }
+		int stage = 0;
+		for (; stage < num_stages - 1; ++stage) {
+			const float stage_duration = 1.0f / increment_[stage];
+			if (t < stage_duration) {
+				break;
+			}
+			t -= stage_duration;
+		}
 
-      inline float RenderAtSample(float t, const float gate_duration) {
-        if (t > gate_duration) {
-          // Check how far we are into the release phase.
-          const float phase = (t - gate_duration) * increment_[num_stages - 1];
-          return phase >= 1.0f
-            ? level_[num_stages - 1]
-            : value(num_stages - 1, phase,
-              RenderAtSample(gate_duration, gate_duration));
-        }
+		if (stage == num_stages - 1) {
+			t -= gate_duration;
+			if (t <= 0.0f) {
+				// TODO(pichenettes): this should always be true.
+				return level_[num_stages - 2];
+			} else if (t * increment_[num_stages - 1] > 1.0f) {
+				return level_[num_stages - 1];
+			}
+		}
+		return value(stage, t * increment_[stage], PREVIOUS_LEVEL);
+	}
 
-        int stage = 0;
-        for (; stage < num_stages - 1; ++stage) {
-          const float stage_duration = 1.0f / increment_[stage];
-          if (t < stage_duration) {
-            break;
-          }
-          t -= stage_duration;
-        }
+	inline float Render(bool gate) {
+		return Render(gate, 1.0f, 1.0f, 1.0f);
+	}
 
-        if (stage == num_stages - 1) {
-          t -= gate_duration;
-          if (t <= 0.0f) {
-            // TODO(pichenettes): this should always be true.
-            return level_[num_stages - 2];
-          } else if (t * increment_[num_stages - 1] > 1.0f) {
-            return level_[num_stages - 1];
-          }
-        }
-        return value(stage, t * increment_[stage], PREVIOUS_LEVEL);
-      }
+	inline float Render(bool gate, float rate, float ad_scale, float release_scale) {
+		if (gate) {
+			if (stage_ == num_stages - 1) {
+				start_ = value();
+				stage_ = 0;
+				phase_ = 0.0f;
+			}
+		} else {
+			if (stage_ != num_stages - 1) {
+				start_ = value();
+				stage_ = num_stages - 1;
+				phase_ = 0.0f;
+			}
+		}
+		phase_ += increment_[stage_] * rate * (stage_ == num_stages - 1 ? release_scale : ad_scale);
+		if (phase_ >= 1.0f) {
+			if (stage_ >= num_stages - 2) {
+				phase_ = 1.0f;
+			} else {
+				phase_ = 0.0f;
+				++stage_;
+			}
+			start_ = PREVIOUS_LEVEL;
+		}
 
-      inline float Render(bool gate) {
-        return Render(gate, 1.0f, 1.0f, 1.0f);
-      }
+		return value();
+	}
 
-      inline float Render(
-        bool gate,
-        float rate,
-        float ad_scale,
-        float release_scale) {
-        if (gate) {
-          if (stage_ == num_stages - 1) {
-            start_ = value();
-            stage_ = 0;
-            phase_ = 0.0f;
-          }
-        } else {
-          if (stage_ != num_stages - 1) {
-            start_ = value();
-            stage_ = num_stages - 1;
-            phase_ = 0.0f;
-          }
-        }
-        phase_ += increment_[stage_] * rate * \
-          (stage_ == num_stages - 1 ? release_scale : ad_scale);
-        if (phase_ >= 1.0f) {
-          if (stage_ >= num_stages - 2) {
-            phase_ = 1.0f;
-          } else {
-            phase_ = 0.0f;
-            ++stage_;
-          }
-          start_ = PREVIOUS_LEVEL;
-        }
+  private:
+	inline float value() {
+		return value(stage_, phase_, start_);
+	}
 
-        return value();
-      }
+	inline float value(int stage, float phase, float start_level) {
+		float from = start_level == PREVIOUS_LEVEL ? level_[(stage - 1 + num_stages) % num_stages]
+												   : start_level;
+		float to = level_[stage];
 
-    private:
-      inline float value() {
-        return value(stage_, phase_, start_);
-      }
+		if (reshape_ascending_segments && from < to) {
+			from = std::max(6.7f, from);
+			to = std::max(6.7f, to);
+			phase *= (2.5f - phase) * 0.666667f;
+		}
 
-      inline float value(int stage, float phase, float start_level) {
-        float from = start_level == PREVIOUS_LEVEL
-          ? level_[(stage - 1 + num_stages) % num_stages] : start_level;
-        float to = level_[stage];
+		return phase * (to - from) + from;
+	}
 
-        if (reshape_ascending_segments && from < to) {
-          from = std::max(6.7f, from);
-          to = std::max(6.7f, to);
-          phase *= (2.5f - phase) * 0.666667f;
-        }
+	int stage_;
+	float phase_;
+	float start_;
 
-        return phase * (to - from) + from;
-      }
+  protected:
+	float increment_[num_stages];
+	float level_[num_stages];
+	float scale_;
 
-      int stage_;
-      float phase_;
-      float start_;
+	DISALLOW_COPY_AND_ASSIGN(Envelope);
+};
 
-    protected:
-      float increment_[num_stages];
-      float level_[num_stages];
-      float scale_;
+class OperatorEnvelope : public Envelope<4, true> {
+  public:
+	void Set(
+		const uint8_t rate[NUM_STAGES], const uint8_t level[NUM_STAGES], uint8_t global_level) {
+		// Configure levels.
+		for (int i = 0; i < NUM_STAGES; ++i) {
+			int level_scaled = OperatorLevel(level[i]);
+			level_scaled = (level_scaled & ~1) + global_level - 133; // 125 ?
+			level_[i] = 0.125f * (level_scaled < 1 ? 0.5f : static_cast<float>(level_scaled));
+		}
 
-      DISALLOW_COPY_AND_ASSIGN(Envelope);
-    };
+		// Configure increments.
+		for (int i = 0; i < NUM_STAGES; ++i) {
+			float increment = OperatorEnvelopeIncrement(rate[i]);
+			float from = level_[(i - 1 + NUM_STAGES) % NUM_STAGES];
+			float to = level_[i];
 
-    class OperatorEnvelope : public Envelope<4, true> {
-    public:
-      void Set(const uint8_t rate[NUM_STAGES], const uint8_t level[NUM_STAGES],
-        uint8_t global_level) {
-        // Configure levels.
-        for (int i = 0; i < NUM_STAGES; ++i) {
-          int level_scaled = OperatorLevel(level[i]);
-          level_scaled = (level_scaled & ~1) + global_level - 133; // 125 ?
-          level_[i] = 0.125f * \
-            (level_scaled < 1 ? 0.5f : static_cast<float>(level_scaled));
-        }
+			if (from == to) {
+				// Quirk: for plateaux, the increment is scaled.
+				increment *= 0.6f;
+				if (i == 0 && !level[i]) {
+					// Quirk: the attack plateau is faster.
+					increment *= 20.0f;
+				}
+			} else if (from < to) {
+				from = std::max(6.7f, from);
+				to = std::max(6.7f, to);
+				if (from == to) {
+					// Quirk: because of the jump, the attack might disappear.
+					increment = 1.0f;
+				} else {
+					// Quirk: because of the weird shape, the rate is adjusted.
+					increment *= 7.2f / (to - from);
+				}
+			} else {
+				increment *= 1.0f / (from - to);
+			}
+			increment_[i] = increment * scale_;
+		}
+	}
+};
 
-        // Configure increments.
-        for (int i = 0; i < NUM_STAGES; ++i) {
-          float increment = OperatorEnvelopeIncrement(rate[i]);
-          float from = level_[(i - 1 + NUM_STAGES) % NUM_STAGES];
-          float to = level_[i];
+class PitchEnvelope : public Envelope<4, false> {
+  public:
+	void Set(const uint8_t rate[NUM_STAGES], const uint8_t level[NUM_STAGES]) {
+		// Configure levels.
+		for (int i = 0; i < NUM_STAGES; ++i) {
+			level_[i] = PitchEnvelopeLevel(level[i]);
+		}
 
-          if (from == to) {
-            // Quirk: for plateaux, the increment is scaled.
-            increment *= 0.6f;
-            if (i == 0 && !level[i]) {
-              // Quirk: the attack plateau is faster.
-              increment *= 20.0f;
-            }
-          } else if (from < to) {
-            from = std::max(6.7f, from);
-            to = std::max(6.7f, to);
-            if (from == to) {
-              // Quirk: because of the jump, the attack might disappear.
-              increment = 1.0f;
-            } else {
-              // Quirk: because of the weird shape, the rate is adjusted.
-              increment *= 7.2f / (to - from);
-            }
-          } else {
-            increment *= 1.0f / (from - to);
-          }
-          increment_[i] = increment * scale_;
-        }
-      }
-    };
-
-    class PitchEnvelope : public Envelope<4, false> {
-    public:
-      void Set(const uint8_t rate[NUM_STAGES], const uint8_t level[NUM_STAGES]) {
-        // Configure levels.
-        for (int i = 0; i < NUM_STAGES; ++i) {
-          level_[i] = PitchEnvelopeLevel(level[i]);
-        }
-
-        // Configure increments.
-        for (int i = 0; i < NUM_STAGES; ++i) {
-          float from = level_[(i - 1 + NUM_STAGES) % NUM_STAGES];
-          float to = level_[i];
-          float increment = PitchEnvelopeIncrement(rate[i]);
-          if (from != to) {
-            increment *= 1.0f / fabsf(from - to);
-          } else if (i != NUM_STAGES - 1) {
-            increment = 0.2f;
-          }
-          increment_[i] = increment * scale_;
-        }
-      }
-    };
-
-  }  // namespace fm
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_FM_ENVELOPE_H_
+		// Configure increments.
+		for (int i = 0; i < NUM_STAGES; ++i) {
+			float from = level_[(i - 1 + NUM_STAGES) % NUM_STAGES];
+			float to = level_[i];
+			float increment = PitchEnvelopeIncrement(rate[i]);
+			if (from != to) {
+				increment *= 1.0f / fabsf(from - to);
+			} else if (i != NUM_STAGES - 1) {
+				increment = 0.2f;
+			}
+			increment_[i] = increment * scale_;
+		}
+	}
+};
+} // namespace fm
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_FM_ENVELOPE_H_

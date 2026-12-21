@@ -36,38 +36,38 @@
 #include "plaits/dsp/oscillator/super_square_oscillator.h"
 
 namespace sanguineplaits {
-  class ChiptuneEngine : public Engine {
+class ChiptuneEngine : public Engine {
   public:
-    ChiptuneEngine() {}
-    ~ChiptuneEngine() {}
+	ChiptuneEngine() {}
+	~ChiptuneEngine() {}
 
-    enum {
-      NO_ENVELOPE = 2
-    };
+	enum {
+		NO_ENVELOPE = 2
+	};
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
-    virtual void LoadUserData(const uint8_t* user_data) override {}
-    virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-      bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override {}
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
-    inline void set_envelope_shape(float envelope_shape) {
-      envelope_shape_ = envelope_shape;
-    }
+	inline void set_envelope_shape(float envelope_shape) {
+		envelope_shape_ = envelope_shape;
+	}
 
   private:
-    SuperSquareOscillator voice_[kChordNumVoices];
-    NESTriangleOscillator<> bass_;
+	SuperSquareOscillator voice_[kChordNumVoices];
+	NESTriangleOscillator<> bass_;
 
-    ChordBank chords_;
-    Arpeggiator arpeggiator_;
-    sanguinestmlib::HysteresisQuantizer2 arpeggiator_pattern_selector_;
+	ChordBank chords_;
+	Arpeggiator arpeggiator_;
+	sanguinestmlib::HysteresisQuantizer2 arpeggiator_pattern_selector_;
 
-    float envelope_shape_;
-    float envelope_state_;
-    float aux_envelope_amount_;
+	float envelope_shape_;
+	float envelope_state_;
+	float aux_envelope_amount_;
 
-    DISALLOW_COPY_AND_ASSIGN(ChiptuneEngine);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_CHIPTUNE_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(ChiptuneEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_CHIPTUNE_ENGINE_H_

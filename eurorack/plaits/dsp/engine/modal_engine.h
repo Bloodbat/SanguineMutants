@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -33,29 +33,23 @@
 #include "plaits/dsp/physical_modelling/modal_voice.h"
 
 namespace sanguineplaits {
-
-  class ModalEngine : public Engine {
+class ModalEngine : public Engine {
   public:
-    ModalEngine() {}
-    ~ModalEngine() {}
+	ModalEngine() {}
+	~ModalEngine() {}
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
-    virtual void LoadUserData(const uint8_t* user_data) override {}
-    virtual void Render(const EngineParameters& parameters,
-      float* out,
-      float* aux,
-      size_t size,
-      bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override {}
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
   private:
-    ModalVoice voice_;
-    float* temp_buffer_;
-    float harmonics_lp_;
+	ModalVoice voice_;
+	float* temp_buffer_;
+	float harmonics_lp_;
 
-    DISALLOW_COPY_AND_ASSIGN(ModalEngine);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_ENGINE_MODAL_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(ModalEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_MODAL_ENGINE_H_

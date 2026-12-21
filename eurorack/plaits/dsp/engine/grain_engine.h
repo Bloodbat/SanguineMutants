@@ -8,10 +8,10 @@
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in
 // all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -19,7 +19,7 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
-// 
+//
 // See http://creativecommons.org/licenses/MIT/ for more information.
 //
 // -----------------------------------------------------------------------------
@@ -29,40 +29,33 @@
 #ifndef PLAITS_DSP_ENGINE_GRAIN_ENGINE_H_
 #define PLAITS_DSP_ENGINE_GRAIN_ENGINE_H_
 
-#include "stmlib/dsp/filter.h"
-
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/oscillator/grainlet_oscillator.h"
 #include "plaits/dsp/oscillator/vosim_oscillator.h"
 #include "plaits/dsp/oscillator/z_oscillator.h"
+#include "stmlib/dsp/filter.h"
 
 namespace sanguineplaits {
-
-  class GrainEngine : public Engine {
+class GrainEngine : public Engine {
   public:
-    GrainEngine() {}
-    ~GrainEngine() {}
+	GrainEngine() {}
+	~GrainEngine() {}
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
-    virtual void LoadUserData(const uint8_t* user_data) override {}
-    virtual void Render(const EngineParameters& parameters,
-      float* out,
-      float* aux,
-      size_t size,
-      bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override {}
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
   private:
-    GrainletOscillator grainlet_[2];
-    // VOSIMOscillator vosim_oscillator_;
-    ZOscillator z_oscillator_;
-    sanguinestmlib::OnePole dc_blocker_[2];
+	GrainletOscillator grainlet_[2];
+	// VOSIMOscillator vosim_oscillator_;
+	ZOscillator z_oscillator_;
+	sanguinestmlib::OnePole dc_blocker_[2];
 
-    float grain_balance_;
+	float grain_balance_;
 
-    DISALLOW_COPY_AND_ASSIGN(GrainEngine);
-  };
-
-}  // namespace sanguineplaits
-
-#endif  // PLAITS_DSP_ENGINE_GRAIN_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(GrainEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_GRAIN_ENGINE_H_

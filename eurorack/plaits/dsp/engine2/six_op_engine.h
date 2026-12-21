@@ -34,79 +34,79 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/fm/algorithms.h"
 #include "plaits/dsp/fm/lfo.h"
-#include "plaits/dsp/fm/voice.h"
 #include "plaits/dsp/fm/patch.h"
+#include "plaits/dsp/fm/voice.h"
 
 namespace sanguineplaits {
-  const int kNumSixOpVoices = 2;
+const int kNumSixOpVoices = 2;
 
-  class FMVoice {
+class FMVoice {
   public:
-    FMVoice() {}
-    ~FMVoice() {}
+	FMVoice() {}
+	~FMVoice() {}
 
-    void Init(const fm::Algorithms<6>* algorithms, float sample_rate);
-    void LoadPatch(const fm::Patch* patch);
-    void Render(float* buffer, size_t size);
+	void Init(const fm::Algorithms<6>* algorithms, float sample_rate);
+	void LoadPatch(const fm::Patch* patch);
+	void Render(float* buffer, size_t size);
 
-    inline void UnloadPatch() {
-      patch_ = NULL;
-    }
+	inline void UnloadPatch() {
+		patch_ = NULL;
+	}
 
-    inline const fm::Patch* patch() const {
-      return patch_;
-    }
+	inline const fm::Patch* patch() const {
+		return patch_;
+	}
 
-    inline fm::Voice<6>::Parameters* mutable_parameters() {
-      return &parameters_;
-    }
+	inline fm::Voice<6>::Parameters* mutable_parameters() {
+		return &parameters_;
+	}
 
-    inline fm::Lfo* mutable_lfo() {
-      return &lfo_;
-    }
-    inline const fm::Lfo& lfo() const {
-      return lfo_;
-    }
+	inline fm::Lfo* mutable_lfo() {
+		return &lfo_;
+	}
+	inline const fm::Lfo& lfo() const {
+		return lfo_;
+	}
 
-    inline void set_modulations(const fm::Lfo& lfo) {
-      parameters_.pitch_mod = lfo.pitch_mod();
-      parameters_.amp_mod = lfo.amp_mod();
-    }
+	inline void set_modulations(const fm::Lfo& lfo) {
+		parameters_.pitch_mod = lfo.pitch_mod();
+		parameters_.amp_mod = lfo.amp_mod();
+	}
 
   private:
-    const fm::Patch* patch_;
+	const fm::Patch* patch_;
 
-    fm::Lfo lfo_;
-    fm::Voice<6> voice_;
-    fm::Voice<6>::Parameters parameters_;
+	fm::Lfo lfo_;
+	fm::Voice<6> voice_;
+	fm::Voice<6>::Parameters parameters_;
 
-    DISALLOW_COPY_AND_ASSIGN(FMVoice);
-  };
+	DISALLOW_COPY_AND_ASSIGN(FMVoice);
+};
 
-  class SixOpEngine : public Engine {
+class SixOpEngine : public Engine {
   public:
-    SixOpEngine() {}
-    ~SixOpEngine() {}
+	SixOpEngine() {}
+	~SixOpEngine() {}
 
-    virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
-    virtual void Reset() override;
-    virtual void LoadUserData(const uint8_t* user_data) override;
-    virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
-      bool* already_enveloped) override;
+	virtual void Init(sanguinestmlib::BufferAllocator* allocator) override;
+	virtual void Reset() override;
+	virtual void LoadUserData(const uint8_t* user_data) override;
+	virtual void Render(const EngineParameters& parameters, float* out, float* aux, size_t size,
+		bool* already_enveloped) override;
 
-    void LoadBank(int bank);
+	void LoadBank(int bank);
 
   private:
-    sanguinestmlib::HysteresisQuantizer2 patch_index_quantizer_;
-    fm::Algorithms<6> algorithms_;
-    fm::Patch* patches_;
-    FMVoice voice_[kNumSixOpVoices];
-    float* temp_buffer_;
-    float* acc_buffer_;
-    int active_voice_;
-    int rendered_voice_;
+	sanguinestmlib::HysteresisQuantizer2 patch_index_quantizer_;
+	fm::Algorithms<6> algorithms_;
+	fm::Patch* patches_;
+	FMVoice voice_[kNumSixOpVoices];
+	float* temp_buffer_;
+	float* acc_buffer_;
+	int active_voice_;
+	int rendered_voice_;
 
-    DISALLOW_COPY_AND_ASSIGN(SixOpEngine);
-  };
-}  // namespace sanguineplaits
-#endif  // PLAITS_DSP_ENGINE_SIX_OP_ENGINE_H_
+	DISALLOW_COPY_AND_ASSIGN(SixOpEngine);
+};
+} // namespace sanguineplaits
+#endif // PLAITS_DSP_ENGINE_SIX_OP_ENGINE_H_
