@@ -18,6 +18,8 @@
 #include "Funes.hpp"
 #include "funesmk2.hpp"
 
+using namespace sanguineCommonCode;
+
 struct FunesMk2 : SanguineModule {
 	enum ParamIds {
 		PARAM_MODEL,
