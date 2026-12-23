@@ -30,36 +30,6 @@ jobs:
         # Only modify plugin version if no tag was created.
         if: (! startsWith(github.ref, 'refs/tags/v'))
 
-  build:
-    name: ${{ matrix.platform }}
-    needs: modify-plugin-version
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/bloodbat/rack-plugin-toolchain-win-linux
-      options: --user root
-    strategy:
-      matrix:
-        platform: [win-x64, lin-x64]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          submodules: recursive
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
-        id: plugin-version-cache
-        with:
-          path: plugin.json
-          key: ${{ github.sha }}-${{ github.run_id }}
-      - name: Build plugin
-        run: |
-          export PLUGIN_DIR=$GITHUB_WORKSPACE
-          pushd ${{ env.rack-plugin-toolchain-dir }}
-          make plugin-build-${{ matrix.platform }}
-      - name: Upload artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          path: ${{ env.rack-plugin-toolchain-dir }}/plugin-build
-          name: ${{ matrix.platform }}
-
   build-mac:
     name: mac
     needs: modify-plugin-version
@@ -67,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [x64, arm64]
+        platform: [arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -84,7 +54,6 @@ jobs:
           unzip Rack-SDK.zip
       - name: Build plugin
         run: |
-          CROSS_COMPILE_TARGET_x64=x86_64-apple-darwin
           CROSS_COMPILE_TARGET_arm64=arm64-apple-darwin
           export RACK_DIR=$HOME/Rack-SDK
           export CROSS_COMPILE=$CROSS_COMPILE_TARGET_${{ matrix.platform }}
