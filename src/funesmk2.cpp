@@ -597,9 +597,10 @@ struct FunesMk2 : SanguineModule {
 				}
 			}
 
-			bool bEngineHasChords = (voices[displayChannel].active_engine() == 6) |
-				(voices[displayChannel].active_engine() == 7) |
-				(voices[displayChannel].active_engine() == 14);
+			bool bEngineHasChords =
+				(static_cast<int>(voices[displayChannel].active_engine() == 6)) |
+				static_cast<int>((voices[displayChannel].active_engine() == 7)) |
+				static_cast<int>((voices[displayChannel].active_engine() == 14));
 
 			lights[LIGHT_CHORD_BANK].setBrightness(
 				(bEngineHasChords &
