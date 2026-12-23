@@ -454,8 +454,10 @@ struct Funes : SanguineModule {
 		outputs[OUTPUT_OUT].setChannels(channelCount);
 		outputs[OUTPUT_AUX].setChannels(channelCount);
 
-		// Update model text, custom data lights, chord bank light and frequency
-		// mode every 16 samples only.
+		/*
+		Update model text, custom data lights, chord bank light and frequency
+		mode every 16 samples (+ jitter) only.
+		*/
 		if (lightsDivider.process()) {
 			if (displayChannel >= channelCount) {
 				displayChannel = channelCount - 1;
