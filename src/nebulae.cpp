@@ -248,7 +248,8 @@ struct Nebulae : SanguineModule {
 			buffersLarge[channel] = new uint8_t[cloudyCommon::kBigBufferLength]();
 			buffersSmall[channel] = new uint8_t[cloudyCommon::kSmallBufferLength]();
 			cloudsProcessors[channel] = new sanguineclouds::GranularProcessor();
-			memset(cloudsProcessors[channel], 0, sizeof(sanguineclouds::GranularProcessor));
+			memset(static_cast<void*>(cloudsProcessors[channel]), 0,
+				sizeof(sanguineclouds::GranularProcessor));
 			cloudsProcessors[channel]->Init(buffersLarge[channel], cloudyCommon::kBigBufferLength,
 				buffersSmall[channel], cloudyCommon::kSmallBufferLength);
 		}
