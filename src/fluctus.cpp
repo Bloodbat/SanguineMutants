@@ -1,5 +1,4 @@
-﻿#include "array"
-#include "plugin.hpp"
+﻿#include "plugin.hpp"
 #include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
