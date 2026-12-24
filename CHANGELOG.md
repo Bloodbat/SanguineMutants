@@ -24,6 +24,9 @@ capabilities exclusive to Sanguine Mutants.
 
 - Nebulae family: proper tooltips on startup.
 
+- Nebulae family: when Output metering is selected make the VU meter
+  actually reflect the value after gain has been applied.
+
 - Scalaria: frame handling for certain polyphonic channels sent to Input 1.
 
 ## Additions

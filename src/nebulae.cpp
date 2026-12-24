@@ -582,14 +582,15 @@ struct Nebulae : SanguineModule {
 				bDisplaySwitched = lastFrozen[displayChannel];
 			}
 
-			int vuChannel = displayChannel << 1;
+			int vuChannel;
 			dsp::Frame<2> lightFrame = {};
 			switch (ledMode) {
 			case cloudyCommon::LEDS_OUTPUT:
-				lightFrame.samples[0] = outputFrames.samples[vuChannel];
-				lightFrame.samples[1] = outputFrames.samples[vuChannel + 1];
+				lightFrame.samples[0] = outputs[OUTPUT_LEFT].getVoltage(displayChannel) / 5.f;
+				lightFrame.samples[1] = outputs[OUTPUT_RIGHT].getVoltage(displayChannel) / 5.f;
 				break;
 			default:
+				vuChannel = displayChannel << 1;
 				lightFrame.samples[0] = inputFrames.samples[vuChannel];
 				lightFrame.samples[1] = inputFrames.samples[vuChannel + 1];
 				break;
