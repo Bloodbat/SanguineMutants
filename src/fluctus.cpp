@@ -1,9 +1,10 @@
-﻿#include "plugin.hpp"
+﻿#include "array"
+#include "plugin.hpp"
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
-#include "sanguinechannels.hpp"
-#include "array"
+
 
 #include "fluctus/dsp/fluctus_granular_processor.h"
 
@@ -141,7 +142,7 @@ struct Fluctus : SanguineModule {
 
 	bool bModeConnected = false;
 	bool bRightInputConnected = false;
-	bool connectedOutputs[OUTPUTS_COUNT] = { false, false };
+	bool connectedOutputs[OUTPUTS_COUNT] = {false, false};
 
 	bool bWantLoFi = false;
 	bool bFrozen = false;
@@ -239,8 +240,10 @@ struct Fluctus : SanguineModule {
 		configInput(INPUT_LEFT, "Left");
 		configInput(INPUT_RIGHT, "Right");
 
-		configSwitch(PARAM_HI_FI, 0.f, 1.f, 1.f, "Buffer resolution", cloudyCommon::bufferQualityLabels);
-		configSwitch(PARAM_STEREO, 0.f, 1.f, 1.f, "Buffer channels", cloudyCommon::bufferChannelsLabels);
+		configSwitch(
+			PARAM_HI_FI, 0.f, 1.f, 1.f, "Buffer resolution", cloudyCommon::bufferQualityLabels);
+		configSwitch(
+			PARAM_STEREO, 0.f, 1.f, 1.f, "Buffer channels", cloudyCommon::bufferChannelsLabels);
 
 		configOutput(OUTPUT_LEFT, "Left");
 		configOutput(OUTPUT_RIGHT, "Right");
@@ -272,7 +275,8 @@ struct Fluctus : SanguineModule {
 	}
 
 	void process(const ProcessArgs& args) override {
-		channelCount = std::max(std::max(inputs[INPUT_LEFT].getChannels(), inputs[INPUT_RIGHT].getChannels()), 1);
+		channelCount = std::max(
+			std::max(inputs[INPUT_LEFT].getChannels(), inputs[INPUT_RIGHT].getChannels()), 1);
 
 		bModeConnected = inputs[INPUT_MODE].isConnected();
 		bRightInputConnected = inputs[INPUT_RIGHT].isConnected();
@@ -350,7 +354,8 @@ struct Fluctus : SanguineModule {
 			int inputLength = drbInputBuffers.size();
 			int outputLength = fluctus::kMaxBlockSize;
 			srcInputs.setChannels(channelCount << 1);
-			srcInputs.process(drbInputBuffers.startData(), &inputLength, convertedFrames, &outputLength);
+			srcInputs.process(
+				drbInputBuffers.startData(), &inputLength, convertedFrames, &outputLength);
 			drbInputBuffers.startIncr(inputLength);
 
 			stereoChannels = static_cast<int>(params[PARAM_STEREO].getValue()) + 1;
@@ -456,14 +461,16 @@ struct Fluctus : SanguineModule {
 				fluctus::ShortFrame input[fluctus::kMaxBlockSize] = {};
 
 				/*
-				   We might not fill all of the input buffer if there is a deficiency, but this cannot be avoided due to imprecisions
-				   between the input and output SRC.
+				   We might not fill all of the input buffer if there is a deficiency, but this
+				   cannot be avoided due to imprecisions between the input and output SRC.
 				*/
 				for (int block = 0; block < outputLength; ++block) {
 					input[block].l = static_cast<short>(
-						clamp(convertedFrames[block].samples[currentChannel] * 32767.f, -32768.f, 32767.f));
+						clamp(convertedFrames[block].samples[currentChannel] * 32767.f, -32768.f,
+							32767.f));
 					input[block].r = static_cast<short>(
-						clamp(convertedFrames[block].samples[currentChannel + 1] * 32767.f, -32768.f, 32767.f));
+						clamp(convertedFrames[block].samples[currentChannel + 1] * 32767.f,
+							-32768.f, 32767.f));
 				}
 
 				fluctusParameters[channel] = fluctusProcessors[channel]->mutable_parameters();
@@ -487,7 +494,8 @@ struct Fluctus : SanguineModule {
 				fluctusParameters[channel]->feedback = voltagesFeedback[channel];
 				fluctusParameters[channel]->reverb = voltagesReverb[channel];
 
-				fluctusParameters[channel]->kammerl.slice_selection = voltagesSliceSelection[channel];
+				fluctusParameters[channel]->kammerl.slice_selection =
+					voltagesSliceSelection[channel];
 
 				// Trigger.
 				bool bIsGate = voltagesTrigger[channel] >= 1.f;
@@ -527,8 +535,10 @@ struct Fluctus : SanguineModule {
 
 				// Convert output buffer.
 				for (size_t block = 0; block < fluctus::kMaxBlockSize; ++block) {
-					renderedFrames[block].samples[currentChannel] = static_cast<float>(output[block].l / 32768.f);
-					renderedFrames[block].samples[currentChannel + 1] = static_cast<float>(output[block].r / 32768.f);
+					renderedFrames[block].samples[currentChannel] =
+						static_cast<float>(output[block].l / 32768.f);
+					renderedFrames[block].samples[currentChannel + 1] =
+						static_cast<float>(output[block].r / 32768.f);
 				}
 			}
 
@@ -553,8 +563,7 @@ struct Fluctus : SanguineModule {
 				outChannelGains = simd::clamp(outChannelGains, 0.f, 2.f);
 
 				if (connectedOutputs[OUTPUT_LEFT]) {
-					float_4 outVoltagesLeft = {
-						outputFrames.samples[currentChannel],
+					float_4 outVoltagesLeft = {outputFrames.samples[currentChannel],
 						outputFrames.samples[currentChannel + 2],
 						outputFrames.samples[currentChannel + 4],
 						outputFrames.samples[currentChannel + 6]
@@ -568,12 +577,10 @@ struct Fluctus : SanguineModule {
 				}
 
 				if (connectedOutputs[OUTPUT_RIGHT]) {
-					float_4 outVoltagesRight = {
-						outputFrames.samples[currentChannel + 1],
+					float_4 outVoltagesRight = {outputFrames.samples[currentChannel + 1],
 						outputFrames.samples[currentChannel + 3],
 						outputFrames.samples[currentChannel + 5],
-						outputFrames.samples[currentChannel + 7]
-					};
+						outputFrames.samples[currentChannel + 7]};
 
 					outVoltagesRight *= outChannelGains;
 					outVoltagesRight *= 5.f;
@@ -594,8 +601,8 @@ struct Fluctus : SanguineModule {
 				ledMode = cloudyCommon::LedModes((ledMode + 1) % cloudyCommon::LED_MODES_LAST);
 				lastLedMode = ledMode;
 
-				paramQuantities[PARAM_LEDS_MODE]->name =
-					string::f(cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
+				paramQuantities[PARAM_LEDS_MODE]->name = string::f(
+					cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
 
 				bDisplaySwitched = lastFrozen[displayChannel];
 			}
@@ -613,7 +620,8 @@ struct Fluctus : SanguineModule {
 				break;
 			}
 
-			vuMeter.process(sampleTime, fmaxf(fabsf(lightFrame.samples[0]), fabsf(lightFrame.samples[1])));
+			vuMeter.process(
+				sampleTime, fmaxf(fabsf(lightFrame.samples[0]), fabsf(lightFrame.samples[1])));
 
 			float lightBlend = vuMeter.getBrightness(-24.f, -18.f);
 			float lightSpread = vuMeter.getBrightness(-18.f, -12.f);
@@ -625,8 +633,8 @@ struct Fluctus : SanguineModule {
 			lights[LIGHT_FEEDBACK].setBrightness(lightBrightness);
 			lights[LIGHT_REVERB].setBrightness(lightReverb);
 
-			lights[LIGHT_FREEZE].setBrightnessSmooth(fluctusParameters[displayChannel]->freeze *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_FREEZE].setBrightnessSmooth(
+				fluctusParameters[displayChannel]->freeze * kSanguineButtonLightValue, sampleTime);
 
 			knobPlaybackMode = fluctus::PlaybackMode(params[PARAM_MODE].getValue());
 			fluctus::PlaybackMode channelPlaybackMode = knobPlaybackMode;
@@ -645,7 +653,8 @@ struct Fluctus : SanguineModule {
 					int32Voltages.store(&channelModes[channel]);
 				}
 
-				channelPlaybackMode = static_cast<fluctus::PlaybackMode>(channelModes[displayChannel]);
+				channelPlaybackMode =
+					static_cast<fluctus::PlaybackMode>(channelModes[displayChannel]);
 			}
 
 			int currentLight;
@@ -657,13 +666,16 @@ struct Fluctus : SanguineModule {
 				lights[currentLight].setBrightnessSmooth(
 					((currentChannelMode == fluctus::PLAYBACK_MODE_STRETCH) |
 						(currentChannelMode == fluctus::PLAYBACK_MODE_LOOPING_DELAY) |
-						(currentChannelMode == fluctus::PLAYBACK_MODE_KAMMERL)), sampleTime);
+						(currentChannelMode == fluctus::PLAYBACK_MODE_KAMMERL)),
+					sampleTime);
 				lights[currentLight + 1].setBrightnessSmooth(
 					((currentChannelMode == fluctus::PLAYBACK_MODE_GRANULAR) |
-						(currentChannelMode == fluctus::PLAYBACK_MODE_STRETCH)), sampleTime);
+						(currentChannelMode == fluctus::PLAYBACK_MODE_STRETCH)),
+					sampleTime);
 				lights[currentLight + 2].setBrightnessSmooth(
 					((currentChannelMode == fluctus::PLAYBACK_MODE_SPECTRAL_CLOUD) |
-						(currentChannelMode == fluctus::PLAYBACK_MODE_KAMMERL)), sampleTime);
+						(currentChannelMode == fluctus::PLAYBACK_MODE_KAMMERL)),
+					sampleTime);
 			}
 
 			for (int channel = channelCount; channel < PORT_MAX_CHANNELS; ++channel) {
@@ -692,48 +704,66 @@ struct Fluctus : SanguineModule {
 				textReverb = fluctus::modeDisplays[channelPlaybackMode].labelReverb;
 #endif
 
-				paramQuantities[PARAM_FREEZE]->name = fluctus::modeTooltips[channelPlaybackMode].labelFreeze;
-				inputInfos[INPUT_FREEZE]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelFreeze;
+				paramQuantities[PARAM_FREEZE]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelFreeze;
+				inputInfos[INPUT_FREEZE]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelFreeze;
 
-				paramQuantities[PARAM_POSITION]->name = fluctus::modeTooltips[channelPlaybackMode].labelPosition;
-				inputInfos[INPUT_POSITION]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelPosition;
+				paramQuantities[PARAM_POSITION]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelPosition;
+				inputInfos[INPUT_POSITION]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelPosition;
 
-				paramQuantities[PARAM_DENSITY]->name = fluctus::modeTooltips[channelPlaybackMode].labelDensity;
-				inputInfos[INPUT_DENSITY]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelDensity;
+				paramQuantities[PARAM_DENSITY]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelDensity;
+				inputInfos[INPUT_DENSITY]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelDensity;
 
-				paramQuantities[PARAM_SIZE]->name = fluctus::modeTooltips[channelPlaybackMode].labelSize;
-				inputInfos[INPUT_SIZE]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelSize;
+				paramQuantities[PARAM_SIZE]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelSize;
+				inputInfos[INPUT_SIZE]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelSize;
 
-				paramQuantities[PARAM_TEXTURE]->name = fluctus::modeTooltips[channelPlaybackMode].labelTexture;
-				inputInfos[INPUT_TEXTURE]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelTexture;
+				paramQuantities[PARAM_TEXTURE]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelTexture;
+				inputInfos[INPUT_TEXTURE]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelTexture;
 
-				paramQuantities[PARAM_PITCH]->name = fluctus::modeTooltips[channelPlaybackMode].labelPitch;
-				inputInfos[INPUT_PITCH]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelPitch;
+				paramQuantities[PARAM_PITCH]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelPitch;
+				inputInfos[INPUT_PITCH]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelPitch;
 
-				inputInfos[INPUT_TRIGGER]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelTrigger;
+				inputInfos[INPUT_TRIGGER]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelTrigger;
 
 				// Parasite.
-				paramQuantities[PARAM_BLEND]->name = fluctus::modeTooltips[channelPlaybackMode].labelBlend;
-				inputInfos[INPUT_BLEND]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelBlend;
+				paramQuantities[PARAM_BLEND]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelBlend;
+				inputInfos[INPUT_BLEND]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelBlend;
 
-				paramQuantities[PARAM_SPREAD]->name = fluctus::modeTooltips[channelPlaybackMode].labelSpread;
-				inputInfos[INPUT_SPREAD]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelSpread;
+				paramQuantities[PARAM_SPREAD]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelSpread;
+				inputInfos[INPUT_SPREAD]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelSpread;
 
-				paramQuantities[PARAM_FEEDBACK]->name = fluctus::modeTooltips[channelPlaybackMode].labelFeedback;
-				inputInfos[INPUT_FEEDBACK]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelFeedback;
+				paramQuantities[PARAM_FEEDBACK]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelFeedback;
+				inputInfos[INPUT_FEEDBACK]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelFeedback;
 
-				paramQuantities[PARAM_REVERB]->name = fluctus::modeTooltips[channelPlaybackMode].labelReverb;
-				inputInfos[INPUT_REVERB]->name = fluctus::modeInputTooltips[channelPlaybackMode].labelReverb;
+				paramQuantities[PARAM_REVERB]->name =
+					fluctus::modeTooltips[channelPlaybackMode].labelReverb;
+				inputInfos[INPUT_REVERB]->name =
+					fluctus::modeInputTooltips[channelPlaybackMode].labelReverb;
 
 				lastPlaybackMode = channelPlaybackMode;
 			}
 
-			float_4 rescaledLightsGreen = {
-				fluctusParameters[displayChannel]->position,
-				fluctusParameters[displayChannel]->density,
-				fluctusParameters[displayChannel]->size,
-				fluctusParameters[displayChannel]->texture
-			};
+			float_4 rescaledLightsGreen = {fluctusParameters[displayChannel]->position,
+				fluctusParameters[displayChannel]->density, fluctusParameters[displayChannel]->size,
+				fluctusParameters[displayChannel]->texture};
 
 			rescaledLightsRed = simd::ifelse(rescaledLightsGreen < 0.5f,
 				simd::rescale(rescaledLightsGreen, 0.f, 0.5f, 1.f, 0.f), 0.f);
@@ -752,10 +782,10 @@ struct Fluctus : SanguineModule {
 			lights[LIGHT_TEXTURE].setBrightnessSmooth(rescaledLightsGreen[3], sampleTime);
 			lights[LIGHT_TEXTURE + 1].setBrightnessSmooth(rescaledLightsRed[3], sampleTime);
 
-			lights[LIGHT_HI_FI].setBrightnessSmooth(params[PARAM_HI_FI].getValue() *
-				kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_STEREO].setBrightnessSmooth(params[PARAM_STEREO].getValue() *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_HI_FI].setBrightnessSmooth(
+				params[PARAM_HI_FI].getValue() * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_STEREO].setBrightnessSmooth(
+				params[PARAM_STEREO].getValue() * kSanguineButtonLightValue, sampleTime);
 		} // lightsDivider
 	}
 
@@ -824,32 +854,38 @@ struct FluctusWidget : SanguineModuleWidget {
 			new SanguineLedDisplayRounded(85.18f, 13.96f, 38.346f, 4.5f, 5.754f);
 		fluctusFramebuffer->addChild(vuDisplay);
 
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(millimetersToPixelsVec(68.374, 13.96), module,
-			Fluctus::LIGHT_BLEND));
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(millimetersToPixelsVec(79.578, 13.96), module,
-			Fluctus::LIGHT_SPREAD));
-		addChild(createLightCentered<MediumSimpleLight<YellowLight>>(millimetersToPixelsVec(90.781, 13.96), module,
-			Fluctus::LIGHT_FEEDBACK));
-		addChild(createLightCentered<MediumSimpleLight<RedLight>>(millimetersToPixelsVec(101.985, 13.96), module,
-			Fluctus::LIGHT_REVERB));
+		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
+			millimetersToPixelsVec(68.374, 13.96), module, Fluctus::LIGHT_BLEND));
+		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
+			millimetersToPixelsVec(79.578, 13.96), module, Fluctus::LIGHT_SPREAD));
+		addChild(createLightCentered<MediumSimpleLight<YellowLight>>(
+			millimetersToPixelsVec(90.781, 13.96), module, Fluctus::LIGHT_FEEDBACK));
+		addChild(createLightCentered<MediumSimpleLight<RedLight>>(
+			millimetersToPixelsVec(101.985, 13.96), module, Fluctus::LIGHT_REVERB));
 
-		addParam(createParamCentered<TL1105>(millimetersToPixelsVec(111.383, 13.96), module, Fluctus::PARAM_LEDS_MODE));
+		addParam(createParamCentered<TL1105>(
+			millimetersToPixelsVec(111.383, 13.96), module, Fluctus::PARAM_LEDS_MODE));
 
-		CKD6* freezeButton = createParamCentered<CKD6>(millimetersToPixelsVec(12.229, 18.268), module, Fluctus::PARAM_FREEZE);
+		CKD6* freezeButton = createParamCentered<CKD6>(
+			millimetersToPixelsVec(12.229, 18.268), module, Fluctus::PARAM_FREEZE);
 		freezeButton->latch = true;
 		freezeButton->momentary = false;
 		addParam(freezeButton);
-		addChild(createLightCentered<CKD6Light<BlueLight>>(millimetersToPixelsVec(12.229, 18.268), module, Fluctus::LIGHT_FREEZE));
+		addChild(createLightCentered<CKD6Light<BlueLight>>(
+			millimetersToPixelsVec(12.229, 18.268), module, Fluctus::LIGHT_FREEZE));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(44.176, 26.927), module, Fluctus::INPUT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(44.176, 26.927), module, Fluctus::INPUT_MODE));
 
 		SanguineMatrixDisplay* displayModel = new SanguineMatrixDisplay(12, module, 85.18, 26.927);
 		fluctusFramebuffer->addChild(displayModel);
 		displayModel->fallbackString = fluctus::modeListDisplay[0];
 
-		addParam(createParamCentered<Sanguine1SGray>(millimetersToPixelsVec(128.505, 26.927), module, Fluctus::PARAM_MODE));
+		addParam(createParamCentered<Sanguine1SGray>(
+			millimetersToPixelsVec(128.505, 26.927), module, Fluctus::PARAM_MODE));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(12.229, 35.987), module, Fluctus::INPUT_FREEZE));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(12.229, 35.987), module, Fluctus::INPUT_FREEZE));
 
 		SanguineLedDisplayRounded* channelDisplay =
 			new SanguineLedDisplayRounded(85.18f, 35.318f, 35.664f, 1.82f, 1.563f);
@@ -860,122 +896,164 @@ struct FluctusWidget : SanguineModuleWidget {
 		float currentX = 68.374;
 
 		for (int light = 0; light < PORT_MAX_CHANNELS; ++light) {
-			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, 35.318), module,
+			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, 35.318), module,
 				Fluctus::LIGHT_CHANNEL_1 + light * 3));
 			currentX += xDelta;
 		}
 
-		addParam(createParamCentered<Sanguine1PGreen>(millimetersToPixelsVec(86.118, 44.869), module, Fluctus::PARAM_BLEND));
+		addParam(createParamCentered<Sanguine1PGreen>(
+			millimetersToPixelsVec(86.118, 44.869), module, Fluctus::PARAM_BLEND));
 
-		addParam(createParamCentered<Sanguine1PRed>(millimetersToPixelsVec(105.638, 44.869), module, Fluctus::PARAM_PITCH));
+		addParam(createParamCentered<Sanguine1PRed>(
+			millimetersToPixelsVec(105.638, 44.869), module, Fluctus::PARAM_PITCH));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(11.763, 57.169),
-			module, Fluctus::PARAM_POSITION, Fluctus::LIGHT_POSITION));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(11.763, 57.169), module, Fluctus::PARAM_POSITION,
+			Fluctus::LIGHT_POSITION));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(29.722, 57.169),
-			module, Fluctus::PARAM_DENSITY, Fluctus::LIGHT_DENSITY));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(29.722, 57.169), module, Fluctus::PARAM_DENSITY,
+			Fluctus::LIGHT_DENSITY));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(47.682, 57.169),
-			module, Fluctus::PARAM_SIZE, Fluctus::LIGHT_SIZE));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(47.682, 57.169), module, Fluctus::PARAM_SIZE,
+			Fluctus::LIGHT_SIZE));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(65.644, 57.169),
-			module, Fluctus::PARAM_TEXTURE, Fluctus::LIGHT_TEXTURE));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(65.644, 57.169), module, Fluctus::PARAM_TEXTURE,
+			Fluctus::LIGHT_TEXTURE));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(86.118, 63.587), module, Fluctus::INPUT_BLEND));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(86.118, 63.587), module, Fluctus::INPUT_BLEND));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(105.638, 63.587), module, Fluctus::INPUT_PITCH));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(105.638, 63.587), module, Fluctus::INPUT_PITCH));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(125.214, 63.587), module, Fluctus::INPUT_TRIGGER));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(125.214, 63.587), module, Fluctus::INPUT_TRIGGER));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(86.118, 77.713), module, Fluctus::INPUT_SPREAD));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(86.118, 77.713), module, Fluctus::INPUT_SPREAD));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(105.638, 77.713), module, Fluctus::INPUT_FEEDBACK));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(105.638, 77.713), module, Fluctus::INPUT_FEEDBACK));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(125.214, 77.713), module, Fluctus::INPUT_REVERB));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(125.214, 77.713), module, Fluctus::INPUT_REVERB));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(11.763, 83.772), module, Fluctus::INPUT_POSITION));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(11.763, 83.772), module, Fluctus::INPUT_POSITION));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(29.722, 83.772), module, Fluctus::INPUT_DENSITY));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(29.722, 83.772), module, Fluctus::INPUT_DENSITY));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(47.682, 83.772), module, Fluctus::INPUT_SIZE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(47.682, 83.772), module, Fluctus::INPUT_SIZE));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(65.644, 83.772), module, Fluctus::INPUT_TEXTURE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(65.644, 83.772), module, Fluctus::INPUT_TEXTURE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(millimetersToPixelsVec(18.631, 96.427),
-			module, Fluctus::PARAM_HI_FI, Fluctus::LIGHT_HI_FI));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(43.823, 96.427),
-			module, Fluctus::PARAM_STEREO, Fluctus::LIGHT_STEREO));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(
+			millimetersToPixelsVec(18.631, 96.427), module, Fluctus::PARAM_HI_FI,
+			Fluctus::LIGHT_HI_FI));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(43.823, 96.427), module, Fluctus::PARAM_STEREO,
+			Fluctus::LIGHT_STEREO));
 
-		addParam(createParamCentered<Sanguine1PBlue>(millimetersToPixelsVec(86.118, 96.427), module, Fluctus::PARAM_SPREAD));
+		addParam(createParamCentered<Sanguine1PBlue>(
+			millimetersToPixelsVec(86.118, 96.427), module, Fluctus::PARAM_SPREAD));
 
-		addParam(createParamCentered<Sanguine1PPurple>(millimetersToPixelsVec(105.638, 96.427), module, Fluctus::PARAM_FEEDBACK));
+		addParam(createParamCentered<Sanguine1PPurple>(
+			millimetersToPixelsVec(105.638, 96.427), module, Fluctus::PARAM_FEEDBACK));
 
-		addParam(createParamCentered<Sanguine1PYellow>(millimetersToPixelsVec(125.214, 96.427), module, Fluctus::PARAM_REVERB));
+		addParam(createParamCentered<Sanguine1PYellow>(
+			millimetersToPixelsVec(125.214, 96.427), module, Fluctus::PARAM_REVERB));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(7.887, 116.972), module, Fluctus::INPUT_LEFT));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(21.739, 116.972), module, Fluctus::INPUT_RIGHT));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(7.887, 116.972), module, Fluctus::INPUT_LEFT));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(21.739, 116.972), module, Fluctus::INPUT_RIGHT));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(33.873, 117.002), module, Fluctus::INPUT_IN_GAIN));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(33.873, 117.002), module, Fluctus::INPUT_IN_GAIN));
 
-		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(46.434, 117.002), module, Fluctus::PARAM_IN_GAIN));
+		addParam(createParamCentered<Rogan1PWhite>(
+			millimetersToPixelsVec(46.434, 117.002), module, Fluctus::PARAM_IN_GAIN));
 
-		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(90.701, 117.002), module, Fluctus::PARAM_OUT_GAIN));
+		addParam(createParamCentered<Rogan1PWhite>(
+			millimetersToPixelsVec(90.701, 117.002), module, Fluctus::PARAM_OUT_GAIN));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(103.25, 117.002), module, Fluctus::INPUT_OUT_GAIN));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(103.25, 117.002), module, Fluctus::INPUT_OUT_GAIN));
 
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(115.371, 116.972), module, Fluctus::OUTPUT_LEFT));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(129.223, 116.972), module, Fluctus::OUTPUT_RIGHT));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(115.371, 116.972), module, Fluctus::OUTPUT_LEFT));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(129.223, 116.972), module, Fluctus::OUTPUT_RIGHT));
 
 
 #ifndef METAMODULE
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 58.816, 110.16);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 71.817, 117.093);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 71.817, 117.093);
 		addChild(mutantsLogo);
 
 		// OLED displays
-		Sanguine96x32OLEDDisplay* displayFreeze = new Sanguine96x32OLEDDisplay(module, 12.229, 26.927);
+		Sanguine96x32OLEDDisplay* displayFreeze =
+			new Sanguine96x32OLEDDisplay(module, 12.229, 26.927);
 		fluctusFramebuffer->addChild(displayFreeze);
 		displayFreeze->fallbackString = fluctus::modeDisplays[0].labelFreeze;
 
-		Sanguine96x32OLEDDisplay* displayBlend = new Sanguine96x32OLEDDisplay(module, 86.118, 54.874);
+		Sanguine96x32OLEDDisplay* displayBlend =
+			new Sanguine96x32OLEDDisplay(module, 86.118, 54.874);
 		fluctusFramebuffer->addChild(displayBlend);
 		displayBlend->fallbackString = fluctus::modeDisplays[0].labelBlend;
 
-		Sanguine96x32OLEDDisplay* displayPitch = new Sanguine96x32OLEDDisplay(module, 105.638, 54.874);
+		Sanguine96x32OLEDDisplay* displayPitch =
+			new Sanguine96x32OLEDDisplay(module, 105.638, 54.874);
 		fluctusFramebuffer->addChild(displayPitch);
 		displayPitch->fallbackString = fluctus::modeDisplays[0].labelPitch;
 
-		Sanguine96x32OLEDDisplay* displayTrigger = new Sanguine96x32OLEDDisplay(module, 125.214, 54.874);
+		Sanguine96x32OLEDDisplay* displayTrigger =
+			new Sanguine96x32OLEDDisplay(module, 125.214, 54.874);
 		fluctusFramebuffer->addChild(displayTrigger);
 		displayTrigger->fallbackString = fluctus::modeDisplays[0].labelTrigger;
 
-		Sanguine96x32OLEDDisplay* displayPosition = new Sanguine96x32OLEDDisplay(module, 11.763, 75.163);
+		Sanguine96x32OLEDDisplay* displayPosition =
+			new Sanguine96x32OLEDDisplay(module, 11.763, 75.163);
 		fluctusFramebuffer->addChild(displayPosition);
 		displayPosition->fallbackString = fluctus::modeDisplays[0].labelPosition;
 
-		Sanguine96x32OLEDDisplay* displayDensity = new Sanguine96x32OLEDDisplay(module, 29.722, 75.163);
+		Sanguine96x32OLEDDisplay* displayDensity =
+			new Sanguine96x32OLEDDisplay(module, 29.722, 75.163);
 		fluctusFramebuffer->addChild(displayDensity);
 		displayDensity->fallbackString = fluctus::modeDisplays[0].labelDensity;
 
-		Sanguine96x32OLEDDisplay* displaySize = new Sanguine96x32OLEDDisplay(module, 47.682, 75.163);
+		Sanguine96x32OLEDDisplay* displaySize =
+			new Sanguine96x32OLEDDisplay(module, 47.682, 75.163);
 		fluctusFramebuffer->addChild(displaySize);
 		displaySize->fallbackString = fluctus::modeDisplays[0].labelSize;
 
-		Sanguine96x32OLEDDisplay* displayTexture = new Sanguine96x32OLEDDisplay(module, 65.644, 75.163);
+		Sanguine96x32OLEDDisplay* displayTexture =
+			new Sanguine96x32OLEDDisplay(module, 65.644, 75.163);
 		fluctusFramebuffer->addChild(displayTexture);
 		displayTexture->fallbackString = fluctus::modeDisplays[0].labelTexture;
 
-		Sanguine96x32OLEDDisplay* displaySpread = new Sanguine96x32OLEDDisplay(module, 86.118, 86.409);
+		Sanguine96x32OLEDDisplay* displaySpread =
+			new Sanguine96x32OLEDDisplay(module, 86.118, 86.409);
 		fluctusFramebuffer->addChild(displaySpread);
 		displaySpread->fallbackString = fluctus::modeDisplays[0].labelSpread;
 
-		Sanguine96x32OLEDDisplay* displayFeedback = new Sanguine96x32OLEDDisplay(module, 105.638, 86.409);
+		Sanguine96x32OLEDDisplay* displayFeedback =
+			new Sanguine96x32OLEDDisplay(module, 105.638, 86.409);
 		fluctusFramebuffer->addChild(displayFeedback);
 		displayFeedback->fallbackString = fluctus::modeDisplays[0].labelFeedback;
 
-		Sanguine96x32OLEDDisplay* displayReverb = new Sanguine96x32OLEDDisplay(module, 125.214, 86.409);
+		Sanguine96x32OLEDDisplay* displayReverb =
+			new Sanguine96x32OLEDDisplay(module, 125.214, 86.409);
 		fluctusFramebuffer->addChild(displayReverb);
 		displayReverb->fallbackString = fluctus::modeDisplays[0].labelReverb;
 #endif
@@ -1010,27 +1088,24 @@ struct FluctusWidget : SanguineModuleWidget {
 		for (int i = 0; i < static_cast<int>(fluctus::modeListDisplay.size()); ++i) {
 			modelLabels.push_back(fluctus::modeListDisplay[i] + ": " + fluctus::modeListMenu[i]);
 		}
-		menu->addChild(createIndexSubmenuItem("Mode", modelLabels,
-			[=]() {return module->getModeParam(); },
-			[=](int i) {module->setModeParam(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Mode", modelLabels, [=]() { return module->getModeParam(); },
+			[=](int i) { module->setModeParam(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Options", "",
-			[=](Menu* menu) {
-				menu->addChild(createBoolPtrMenuItem("Handle triggers as gates", "", &module->bTriggersAreGates));
+		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+			menu->addChild(
+				createBoolPtrMenuItem("Handle triggers as gates", "", &module->bTriggersAreGates));
 
-				std::vector<std::string> availableChannels;
-				for (int i = 0; i < module->channelCount; ++i) {
-					availableChannels.push_back(channelNumbers[i]);
-				}
-				menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-					[=]() {return module->displayChannel; },
-					[=](int i) {module->displayChannel = i; }
-				));
+			std::vector<std::string> availableChannels;
+			for (int i = 0; i < module->channelCount; ++i) {
+				availableChannels.push_back(channelNumbers[i]);
 			}
-		));
+			menu->addChild(createIndexSubmenuItem(
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
+		}));
 	}
 };
 
