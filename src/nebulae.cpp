@@ -1,9 +1,10 @@
-﻿#include "plugin.hpp"
+﻿#include "array"
+#include "plugin.hpp"
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
-#include "sanguinechannels.hpp"
-#include "array"
+
 
 #include "clouds/dsp/granular_processor.h"
 
@@ -137,7 +138,7 @@ struct Nebulae : SanguineModule {
 
 	bool bModeConnected = false;
 	bool bRightInputConnected = false;
-	bool connectedOutputs[OUTPUTS_COUNT] = { false, false };
+	bool connectedOutputs[OUTPUTS_COUNT] = {false, false};
 
 	bool bWantLoFi = false;
 	bool bFrozen = false;
@@ -231,8 +232,10 @@ struct Nebulae : SanguineModule {
 		configInput(INPUT_LEFT, "Left");
 		configInput(INPUT_RIGHT, "Right");
 
-		configSwitch(PARAM_HI_FI, 0.f, 1.f, 1.f, "Buffer resolution", cloudyCommon::bufferQualityLabels);
-		configSwitch(PARAM_STEREO, 0.f, 1.f, 1.f, "Buffer channels", cloudyCommon::bufferChannelsLabels);
+		configSwitch(
+			PARAM_HI_FI, 0.f, 1.f, 1.f, "Buffer resolution", cloudyCommon::bufferQualityLabels);
+		configSwitch(
+			PARAM_STEREO, 0.f, 1.f, 1.f, "Buffer channels", cloudyCommon::bufferChannelsLabels);
 
 		configOutput(OUTPUT_LEFT, "Left");
 		configOutput(OUTPUT_RIGHT, "Right");
@@ -264,7 +267,8 @@ struct Nebulae : SanguineModule {
 	}
 
 	void process(const ProcessArgs& args) override {
-		channelCount = std::max(std::max(inputs[INPUT_LEFT].getChannels(), inputs[INPUT_RIGHT].getChannels()), 1);
+		channelCount = std::max(
+			std::max(inputs[INPUT_LEFT].getChannels(), inputs[INPUT_RIGHT].getChannels()), 1);
 
 		bModeConnected = inputs[INPUT_MODE].isConnected();
 		bRightInputConnected = inputs[INPUT_RIGHT].isConnected();
@@ -343,7 +347,8 @@ struct Nebulae : SanguineModule {
 			int inputLength = drbInputBuffers.size();
 			int outputLength = sanguineclouds::kMaxBlockSize;
 			srcInputs.setChannels(channelCount << 1);
-			srcInputs.process(drbInputBuffers.startData(), &inputLength, convertedFrames, &outputLength);
+			srcInputs.process(
+				drbInputBuffers.startData(), &inputLength, convertedFrames, &outputLength);
 			drbInputBuffers.startIncr(inputLength);
 
 			stereoChannels = static_cast<int>(params[PARAM_STEREO].getValue()) + 1;
@@ -439,14 +444,16 @@ struct Nebulae : SanguineModule {
 				sanguineclouds::ShortFrame input[sanguineclouds::kMaxBlockSize] = {};
 
 				/*
-				   We might not fill all of the input buffer if there is a deficiency, but this cannot be avoided due to imprecisions
-				   between the input and output SRC.
+				   We might not fill all of the input buffer if there is a deficiency, but this
+				   cannot be avoided due to imprecisions between the input and output SRC.
 				*/
 				for (int block = 0; block < outputLength; ++block) {
 					input[block].l = static_cast<short>(
-						clamp(convertedFrames[block].samples[currentChannel] * 32767.f, -32768.f, 32767.f));
+						clamp(convertedFrames[block].samples[currentChannel] * 32767.f, -32768.f,
+							32767.f));
 					input[block].r = static_cast<short>(
-						clamp(convertedFrames[block].samples[currentChannel + 1] * 32767.f, -32768.f, 32767.f));
+						clamp(convertedFrames[block].samples[currentChannel + 1] * 32767.f,
+							-32768.f, 32767.f));
 				}
 
 				cloudsParameters[channel] = cloudsProcessors[channel]->mutable_parameters();
@@ -505,8 +512,10 @@ struct Nebulae : SanguineModule {
 
 				// Convert output buffer.
 				for (size_t block = 0; block < sanguineclouds::kMaxBlockSize; ++block) {
-					renderedFrames[block].samples[currentChannel] = static_cast<float>(output[block].l / 32768.f);
-					renderedFrames[block].samples[currentChannel + 1] = static_cast<float>(output[block].r / 32768.f);
+					renderedFrames[block].samples[currentChannel] =
+						static_cast<float>(output[block].l / 32768.f);
+					renderedFrames[block].samples[currentChannel + 1] =
+						static_cast<float>(output[block].r / 32768.f);
 				}
 			}
 
@@ -531,12 +540,10 @@ struct Nebulae : SanguineModule {
 				outChannelGains = simd::clamp(outChannelGains, 0.f, 2.f);
 
 				if (connectedOutputs[OUTPUT_LEFT]) {
-					float_4 outVoltagesLeft = {
-						outputFrames.samples[currentChannel],
+					float_4 outVoltagesLeft = {outputFrames.samples[currentChannel],
 						outputFrames.samples[currentChannel + 2],
 						outputFrames.samples[currentChannel + 4],
-						outputFrames.samples[currentChannel + 6]
-					};
+						outputFrames.samples[currentChannel + 6]};
 
 					outVoltagesLeft *= outChannelGains;
 					outVoltagesLeft *= 5.f;
@@ -545,12 +552,10 @@ struct Nebulae : SanguineModule {
 				}
 
 				if (connectedOutputs[OUTPUT_RIGHT]) {
-					float_4 outVoltagesRight = {
-						outputFrames.samples[currentChannel + 1],
+					float_4 outVoltagesRight = {outputFrames.samples[currentChannel + 1],
 						outputFrames.samples[currentChannel + 3],
 						outputFrames.samples[currentChannel + 5],
-						outputFrames.samples[currentChannel + 7]
-					};
+						outputFrames.samples[currentChannel + 7]};
 
 					outVoltagesRight *= outChannelGains;
 					outVoltagesRight *= 5.f;
@@ -571,8 +576,8 @@ struct Nebulae : SanguineModule {
 				ledMode = cloudyCommon::LedModes((ledMode + 1) % cloudyCommon::LED_MODES_LAST);
 				lastLedMode = ledMode;
 
-				paramQuantities[PARAM_LEDS_MODE]->name =
-					string::f(cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
+				paramQuantities[PARAM_LEDS_MODE]->name = string::f(
+					cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
 
 				bDisplaySwitched = lastFrozen[displayChannel];
 			}
@@ -590,7 +595,8 @@ struct Nebulae : SanguineModule {
 				break;
 			}
 
-			vuMeter.process(sampleTime, fmaxf(fabsf(lightFrame.samples[0]), fabsf(lightFrame.samples[1])));
+			vuMeter.process(
+				sampleTime, fmaxf(fabsf(lightFrame.samples[0]), fabsf(lightFrame.samples[1])));
 
 			float lightBlend = vuMeter.getBrightness(-24.f, -18.f);
 			float lightSpread = vuMeter.getBrightness(-18.f, -12.f);
@@ -602,13 +608,14 @@ struct Nebulae : SanguineModule {
 			lights[LIGHT_FEEDBACK].setBrightness(lightBrightness);
 			lights[LIGHT_REVERB].setBrightness(lightReverb);
 
-			lights[LIGHT_FREEZE].setBrightnessSmooth(cloudsParameters[displayChannel]->freeze *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_FREEZE].setBrightnessSmooth(
+				cloudsParameters[displayChannel]->freeze * kSanguineButtonLightValue, sampleTime);
 
 			knobPlaybackMode = sanguineclouds::PlaybackMode(params[PARAM_MODE].getValue());
 			sanguineclouds::PlaybackMode channelPlaybackMode = knobPlaybackMode;
 
-			std::fill(&channelModes[0], &channelModes[channelCount], static_cast<int32_t>(knobPlaybackMode));
+			std::fill(&channelModes[0], &channelModes[channelCount],
+				static_cast<int32_t>(knobPlaybackMode));
 
 			if (bModeConnected) {
 				float_4 modeVoltages;
@@ -621,7 +628,8 @@ struct Nebulae : SanguineModule {
 					int32Voltages.store(&channelModes[channel]);
 				}
 
-				channelPlaybackMode = static_cast<sanguineclouds::PlaybackMode>(channelModes[displayChannel]);
+				channelPlaybackMode =
+					static_cast<sanguineclouds::PlaybackMode>(channelModes[displayChannel]);
 			}
 
 			int currentLight;
@@ -632,10 +640,12 @@ struct Nebulae : SanguineModule {
 
 				lights[currentLight].setBrightnessSmooth(
 					((currentChannelMode == sanguineclouds::PLAYBACK_MODE_STRETCH) |
-						(currentChannelMode == sanguineclouds::PLAYBACK_MODE_LOOPING_DELAY)), sampleTime);
+						(currentChannelMode == sanguineclouds::PLAYBACK_MODE_LOOPING_DELAY)),
+					sampleTime);
 				lights[currentLight + 1].setBrightnessSmooth(
 					((currentChannelMode == sanguineclouds::PLAYBACK_MODE_GRANULAR) |
-						(currentChannelMode == sanguineclouds::PLAYBACK_MODE_STRETCH)), sampleTime);
+						(currentChannelMode == sanguineclouds::PLAYBACK_MODE_STRETCH)),
+					sampleTime);
 				lights[currentLight + 2].setBrightnessSmooth(
 					(currentChannelMode == sanguineclouds::PLAYBACK_MODE_SPECTRAL), sampleTime);
 			}
@@ -661,43 +671,57 @@ struct Nebulae : SanguineModule {
 				textTrigger = nebulae::modeDisplays[channelPlaybackMode].labelTrigger;
 #endif
 
-				paramQuantities[PARAM_FREEZE]->name = nebulae::modeTooltips[channelPlaybackMode].labelFreeze;
-				inputInfos[INPUT_FREEZE]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelFreeze;
+				paramQuantities[PARAM_FREEZE]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelFreeze;
+				inputInfos[INPUT_FREEZE]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelFreeze;
 
-				paramQuantities[PARAM_POSITION]->name = nebulae::modeTooltips[channelPlaybackMode].labelPosition;
-				inputInfos[INPUT_POSITION]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelPosition;
+				paramQuantities[PARAM_POSITION]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelPosition;
+				inputInfos[INPUT_POSITION]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelPosition;
 
-				paramQuantities[PARAM_DENSITY]->name = nebulae::modeTooltips[channelPlaybackMode].labelDensity;
-				inputInfos[INPUT_DENSITY]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelDensity;
+				paramQuantities[PARAM_DENSITY]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelDensity;
+				inputInfos[INPUT_DENSITY]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelDensity;
 
-				paramQuantities[PARAM_SIZE]->name = nebulae::modeTooltips[channelPlaybackMode].labelSize;
-				inputInfos[INPUT_SIZE]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelSize;
+				paramQuantities[PARAM_SIZE]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelSize;
+				inputInfos[INPUT_SIZE]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelSize;
 
-				paramQuantities[PARAM_TEXTURE]->name = nebulae::modeTooltips[channelPlaybackMode].labelTexture;
-				inputInfos[INPUT_TEXTURE]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelTexture;
+				paramQuantities[PARAM_TEXTURE]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelTexture;
+				inputInfos[INPUT_TEXTURE]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelTexture;
 
-				paramQuantities[PARAM_PITCH]->name = nebulae::modeTooltips[channelPlaybackMode].labelPitch;
-				inputInfos[INPUT_PITCH]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelPitch;
+				paramQuantities[PARAM_PITCH]->name =
+					nebulae::modeTooltips[channelPlaybackMode].labelPitch;
+				inputInfos[INPUT_PITCH]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelPitch;
 
-				inputInfos[INPUT_TRIGGER]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelTrigger;
+				inputInfos[INPUT_TRIGGER]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelTrigger;
 
-				inputInfos[INPUT_BLEND]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelBlend;
+				inputInfos[INPUT_BLEND]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelBlend;
 
-				inputInfos[INPUT_SPREAD]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelSpread;
+				inputInfos[INPUT_SPREAD]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelSpread;
 
-				inputInfos[INPUT_FEEDBACK]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelFeedback;
+				inputInfos[INPUT_FEEDBACK]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelFeedback;
 
-				inputInfos[INPUT_REVERB]->name = nebulae::modeInputTooltips[channelPlaybackMode].labelReverb;
+				inputInfos[INPUT_REVERB]->name =
+					nebulae::modeInputTooltips[channelPlaybackMode].labelReverb;
 
 				lastPlaybackMode = channelPlaybackMode;
 			}
 
-			float_4 rescaledLightsGreen = {
-				cloudsParameters[displayChannel]->position,
-				cloudsParameters[displayChannel]->density,
-				cloudsParameters[displayChannel]->size,
-				cloudsParameters[displayChannel]->texture
-			};
+			float_4 rescaledLightsGreen = {cloudsParameters[displayChannel]->position,
+				cloudsParameters[displayChannel]->density, cloudsParameters[displayChannel]->size,
+				cloudsParameters[displayChannel]->texture};
 
 			rescaledLightsRed = simd::ifelse(rescaledLightsGreen < 0.5f,
 				simd::rescale(rescaledLightsGreen, 0.f, 0.5f, 1.f, 0.f), 0.f);
@@ -716,10 +740,10 @@ struct Nebulae : SanguineModule {
 			lights[LIGHT_TEXTURE].setBrightnessSmooth(rescaledLightsGreen[3], sampleTime);
 			lights[LIGHT_TEXTURE + 1].setBrightnessSmooth(rescaledLightsRed[3], sampleTime);
 
-			lights[LIGHT_HI_FI].setBrightnessSmooth(params[PARAM_HI_FI].getValue() *
-				kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_STEREO].setBrightnessSmooth(params[PARAM_STEREO].getValue() *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_HI_FI].setBrightnessSmooth(
+				params[PARAM_HI_FI].getValue() * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_STEREO].setBrightnessSmooth(
+				params[PARAM_STEREO].getValue() * kSanguineButtonLightValue, sampleTime);
 		} // lightsDivider
 	}
 
@@ -788,32 +812,38 @@ struct NebulaeWidget : SanguineModuleWidget {
 			new SanguineLedDisplayRounded(85.18f, 13.96f, 38.346f, 4.5f, 5.754f);
 		nebulaeFramebuffer->addChild(vuDisplay);
 
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(millimetersToPixelsVec(68.374, 13.96), module,
-			Nebulae::LIGHT_BLEND));
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(millimetersToPixelsVec(79.578, 13.96), module,
-			Nebulae::LIGHT_SPREAD));
-		addChild(createLightCentered<MediumSimpleLight<YellowLight>>(millimetersToPixelsVec(90.781, 13.96), module,
-			Nebulae::LIGHT_FEEDBACK));
-		addChild(createLightCentered<MediumSimpleLight<RedLight>>(millimetersToPixelsVec(101.985, 13.96), module,
-			Nebulae::LIGHT_REVERB));
+		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
+			millimetersToPixelsVec(68.374, 13.96), module, Nebulae::LIGHT_BLEND));
+		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
+			millimetersToPixelsVec(79.578, 13.96), module, Nebulae::LIGHT_SPREAD));
+		addChild(createLightCentered<MediumSimpleLight<YellowLight>>(
+			millimetersToPixelsVec(90.781, 13.96), module, Nebulae::LIGHT_FEEDBACK));
+		addChild(createLightCentered<MediumSimpleLight<RedLight>>(
+			millimetersToPixelsVec(101.985, 13.96), module, Nebulae::LIGHT_REVERB));
 
-		addParam(createParamCentered<TL1105>(millimetersToPixelsVec(111.383, 13.96), module, Nebulae::PARAM_LEDS_MODE));
+		addParam(createParamCentered<TL1105>(
+			millimetersToPixelsVec(111.383, 13.96), module, Nebulae::PARAM_LEDS_MODE));
 
-		CKD6* freezeButton = createParamCentered<CKD6>(millimetersToPixelsVec(12.229, 18.268), module, Nebulae::PARAM_FREEZE);
+		CKD6* freezeButton = createParamCentered<CKD6>(
+			millimetersToPixelsVec(12.229, 18.268), module, Nebulae::PARAM_FREEZE);
 		freezeButton->latch = true;
 		freezeButton->momentary = false;
 		addParam(freezeButton);
-		addChild(createLightCentered<CKD6Light<BlueLight>>(millimetersToPixelsVec(12.229, 18.268), module, Nebulae::LIGHT_FREEZE));
+		addChild(createLightCentered<CKD6Light<BlueLight>>(
+			millimetersToPixelsVec(12.229, 18.268), module, Nebulae::LIGHT_FREEZE));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(44.176, 26.927), module, Nebulae::INPUT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(44.176, 26.927), module, Nebulae::INPUT_MODE));
 
 		SanguineMatrixDisplay* displayModel = new SanguineMatrixDisplay(12, module, 85.18, 26.927);
 		nebulaeFramebuffer->addChild(displayModel);
 		displayModel->fallbackString = nebulae::modeListDisplay[0];
 
-		addParam(createParamCentered<Sanguine1SGray>(millimetersToPixelsVec(128.505, 26.927), module, Nebulae::PARAM_MODE));
+		addParam(createParamCentered<Sanguine1SGray>(
+			millimetersToPixelsVec(128.505, 26.927), module, Nebulae::PARAM_MODE));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(12.229, 35.987), module, Nebulae::INPUT_FREEZE));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(12.229, 35.987), module, Nebulae::INPUT_FREEZE));
 
 		SanguineLedDisplayRounded* channelDisplay =
 			new SanguineLedDisplayRounded(85.18f, 35.318f, 35.664f, 1.82f, 1.563f);
@@ -824,106 +854,144 @@ struct NebulaeWidget : SanguineModuleWidget {
 		float currentX = 68.374;
 
 		for (int light = 0; light < PORT_MAX_CHANNELS; ++light) {
-			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, 35.318), module,
+			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, 35.318), module,
 				Nebulae::LIGHT_CHANNEL_1 + light * 3));
 			currentX += xDelta;
 		}
 
-		addParam(createParamCentered<Sanguine1PGreen>(millimetersToPixelsVec(86.118, 44.869), module, Nebulae::PARAM_BLEND));
+		addParam(createParamCentered<Sanguine1PGreen>(
+			millimetersToPixelsVec(86.118, 44.869), module, Nebulae::PARAM_BLEND));
 
-		addParam(createParamCentered<Sanguine1PRed>(millimetersToPixelsVec(105.638, 44.869), module, Nebulae::PARAM_PITCH));
+		addParam(createParamCentered<Sanguine1PRed>(
+			millimetersToPixelsVec(105.638, 44.869), module, Nebulae::PARAM_PITCH));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(11.763, 57.169),
-			module, Nebulae::PARAM_POSITION, Nebulae::LIGHT_POSITION));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(11.763, 57.169), module, Nebulae::PARAM_POSITION,
+			Nebulae::LIGHT_POSITION));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(29.722, 57.169),
-			module, Nebulae::PARAM_DENSITY, Nebulae::LIGHT_DENSITY));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(29.722, 57.169), module, Nebulae::PARAM_DENSITY,
+			Nebulae::LIGHT_DENSITY));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(47.682, 57.169),
-			module, Nebulae::PARAM_SIZE, Nebulae::LIGHT_SIZE));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(47.682, 57.169), module, Nebulae::PARAM_SIZE,
+			Nebulae::LIGHT_SIZE));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(65.644, 57.169),
-			module, Nebulae::PARAM_TEXTURE, Nebulae::LIGHT_TEXTURE));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(65.644, 57.169), module, Nebulae::PARAM_TEXTURE,
+			Nebulae::LIGHT_TEXTURE));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(86.118, 63.587), module, Nebulae::INPUT_BLEND));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(86.118, 63.587), module, Nebulae::INPUT_BLEND));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(105.638, 63.587), module, Nebulae::INPUT_PITCH));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(105.638, 63.587), module, Nebulae::INPUT_PITCH));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(125.214, 63.587), module, Nebulae::INPUT_TRIGGER));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(125.214, 63.587), module, Nebulae::INPUT_TRIGGER));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(86.118, 77.713), module, Nebulae::INPUT_SPREAD));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(86.118, 77.713), module, Nebulae::INPUT_SPREAD));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(105.638, 77.713), module, Nebulae::INPUT_FEEDBACK));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(105.638, 77.713), module, Nebulae::INPUT_FEEDBACK));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(125.214, 77.713), module, Nebulae::INPUT_REVERB));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(125.214, 77.713), module, Nebulae::INPUT_REVERB));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(11.763, 83.772), module, Nebulae::INPUT_POSITION));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(11.763, 83.772), module, Nebulae::INPUT_POSITION));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(29.722, 83.772), module, Nebulae::INPUT_DENSITY));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(29.722, 83.772), module, Nebulae::INPUT_DENSITY));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(47.682, 83.772), module, Nebulae::INPUT_SIZE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(47.682, 83.772), module, Nebulae::INPUT_SIZE));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(65.644, 83.772), module, Nebulae::INPUT_TEXTURE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(65.644, 83.772), module, Nebulae::INPUT_TEXTURE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(millimetersToPixelsVec(18.631, 96.427),
-			module, Nebulae::PARAM_HI_FI, Nebulae::LIGHT_HI_FI));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(43.823, 96.427),
-			module, Nebulae::PARAM_STEREO, Nebulae::LIGHT_STEREO));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(
+			millimetersToPixelsVec(18.631, 96.427), module, Nebulae::PARAM_HI_FI,
+			Nebulae::LIGHT_HI_FI));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(43.823, 96.427), module, Nebulae::PARAM_STEREO,
+			Nebulae::LIGHT_STEREO));
 
-		addParam(createParamCentered<Sanguine1PBlue>(millimetersToPixelsVec(86.118, 96.427), module, Nebulae::PARAM_SPREAD));
+		addParam(createParamCentered<Sanguine1PBlue>(
+			millimetersToPixelsVec(86.118, 96.427), module, Nebulae::PARAM_SPREAD));
 
-		addParam(createParamCentered<Sanguine1PPurple>(millimetersToPixelsVec(105.638, 96.427), module, Nebulae::PARAM_FEEDBACK));
+		addParam(createParamCentered<Sanguine1PPurple>(
+			millimetersToPixelsVec(105.638, 96.427), module, Nebulae::PARAM_FEEDBACK));
 
-		addParam(createParamCentered<Sanguine1PYellow>(millimetersToPixelsVec(125.214, 96.427), module, Nebulae::PARAM_REVERB));
+		addParam(createParamCentered<Sanguine1PYellow>(
+			millimetersToPixelsVec(125.214, 96.427), module, Nebulae::PARAM_REVERB));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(7.887, 116.972), module, Nebulae::INPUT_LEFT));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(21.739, 116.972), module, Nebulae::INPUT_RIGHT));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(7.887, 116.972), module, Nebulae::INPUT_LEFT));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(21.739, 116.972), module, Nebulae::INPUT_RIGHT));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(33.873, 117.002), module, Nebulae::INPUT_IN_GAIN));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(33.873, 117.002), module, Nebulae::INPUT_IN_GAIN));
 
-		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(46.434, 117.002), module, Nebulae::PARAM_IN_GAIN));
+		addParam(createParamCentered<Rogan1PWhite>(
+			millimetersToPixelsVec(46.434, 117.002), module, Nebulae::PARAM_IN_GAIN));
 
-		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(90.701, 117.002), module, Nebulae::PARAM_OUT_GAIN));
+		addParam(createParamCentered<Rogan1PWhite>(
+			millimetersToPixelsVec(90.701, 117.002), module, Nebulae::PARAM_OUT_GAIN));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(103.25, 117.002), module, Nebulae::INPUT_OUT_GAIN));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(103.25, 117.002), module, Nebulae::INPUT_OUT_GAIN));
 
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(115.371, 116.972), module, Nebulae::OUTPUT_LEFT));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(129.223, 116.972), module, Nebulae::OUTPUT_RIGHT));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(115.371, 116.972), module, Nebulae::OUTPUT_LEFT));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(129.223, 116.972), module, Nebulae::OUTPUT_RIGHT));
 
 
 #ifndef METAMODULE
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 58.816, 110.16);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 71.817, 117.093);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 71.817, 117.093);
 		addChild(mutantsLogo);
 
 		// OLED displays
-		Sanguine96x32OLEDDisplay* displayFreeze = new Sanguine96x32OLEDDisplay(module, 12.229, 26.927);
+		Sanguine96x32OLEDDisplay* displayFreeze =
+			new Sanguine96x32OLEDDisplay(module, 12.229, 26.927);
 		nebulaeFramebuffer->addChild(displayFreeze);
 		displayFreeze->fallbackString = nebulae::modeDisplays[0].labelFreeze;
 
-		Sanguine96x32OLEDDisplay* displayPitch = new Sanguine96x32OLEDDisplay(module, 105.638, 54.874);
+		Sanguine96x32OLEDDisplay* displayPitch =
+			new Sanguine96x32OLEDDisplay(module, 105.638, 54.874);
 		nebulaeFramebuffer->addChild(displayPitch);
 		displayPitch->fallbackString = nebulae::modeDisplays[0].labelPitch;
 
-		Sanguine96x32OLEDDisplay* displayTrigger = new Sanguine96x32OLEDDisplay(module, 125.214, 54.874);
+		Sanguine96x32OLEDDisplay* displayTrigger =
+			new Sanguine96x32OLEDDisplay(module, 125.214, 54.874);
 		nebulaeFramebuffer->addChild(displayTrigger);
 		displayTrigger->fallbackString = nebulae::modeDisplays[0].labelTrigger;
 
-		Sanguine96x32OLEDDisplay* displayPosition = new Sanguine96x32OLEDDisplay(module, 11.763, 75.163);
+		Sanguine96x32OLEDDisplay* displayPosition =
+			new Sanguine96x32OLEDDisplay(module, 11.763, 75.163);
 		nebulaeFramebuffer->addChild(displayPosition);
 		displayPosition->fallbackString = nebulae::modeDisplays[0].labelPosition;
 
-		Sanguine96x32OLEDDisplay* displayDensity = new Sanguine96x32OLEDDisplay(module, 29.722, 75.163);
+		Sanguine96x32OLEDDisplay* displayDensity =
+			new Sanguine96x32OLEDDisplay(module, 29.722, 75.163);
 		nebulaeFramebuffer->addChild(displayDensity);
 		displayDensity->fallbackString = nebulae::modeDisplays[0].labelDensity;
 
-		Sanguine96x32OLEDDisplay* displaySize = new Sanguine96x32OLEDDisplay(module, 47.682, 75.163);
+		Sanguine96x32OLEDDisplay* displaySize =
+			new Sanguine96x32OLEDDisplay(module, 47.682, 75.163);
 		nebulaeFramebuffer->addChild(displaySize);
 		displaySize->fallbackString = nebulae::modeDisplays[0].labelSize;
 
-		Sanguine96x32OLEDDisplay* displayTexture = new Sanguine96x32OLEDDisplay(module, 65.644, 75.163);
+		Sanguine96x32OLEDDisplay* displayTexture =
+			new Sanguine96x32OLEDDisplay(module, 65.644, 75.163);
 		nebulaeFramebuffer->addChild(displayTexture);
 		displayTexture->fallbackString = nebulae::modeDisplays[0].labelTexture;
 #endif
@@ -954,27 +1022,24 @@ struct NebulaeWidget : SanguineModuleWidget {
 		for (int i = 0; i < static_cast<int>(nebulae::modeListDisplay.size()); ++i) {
 			modelLabels.push_back(nebulae::modeListDisplay[i] + ": " + nebulae::modeListMenu[i]);
 		}
-		menu->addChild(createIndexSubmenuItem("Mode", modelLabels,
-			[=]() {return module->getModeParam(); },
-			[=](int i) {module->setModeParam(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Mode", modelLabels, [=]() { return module->getModeParam(); },
+			[=](int i) { module->setModeParam(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Options", "",
-			[=](Menu* menu) {
-				menu->addChild(createBoolPtrMenuItem("Handle triggers as gates", "", &module->bTriggersAreGates));
+		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+			menu->addChild(
+				createBoolPtrMenuItem("Handle triggers as gates", "", &module->bTriggersAreGates));
 
-				std::vector<std::string> availableChannels;
-				for (int i = 0; i < module->channelCount; ++i) {
-					availableChannels.push_back(channelNumbers[i]);
-				}
-				menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-					[=]() {return module->displayChannel; },
-					[=](int i) {module->displayChannel = i; }
-				));
+			std::vector<std::string> availableChannels;
+			for (int i = 0; i < module->channelCount; ++i) {
+				availableChannels.push_back(channelNumbers[i]);
 			}
-		));
+			menu->addChild(createIndexSubmenuItem(
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
+		}));
 	}
 };
 
