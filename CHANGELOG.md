@@ -20,10 +20,13 @@ without the backticks.
 
 ## Fixes
 
-- Aestus family: High and Low tide outputs when modules are set to AR or 
+- Aestus family: High and Low tide outputs when modules are set to AR or
 AD modes.
 
 - Nebulae family: proper tooltips on startup.
+
+- Nebulae family: when Output metering is selected make the VU meter
+  actually reflect the value after gain has been applied.
 
 ## Additions
 
@@ -106,7 +109,7 @@ AD modes.
 
 ### Reticula
 
-- A topographic drum sequencer based on Mutable Instruments' Grids, with 
+- A topographic drum sequencer based on Mutable Instruments' Grids, with
 capabilities exclusive to Sanguine Mutants.
 
 ## Fixes
@@ -123,7 +126,7 @@ capabilities exclusive to Sanguine Mutants.
 
 - Explorator: Sanguine white noise model.
 
-- Marmora: ability to optionally generate and use different random seeds 
+- Marmora: ability to optionally generate and use different random seeds
 when a patch is loaded.
 
 ## Changes
@@ -132,12 +135,12 @@ when a patch is loaded.
 
 - Plugin: revert event driven cable detection.
 
-- Plugin: reorganize Sanguine Modules context menu: Themes can now be 
+- Plugin: reorganize Sanguine Modules context menu: Themes can now be
 found under the "Sanguine modules options" item.
 
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
-- Incurvationes family: default Level knobs to a lower value that doesn't 
+- Incurvationes family: default Level knobs to a lower value that doesn't
 distort.
 
 - Vimina: reset module logic when disconnecting clock input.
