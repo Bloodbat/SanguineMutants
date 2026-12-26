@@ -22,6 +22,8 @@ capabilities exclusive to Sanguine Mutants.
 
 - Aleae: typo in manifest (Thanks Don!).
 
+- Etesia: Filter parameter tooltip when Resonestor mode is set.
+
 - Nebulae family: proper tooltips on startup.
 
 - Nebulae family: when Output metering is selected make the VU meter

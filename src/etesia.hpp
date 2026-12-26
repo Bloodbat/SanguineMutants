@@ -39,7 +39,7 @@ static const std::vector<std::string> modeListMenu{
         {"Stutter",         "Head position",                    "Granular diffusion",           "Overlap: Grainy ↓ | Smooth ↑", "Filter: LP ↓ | HP ↑",                  "Grain pitch",  "", "Dry ↔ wet",    "Spread",       "Feedback",         "Reverb"},
         {"Freeze",          "Buffer select",                    "F.F.T. Update ↓ | Merge ↑",    "Polynomial coefficients",      "Quantizer ↓ | Partial amplifier ↑",    "Transpose",    "", "Dry ↔ wet",    "Spread",       "Feedback",         "Reverb"},
         {"Freeze",          "Pre-delay Multiply ↓ | Divide ↑",  "Decay",                        "Room size",                    "Dampening: LP ↓ | HP ↑",               "Pitch shift",  "", "Dry ↔ wet",    "Diffusion",    "Modulation speed", "Modulation amount"},
-        {"Switch voice",    "Timbre",                           "Decay",                        "Chord",                        "Filter: LP ↓ | HP ↑",                  "Pitch",        "", "Distortion",   "Stereo mix",   "String harmonics", "Scatter"}
+        {"Switch voice",    "Timbre",                           "Decay",                        "Chord",                        "Filter: LP ↓ | BP ↑",                  "Pitch",        "", "Distortion",   "Stereo mix",   "String harmonics", "Scatter"}
     };
 
     static const std::vector<cloudyCommon::ParasiteModeDisplay> modeInputTooltips{
