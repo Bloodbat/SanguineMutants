@@ -3,30 +3,31 @@
 #include "cloudycommon.hpp"
 
 namespace nebulae {
-    static const std::vector<std::string> modeListDisplay{
-        "GRANULAR",
-        "STRETCH",
-        "LOOPING DLY",
-        "SPECTRAL"
-    };
+static const std::vector<std::string> modeListDisplay{
+	"GRANULAR",
+	"STRETCH",
+	"LOOPING DLY",
+	"SPECTRAL",
+};
 
-    static const std::vector<std::string> modeListMenu{
-        "Granular mode",
-        "Pitch shifter / time stretcher",
-        "Looping delay",
-        "Spectral madness"
-    };
+static const std::vector<std::string> modeListMenu{
+	"Granular mode",
+	"Pitch shifter / time stretcher",
+	"Looping delay",
+	"Spectral madness",
+};
 
-    struct ModeDisplay {
-        std::string labelFreeze;
-        std::string labelPosition;
-        std::string labelDensity;
-        std::string labelSize;
-        std::string labelTexture;
-        std::string labelPitch;
-        std::string labelTrigger;
-    };
+struct ModeDisplay {
+	std::string labelFreeze;
+	std::string labelPosition;
+	std::string labelDensity;
+	std::string labelSize;
+	std::string labelTexture;
+	std::string labelPitch;
+	std::string labelTrigger;
+};
 
+// clang-format off
 #ifndef METAMODULE
     static const std::vector<ModeDisplay> modeDisplays{
         {"Freeze",  "Position",     "Density",          "Size",             "Texture",          "Pitch",     "Trigger"},
@@ -49,4 +50,5 @@ namespace nebulae {
         {"Stutter", "Head position CV",     "Granular diffusion CV",    "Overlap CV",                   "Filter CV",        "Grain pitch (1V / oct)",   "Delay time",    "Dry / wet CV",    "Spread CV",    "Feedback CV",  "Reverb CV"},
         {"Freeze",  "Buffer select CV",     "F.F.T. CV",                "Polynomial coefficients CV",   "Quantizer CV",     "Transpose CV",             "Glitch audio",  "Dry / wet CV",    "Spread CV",    "Feedback CV",  "Reverb CV"}
     };
-}
+// clang-format on
+} // namespace nebulae

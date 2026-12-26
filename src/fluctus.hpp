@@ -3,22 +3,23 @@
 #include "cloudycommon.hpp"
 
 namespace fluctus {
-    static const std::vector<std::string> modeListDisplay{
-         "GRANULAR",
-         "STRETCH",
-         "LOOPING DLY",
-         "SPCT. CLOUDS",
-         "BEAT-REPEAT"
-    };
+static const std::vector<std::string> modeListDisplay{
+	"GRANULAR",
+	"STRETCH",
+	"LOOPING DLY",
+	"SPCT. CLOUDS",
+	"BEAT-REPEAT",
+};
 
-    static const std::vector<std::string> modeListMenu{
-        "Granular mode",
-        "Pitch shifter / time stretcher",
-        "Looping delay",
-        "Spectral clouds",
-        "Beat-repeat"
-    };
+static const std::vector<std::string> modeListMenu{
+	"Granular mode",
+	"Pitch shifter / time stretcher",
+	"Looping delay",
+	"Spectral clouds",
+	"Beat-repeat",
+};
 
+// clang-format off
 #ifndef METAMODULE
     static const std::vector<cloudyCommon::ParasiteModeDisplay> modeDisplays{
         {"Freeze",  "Position",     "Density",          "Size",             "Texture",      "Pitch",         "Trigger",   "Blend",          "Spread",         "Feedback",   "Reverb"},
@@ -44,4 +45,5 @@ namespace fluctus {
        {"Freeze",  "Frequency band probability CV", "Filter smoothing CV",     "Frequency band division CV",    "Filter texture CV",    "Pitch shift CV",           "Randomize",    "Dry / wet CV",         "Random filter probability CV", "Warm distortion CV",       "Reverb CV"},
        {"Freeze",  "Loop start CV",                 "Loop size modulation CV", "Loop size CV",                  "Slice step CV",        "Playback speed CV",        "Clock",        "Slice probability CV", "Clock division CV",            "Pitch modulation mode CV", "Feedback CV"}
     };
-}
+// clang-format on
+} // namespace fluctus

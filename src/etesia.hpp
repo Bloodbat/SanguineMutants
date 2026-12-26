@@ -3,24 +3,25 @@
 #include "cloudycommon.hpp"
 
 namespace etesia {
-    static const std::vector<std::string> modeListDisplay{
-           "GRANULAR",
-           "STRETCH",
-           "LOOPING DLY",
-           "SPECTRAL",
-           "OLIVERB",
-           "RESONESTOR"
-    };
+static const std::vector<std::string> modeListDisplay{
+	"GRANULAR",
+	"STRETCH",
+	"LOOPING DLY",
+	"SPECTRAL",
+	"OLIVERB",
+	"RESONESTOR",
+};
 
-    static const std::vector<std::string> modeListMenu{
-        "Granular mode",
-        "Pitch shifter / time stretcher",
-        "Looping delay",
-        "Spectral madness",
-        "Oliverb",
-        "Resonestor"
-    };
+static const std::vector<std::string> modeListMenu{
+	"Granular mode",
+	"Pitch shifter / time stretcher",
+	"Looping delay",
+	"Spectral madness",
+	"Oliverb",
+	"Resonestor",
+};
 
+// clang-format off
 #ifndef METAMODULE
     static const std::vector<cloudyCommon::ParasiteModeDisplay> modeDisplays{
         {"Freeze",  "Position",     "Density",          "Size",             "Texture",          "Pitch",     "Trigger", "Blend",      "Spread",    "Feedback",   "Reverb"},
@@ -49,4 +50,5 @@ namespace etesia {
         {"Freeze",          "Pre-delay CV",         "Decay CV",                 "Room size CV",                 "Dampening CV",     "Pitch shift CV",           "Clock",         "Dry / wet CV",     "Diffusion CV",     "Modulation speed CV", "Modulation amount CV"},
         {"Switch voice",    "Timbre CV",            "Decay CV",                 "Chord CV",                     "Filter CV",        "Pitch (1V / oct)",         "Burst",         "Distortion CV",    "Stereo mix CV",    "String harmonics CV", "Scatter CV"}
     };
-}
+// clang-format on
+} // namespace etesia
