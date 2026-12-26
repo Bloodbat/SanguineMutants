@@ -48,6 +48,8 @@ when a patch is loaded.
 
 - Nebulae family: better mode knob tooltips.
 
+- Nebulae family: always active, separate VU meters for Input and Output signals.
+
 ## Changes
 
 - Plugin: performance tweaks.

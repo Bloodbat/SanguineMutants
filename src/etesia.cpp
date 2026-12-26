@@ -30,7 +30,10 @@ struct Etesia : SanguineModule {
 		PARAM_REVERB,
 		PARAM_HI_FI,
 		PARAM_STEREO,
+		// NOTE: Don't remove this! Compatiblity WILL break when not present.
+		// <----------------------------------------------------------------
 		PARAM_LEDS_MODE,
+		// ---------------------------------------------------------------->
 		PARAM_REVERSE,
 		PARAM_OUT_GAIN,
 		PARAMS_COUNT
@@ -92,12 +95,12 @@ struct Etesia : SanguineModule {
 		ENUMS(LIGHT_CHANNEL_14, 3),
 		ENUMS(LIGHT_CHANNEL_15, 3),
 		ENUMS(LIGHT_CHANNEL_16, 3),
+		LIGHT_VU_OUT_1,
+		LIGHT_VU_OUT_2,
+		LIGHT_VU_OUT_3,
+		LIGHT_VU_OUT_4,
 		LIGHTS_COUNT
 	};
-
-	cloudyCommon::LedModes ledMode = cloudyCommon::LEDS_INPUT;
-
-	cloudyCommon::LedModes lastLedMode = cloudyCommon::LEDS_INPUT;
 
 	std::string textMode = etesia::modeListDisplay[0];
 #ifndef METAMODULE
@@ -118,9 +121,9 @@ struct Etesia : SanguineModule {
 	dsp::SampleRateConverter<PORT_MAX_CHANNELS * 2> srcOutputs;
 	dsp::DoubleRingBuffer<dsp::Frame<PORT_MAX_CHANNELS * 2>, 256> drbInputBuffers;
 	dsp::DoubleRingBuffer<dsp::Frame<PORT_MAX_CHANNELS * 2>, 256> drbOutputBuffers;
-	dsp::VuMeter2 vuMeter;
+	dsp::VuMeter2 vuMeterIn;
+	dsp::VuMeter2 vuMeterOut;
 	dsp::ClockDivider lightsDivider;
-	dsp::BooleanTrigger btLedsMode;
 
 	etesia::PlaybackMode knobPlaybackMode = etesia::PLAYBACK_MODE_GRANULAR;
 	etesia::PlaybackMode lastPlaybackMode = etesia::PLAYBACK_MODE_LAST;
@@ -138,8 +141,6 @@ struct Etesia : SanguineModule {
 	uint8_t* buffersLarge[PORT_MAX_CHANNELS];
 	uint8_t* buffersSmall[PORT_MAX_CHANNELS];
 
-	bool lastFrozen[PORT_MAX_CHANNELS] = {};
-	bool bDisplaySwitched = false;
 	bool bTriggersAreGates = true;
 	bool lastTriggered[PORT_MAX_CHANNELS] = {};
 
@@ -199,8 +200,6 @@ struct Etesia : SanguineModule {
 
 		configInput(INPUT_REVERSE, "Reverse");
 		configSwitch(PARAM_REVERSE, 0.f, 1.f, 0.f, "Reverse", cloudyCommon::freezeButtonLabels);
-
-		configButton(PARAM_LEDS_MODE, "LED display value: Input");
 
 		configSwitch(PARAM_MODE, 0.f, 5.f, 0.f, "Mode", etesia::modeListMenu);
 
@@ -507,24 +506,6 @@ struct Etesia : SanguineModule {
 
 				etesiaParameters[channel]->pitch = voltagesPitch[channel];
 
-				if (bFrozen && !lastFrozen[channel]) {
-					lastFrozen[channel] = true;
-					if (!bDisplaySwitched && displayChannel == channel) {
-						ledMode = cloudyCommon::LEDS_OUTPUT;
-						lastLedMode = cloudyCommon::LEDS_OUTPUT;
-					} else {
-						bDisplaySwitched = false;
-					}
-				} else if (!bFrozen && lastFrozen[channel]) {
-					lastFrozen[channel] = false;
-					if (!bDisplaySwitched && displayChannel == channel) {
-						ledMode = cloudyCommon::LEDS_INPUT;
-						lastLedMode = cloudyCommon::LEDS_INPUT;
-					} else {
-						bDisplaySwitched = false;
-					}
-				}
-
 				etesia::ShortFrame output[etesia::kMaxBlockSize];
 				etesiaProcessors[channel]->Process(input, output, etesia::kMaxBlockSize);
 
@@ -592,42 +573,41 @@ struct Etesia : SanguineModule {
 		if (lightsDivider.process()) { // Expensive, so call this infrequently!
 			const float sampleTime = args.sampleTime * jitteredLightsFrequency;
 
-			if (btLedsMode.process(params[PARAM_LEDS_MODE].getValue())) {
-				ledMode = cloudyCommon::LedModes((ledMode + 1) % cloudyCommon::LED_MODES_LAST);
-				lastLedMode = ledMode;
-
-				paramQuantities[PARAM_LEDS_MODE]->name = string::f(
-					cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
-
-				bDisplaySwitched = lastFrozen[displayChannel];
-			}
-
 			int vuChannel;
-			dsp::Frame<2> lightFrame = {};
-			switch (ledMode) {
-			case cloudyCommon::LEDS_OUTPUT:
-				lightFrame.samples[0] = voltagesOutputLeft[displayChannel];
-				lightFrame.samples[1] = voltagesOutputRight[displayChannel];
-				break;
-			default:
-				vuChannel = displayChannel << 1;
-				lightFrame.samples[0] = inputFrames.samples[vuChannel];
-				lightFrame.samples[1] = inputFrames.samples[vuChannel + 1];
-				break;
-			}
+			dsp::Frame<2> lightFrameIn = {};
+			dsp::Frame<2> lightFrameOut = {};
 
-			vuMeter.process(
-				sampleTime, fmaxf(fabsf(lightFrame.samples[0]), fabsf(lightFrame.samples[1])));
+			lightFrameOut.samples[0] = voltagesOutputLeft[displayChannel];
+			lightFrameOut.samples[1] = voltagesOutputRight[displayChannel];
 
-			float lightBlend = vuMeter.getBrightness(-24.f, -18.f);
-			float lightSpread = vuMeter.getBrightness(-18.f, -12.f);
-			float lightBrightness = vuMeter.getBrightness(-12.f, -6.f);
-			float lightReverb = vuMeter.getBrightness(-6.f, 0.f);
+			vuChannel = displayChannel << 1;
+			lightFrameIn.samples[0] = inputFrames.samples[vuChannel];
+			lightFrameIn.samples[1] = inputFrames.samples[vuChannel + 1];
+
+			vuMeterIn.process(
+				sampleTime, fmaxf(fabsf(lightFrameIn.samples[0]), fabsf(lightFrameIn.samples[1])));
+			vuMeterOut.process(sampleTime,
+				fmaxf(fabsf(lightFrameOut.samples[0]), fabsf(lightFrameOut.samples[1])));
+
+			float lightBlend = vuMeterIn.getBrightness(-24.f, -18.f);
+			float lightSpread = vuMeterIn.getBrightness(-18.f, -12.f);
+			float lightBrightness = vuMeterIn.getBrightness(-12.f, -6.f);
+			float lightReverb = vuMeterIn.getBrightness(-6.f, 0.f);
+
+			float vuLightOut1 = vuMeterOut.getBrightness(-24.f, -18.f);
+			float vuLightOut2 = vuMeterOut.getBrightness(-18.f, -12.f);
+			float vuLightOut3 = vuMeterOut.getBrightness(-12.f, -6.f);
+			float vuLightOut4 = vuMeterOut.getBrightness(-6.f, 0.f);
 
 			lights[LIGHT_BLEND].setBrightness(lightBlend);
 			lights[LIGHT_SPREAD].setBrightness(lightSpread);
 			lights[LIGHT_FEEDBACK].setBrightness(lightBrightness);
 			lights[LIGHT_REVERB].setBrightness(lightReverb);
+
+			lights[LIGHT_VU_OUT_1].setBrightness(vuLightOut1);
+			lights[LIGHT_VU_OUT_2].setBrightness(vuLightOut2);
+			lights[LIGHT_VU_OUT_3].setBrightness(vuLightOut3);
+			lights[LIGHT_VU_OUT_4].setBrightness(vuLightOut4);
 
 			lights[LIGHT_FREEZE].setBrightnessSmooth(
 				etesiaParameters[displayChannel]->freeze * kSanguineButtonLightValue, sampleTime);
@@ -804,7 +784,6 @@ struct Etesia : SanguineModule {
 		json_t* rootJ = SanguineModule::dataToJson();
 
 		setJsonInt(rootJ, "displayChannel", displayChannel);
-		setJsonInt(rootJ, "LEDsMode", ledMode);
 		setJsonBoolean(rootJ, "triggersAreGates", bTriggersAreGates);
 
 		return rootJ;
@@ -817,12 +796,6 @@ struct Etesia : SanguineModule {
 
 		if (getJsonInt(rootJ, "displayChannel", intValue)) {
 			displayChannel = intValue;
-		}
-
-		if (getJsonInt(rootJ, "LEDsMode", intValue)) {
-			ledMode = static_cast<cloudyCommon::LedModes>(intValue);
-			paramQuantities[PARAM_LEDS_MODE]->name =
-				string::f(cloudyCommon::kLedButtonTooltip, cloudyCommon::vuButtonLabels[ledMode]);
 		}
 
 		getJsonBoolean(rootJ, "triggersAreGates", bTriggersAreGates);
@@ -851,22 +824,6 @@ struct EtesiaWidget : SanguineModuleWidget {
 		FramebufferWidget* etesiaFramebuffer = new FramebufferWidget();
 		addChild(etesiaFramebuffer);
 
-		SanguineLedDisplayRounded* vuDisplay =
-			new SanguineLedDisplayRounded(85.18f, 13.96f, 38.346f, 4.5f, 5.754f);
-		etesiaFramebuffer->addChild(vuDisplay);
-
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
-			millimetersToPixelsVec(68.374, 13.96), module, Etesia::LIGHT_BLEND));
-		addChild(createLightCentered<MediumSimpleLight<GreenLight>>(
-			millimetersToPixelsVec(79.578, 13.96), module, Etesia::LIGHT_SPREAD));
-		addChild(createLightCentered<MediumSimpleLight<YellowLight>>(
-			millimetersToPixelsVec(90.781, 13.96), module, Etesia::LIGHT_FEEDBACK));
-		addChild(createLightCentered<MediumSimpleLight<RedLight>>(
-			millimetersToPixelsVec(101.985, 13.96), module, Etesia::LIGHT_REVERB));
-
-		addParam(createParamCentered<TL1105>(
-			millimetersToPixelsVec(111.383, 13.96), module, Etesia::PARAM_LEDS_MODE));
-
 		CKD6* freezeButton = createParamCentered<CKD6>(
 			millimetersToPixelsVec(12.229, 18.268), module, Etesia::PARAM_FREEZE);
 		freezeButton->latch = true;
@@ -884,14 +841,15 @@ struct EtesiaWidget : SanguineModuleWidget {
 			millimetersToPixelsVec(29.904, 18.268), module, Etesia::LIGHT_REVERSE));
 
 		addInput(createInputCentered<BananutBlackPoly>(
-			millimetersToPixelsVec(44.176, 26.927), module, Etesia::INPUT_MODE));
+			millimetersToPixelsVec(44.176f, 21.827f), module, Etesia::INPUT_MODE));
 
-		SanguineMatrixDisplay* displayModel = new SanguineMatrixDisplay(12, module, 85.18, 26.927);
+		SanguineMatrixDisplay* displayModel =
+			new SanguineMatrixDisplay(12, module, 85.18f, 21.827f);
 		etesiaFramebuffer->addChild(displayModel);
 		displayModel->fallbackString = etesia::modeListDisplay[0];
 
 		addParam(createParamCentered<Sanguine1SGray>(
-			millimetersToPixelsVec(128.505, 26.927), module, Etesia::PARAM_MODE));
+			millimetersToPixelsVec(128.505f, 21.827f), module, Etesia::PARAM_MODE));
 
 		addInput(createInputCentered<BananutPurplePoly>(
 			millimetersToPixelsVec(12.229, 35.987), module, Etesia::INPUT_FREEZE));
@@ -981,6 +939,32 @@ struct EtesiaWidget : SanguineModuleWidget {
 
 		addParam(createParamCentered<Sanguine1PYellow>(
 			millimetersToPixelsVec(125.214, 96.427), module, Etesia::PARAM_REVERB));
+
+		SanguineLedDisplayRounded* vuDisplayIn =
+			new SanguineLedDisplayRounded(46.434f, 105.517f, 9.884f, 1.82f, 1.563f);
+		etesiaFramebuffer->addChild(vuDisplayIn);
+
+		addChild(createLightCentered<TinySimpleLight<GreenLight>>(
+			millimetersToPixelsVec(42.492f, 105.517f), module, Etesia::LIGHT_BLEND));
+		addChild(createLightCentered<TinySimpleLight<GreenLight>>(
+			millimetersToPixelsVec(45.12f, 105.517f), module, Etesia::LIGHT_SPREAD));
+		addChild(createLightCentered<TinySimpleLight<YellowLight>>(
+			millimetersToPixelsVec(47.748f, 105.517f), module, Etesia::LIGHT_FEEDBACK));
+		addChild(createLightCentered<TinySimpleLight<RedLight>>(
+			millimetersToPixelsVec(50.376f, 105.517f), module, Etesia::LIGHT_REVERB));
+
+		SanguineLedDisplayRounded* vuDisplayOut =
+			new SanguineLedDisplayRounded(90.701f, 105.517f, 9.884f, 1.82f, 1.563f);
+		etesiaFramebuffer->addChild(vuDisplayOut);
+
+		addChild(createLightCentered<TinySimpleLight<RedLight>>(
+			millimetersToPixelsVec(86.759f, 105.517f), module, Etesia::LIGHT_VU_OUT_4));
+		addChild(createLightCentered<TinySimpleLight<YellowLight>>(
+			millimetersToPixelsVec(89.387f, 105.517f), module, Etesia::LIGHT_VU_OUT_3));
+		addChild(createLightCentered<TinySimpleLight<GreenLight>>(
+			millimetersToPixelsVec(92.015f, 105.517f), module, Etesia::LIGHT_VU_OUT_2));
+		addChild(createLightCentered<TinySimpleLight<GreenLight>>(
+			millimetersToPixelsVec(94.643f, 105.517f), module, Etesia::LIGHT_VU_OUT_1));
 
 		addInput(createInputCentered<BananutGreenPoly>(
 			millimetersToPixelsVec(7.887, 116.972), module, Etesia::INPUT_LEFT));
