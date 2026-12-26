@@ -141,7 +141,6 @@ struct Fluctus : SanguineModule {
 
 	bool bModeConnected = false;
 	bool bRightInputConnected = false;
-	bool connectedOutputs[OUTPUTS_COUNT] = {false, false};
 
 	bool bWantLoFi = false;
 	bool bFrozen = false;
@@ -282,8 +281,6 @@ struct Fluctus : SanguineModule {
 
 		bModeConnected = inputs[INPUT_MODE].isConnected();
 		bRightInputConnected = inputs[INPUT_RIGHT].isConnected();
-		connectedOutputs[OUTPUT_LEFT] = outputs[OUTPUT_LEFT].isConnected();
-		connectedOutputs[OUTPUT_RIGHT] = outputs[OUTPUT_RIGHT].isConnected();
 
 		if (displayChannel >= channelCount) {
 			displayChannel = channelCount - 1;
@@ -564,37 +561,31 @@ struct Fluctus : SanguineModule {
 				outChannelGains += knobOutputGain;
 				outChannelGains = simd::clamp(outChannelGains, 0.f, 2.f);
 
-				if (connectedOutputs[OUTPUT_LEFT]) {
-					float_4 outVoltagesLeft = {outputFrames.samples[currentChannel],
-						outputFrames.samples[currentChannel + 2],
-						outputFrames.samples[currentChannel + 4],
-						outputFrames.samples[currentChannel + 6]
+				float_4 outVoltagesLeft = {outputFrames.samples[currentChannel],
+					outputFrames.samples[currentChannel + 2],
+					outputFrames.samples[currentChannel + 4],
+					outputFrames.samples[currentChannel + 6]};
 
-					};
+				outVoltagesLeft *= outChannelGains;
 
-					outVoltagesLeft *= outChannelGains;
+				outVoltagesLeft.store(&voltagesOutputLeft[channel]);
 
-					outVoltagesLeft.store(&voltagesOutputLeft[channel]);
+				outVoltagesLeft *= 5.f;
 
-					outVoltagesLeft *= 5.f;
+				outputs[OUTPUT_LEFT].setVoltageSimd(outVoltagesLeft, channel);
 
-					outputs[OUTPUT_LEFT].setVoltageSimd(outVoltagesLeft, channel);
-				}
+				float_4 outVoltagesRight = {outputFrames.samples[currentChannel + 1],
+					outputFrames.samples[currentChannel + 3],
+					outputFrames.samples[currentChannel + 5],
+					outputFrames.samples[currentChannel + 7]};
 
-				if (connectedOutputs[OUTPUT_RIGHT]) {
-					float_4 outVoltagesRight = {outputFrames.samples[currentChannel + 1],
-						outputFrames.samples[currentChannel + 3],
-						outputFrames.samples[currentChannel + 5],
-						outputFrames.samples[currentChannel + 7]};
+				outVoltagesRight *= outChannelGains;
 
-					outVoltagesRight *= outChannelGains;
+				outVoltagesRight.store(&voltagesOutputRight[channel]);
 
-					outVoltagesRight.store(&voltagesOutputRight[channel]);
+				outVoltagesRight *= 5.f;
 
-					outVoltagesRight *= 5.f;
-
-					outputs[OUTPUT_RIGHT].setVoltageSimd(outVoltagesRight, channel);
-				}
+				outputs[OUTPUT_RIGHT].setVoltageSimd(outVoltagesRight, channel);
 			}
 		}
 
