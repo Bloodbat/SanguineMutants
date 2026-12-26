@@ -183,6 +183,8 @@ struct Etesia : SanguineModule {
 	float voltagesReverse[PORT_MAX_CHANNELS] = {};
 	float voltagesInputLeft[PORT_MAX_CHANNELS] = {};
 	float voltagesInputRight[PORT_MAX_CHANNELS] = {};
+	float voltagesOutputLeft[PORT_MAX_CHANNELS] = {};
+	float voltagesOutputRight[PORT_MAX_CHANNELS] = {};
 
 	dsp::Frame<PORT_MAX_CHANNELS * 2> convertedFrames[etesia::kMaxBlockSize];
 	dsp::Frame<PORT_MAX_CHANNELS * 2> inputFrames;
@@ -564,6 +566,9 @@ struct Etesia : SanguineModule {
 						outputFrames.samples[currentChannel + 6]};
 
 					outVoltagesLeft *= outChannelGains;
+
+					outVoltagesLeft.store(&voltagesOutputLeft[channel]);
+
 					outVoltagesLeft *= 5.f;
 
 					outputs[OUTPUT_LEFT].setVoltageSimd(outVoltagesLeft, channel);
@@ -576,6 +581,9 @@ struct Etesia : SanguineModule {
 						outputFrames.samples[currentChannel + 7]};
 
 					outVoltagesRight *= outChannelGains;
+
+					outVoltagesRight.store(&voltagesOutputRight[channel]);
+
 					outVoltagesRight *= 5.f;
 
 					outputs[OUTPUT_RIGHT].setVoltageSimd(outVoltagesRight, channel);
@@ -604,8 +612,8 @@ struct Etesia : SanguineModule {
 			dsp::Frame<2> lightFrame = {};
 			switch (ledMode) {
 			case cloudyCommon::LEDS_OUTPUT:
-				lightFrame.samples[0] = outputs[OUTPUT_LEFT].getVoltage(displayChannel) / 5.f;
-				lightFrame.samples[1] = outputs[OUTPUT_RIGHT].getVoltage(displayChannel) / 5.f;
+				lightFrame.samples[0] = voltagesOutputLeft[displayChannel];
+				lightFrame.samples[1] = voltagesOutputRight[displayChannel];
 				break;
 			default:
 				vuChannel = displayChannel << 1;
