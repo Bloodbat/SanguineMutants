@@ -1,6 +1,7 @@
 #pragma once
 
-using namespace sanguineCommonCode;
+#include <string>
+#include <vector>
 
 namespace cloudyCommon {
 struct ParasiteModeDisplay {

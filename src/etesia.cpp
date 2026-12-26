@@ -10,6 +10,7 @@
 #include "etesia.hpp"
 
 using simd::float_4;
+using namespace sanguineCommonCode;
 
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
 
