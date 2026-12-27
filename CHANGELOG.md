@@ -15,8 +15,8 @@ without the backticks.
 
 ### Reticula
 
-- A topographic drum sequencer based on Mutable Instruments' Grids, with 
-capabilities exclusive to Sanguine Mutants.
+- A topographic drum sequencer based on Mutable Instruments' Grids, with
+  capabilities exclusive to Sanguine Mutants.
 
 ## Fixes
 
@@ -39,18 +39,20 @@ capabilities exclusive to Sanguine Mutants.
 
 - Explorator: Sanguine white noise model.
 
-- Marmora: ability to optionally generate and use different random seeds 
-when a patch is loaded.
+- Marmora: ability to optionally generate and use different random seeds
+  when a patch is loaded.
 
 - Nebulae family: modules are fully polyphonic.
 
-- Nebulae family: optional hardware-like handling of triggers: rising edge detection instead of treating them as gates.
+- Nebulae family: optional hardware-like handling of triggers: rising edge
+  detection instead of treating them as gates.
 
 - Nebulae family: better button tooltips.
 
 - Nebulae family: better mode knob tooltips.
 
-- Nebulae family: always active, separate VU meters for Input and Output signals.
+- Nebulae family: always active, separate VU meters for Input and Output
+  signals.
 
 ## Changes
 
@@ -58,21 +60,23 @@ when a patch is loaded.
 
 - Plugin: revert event driven cable detection.
 
-- Plugin: reorganize Sanguine Modules context menu: Themes can now be 
-found under the "Sanguine modules options" item.
+- Plugin: reorganize Sanguine Modules context menu: Themes can now be
+  found under the "Sanguine modules options" item.
 
 - Anuli: use a more discrete and modern LED window for channel LEDs.
 
-- Incurvationes family: default Level knobs to a lower value that doesn't 
-distort.
+- Incurvationes family: default Level knobs to a lower value that doesn't
+  distort.
 
 - Nebulae family: OLED display text tweaks.
 
-- Nebulae family: use a more discrete and modern LED window for channel LEDs.
+- Nebulae family: use a more discrete and modern LED window for channel
+  LEDs.
 
 - Nebulae family: tweak I/O ports positions.
 
-- Nebulae family: slider LED lights reflect the actual parameter value the module is using instead of the input voltage.
+- Nebulae family: slider LED lights reflect the actual parameter value the
+  module is using instead of the input voltage.
 
 - Vimina: reset module logic when disconnecting clock input.
 
@@ -80,7 +84,9 @@ distort.
 
 - Anuli: Note polyphony display.
 
-- Nebulae family: emulation of hardware parameter and quality light patterns: not very useful when the modules are polyphonic (and every parameter is on the faceplate showing its value at all times).
+- Nebulae family: emulation of hardware parameter and quality light
+  patterns: not very useful when the modules are polyphonic (and every
+  parameter is on the faceplate showing its value at all times).
 
 - Nebulae family: OLED displays when running under MetaModule.
 
