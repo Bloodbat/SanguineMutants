@@ -32,7 +32,7 @@
 
 #include "braids/resources.h"
 
-namespace braids {
+namespace sanguinebraids {
 
 static const char str_dummy[] = "dummy";
 
@@ -11503,4 +11503,4 @@ const uint16_t* char_table[] = {
 };
 
 
-}  // namespace braids
+}  // namespace sanguinebraids

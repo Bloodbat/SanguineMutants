@@ -31,7 +31,7 @@
 
 #include "stmlib/stmlib.h"
 
-namespace braids {
+namespace sanguinebraids {
 
 class Excitation {
  public:
@@ -83,6 +83,6 @@ class Excitation {
   DISALLOW_COPY_AND_ASSIGN(Excitation);
 };
 
-}  // namespace braids
+}  // namespace sanguinebraids
 
 #endif  // BRAIDS_EXCITATION_H_

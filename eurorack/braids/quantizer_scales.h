@@ -31,7 +31,7 @@
 
 #include "braids/quantizer.h"
 
-namespace braids {
+namespace sanguinebraids {
 
 const Scale scales[] = {
   // Off
@@ -134,6 +134,6 @@ const Scale scales[] = {
   { 12 << 7, 6, { 0, 376, 494, 637, 1132, 1275} },
 };
 
-}  // namespace braids
+}  // namespace sanguinebraids
 
 #endif  // BRAIDS_QUANTIZER_SCALES_H_

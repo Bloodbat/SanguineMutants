@@ -31,7 +31,7 @@
 
 #include "stmlib/stmlib.h"
 
-namespace braids {
+namespace sanguinebraids {
 
 struct Scale {
   int16_t span;
@@ -66,6 +66,6 @@ class Quantizer {
   DISALLOW_COPY_AND_ASSIGN(Quantizer);
 };
 
-}  // namespace braids
+}  // namespace sanguinebraids
 
 #endif // BRAIDS_QUANTIZER_H_

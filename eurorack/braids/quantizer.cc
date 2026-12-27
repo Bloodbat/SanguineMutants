@@ -31,7 +31,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace braids {
+namespace sanguinebraids {
 
 void Quantizer::Init() {
   enabled_ = true;
@@ -104,4 +104,4 @@ int32_t Quantizer::Process(int32_t pitch, int32_t root) {
   return pitch;
 }
 
-}  // namespace braids
+}  // namespace sanguinebraids
