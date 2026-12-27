@@ -38,7 +38,7 @@
 #include "plaits/dsp/dsp.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 using namespace std;
 using namespace sanguinestmlib;
@@ -187,4 +187,4 @@ void String::ProcessInternal(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

@@ -35,7 +35,7 @@
 #include "plaits/dsp/oscillator/variable_saw_oscillator.h"
 #include "plaits/dsp/oscillator/variable_shape_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class VirtualAnalogVCFEngine : public Engine {
  public:
@@ -65,6 +65,6 @@ class VirtualAnalogVCFEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(VirtualAnalogVCFEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_VIRTUAL_ANALOG_VCF_ENGINE_H_

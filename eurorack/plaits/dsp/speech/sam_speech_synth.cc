@@ -37,7 +37,7 @@
 #include "plaits/dsp/oscillator/oscillator.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -182,4 +182,4 @@ void SAMSpeechSynth::Render(
   pulse_next_sample_ = pulse_next_sample;
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

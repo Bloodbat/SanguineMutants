@@ -33,7 +33,7 @@
 #include "plaits/dsp/drums/synthetic_snare_drum.h"
 #include "plaits/dsp/engine/engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class SnareDrumEngine : public Engine {
  public:
@@ -56,6 +56,6 @@ class SnareDrumEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(SnareDrumEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_SNARE_DRUM_ENGINE_H_

@@ -41,7 +41,7 @@
 
 #include "plaits/dsp/dsp.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class SyntheticSnareDrum {
  public:
@@ -193,6 +193,6 @@ class SyntheticSnareDrum {
   DISALLOW_COPY_AND_ASSIGN(SyntheticSnareDrum);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_DRUMS_SYNTHETIC_SNARE_DRUM_H_

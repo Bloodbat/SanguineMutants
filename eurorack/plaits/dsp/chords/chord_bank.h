@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace plaits {
+namespace sanguineplaits {
   const int kChordNumNotes = 4;
   const int kChordNumVoices = kChordNumNotes + 1;
 
@@ -103,5 +103,5 @@ namespace plaits {
 
     DISALLOW_COPY_AND_ASSIGN(ChordBank);
   };
-}  // namespace plaits
+}  // namespace sanguineplaits
 #endif  // PLAITS_DSP_CHORDS_CHORD_BANK_H_

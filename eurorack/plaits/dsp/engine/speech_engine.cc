@@ -30,7 +30,7 @@
 
 #include "plaits/dsp/speech/lpc_speech_synth_words.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 	using namespace std;
 	using namespace sanguinestmlib;
@@ -141,4 +141,4 @@ namespace plaits {
 		}
 	}
 
-}  // namespace plaits
+}  // namespace sanguineplaits

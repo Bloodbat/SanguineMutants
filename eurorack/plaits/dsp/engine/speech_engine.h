@@ -36,7 +36,7 @@
 #include "plaits/dsp/speech/naive_speech_synth.h"
 #include "plaits/dsp/speech/sam_speech_synth.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class SpeechEngine : public Engine {
  public:
@@ -76,6 +76,6 @@ class SpeechEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(SpeechEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_SPEECH_ENGINE_H_

@@ -30,7 +30,7 @@
 
 #include <algorithm>
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -75,4 +75,4 @@ void SnareDrumEngine::Render(
       size);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

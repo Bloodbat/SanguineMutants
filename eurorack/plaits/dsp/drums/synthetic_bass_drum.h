@@ -37,7 +37,7 @@
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class SyntheticBassDrumClick {
  public:
@@ -243,6 +243,6 @@ class SyntheticBassDrum {
   DISALLOW_COPY_AND_ASSIGN(SyntheticBassDrum);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_DRUMS_SYNTHETIC_BASS_DRUM_H_

@@ -29,7 +29,7 @@
 
 #include "plaits/dsp/speech/lpc_speech_synth_controller.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 /* static */
 const LPCSpeechSynth::Frame
@@ -123,4 +123,4 @@ const LPCSpeechSynth::Frame
   }
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits

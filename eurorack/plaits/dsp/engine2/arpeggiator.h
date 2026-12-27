@@ -31,7 +31,7 @@
 
 #include "stmlib/utils/random.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 enum ArpeggiatorMode {
   ARPEGGIATOR_MODE_UP,
@@ -128,6 +128,6 @@ class Arpeggiator{
   DISALLOW_COPY_AND_ASSIGN(Arpeggiator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_ARPEGGIATOR_H_

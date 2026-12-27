@@ -36,7 +36,7 @@
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -134,4 +134,4 @@ void WaveshapingEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

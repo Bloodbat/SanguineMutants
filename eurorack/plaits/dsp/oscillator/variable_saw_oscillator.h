@@ -37,7 +37,7 @@
 
 #include "plaits/dsp/oscillator/oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const float kVariableSawNotchDepth = 0.2f;
 
@@ -160,6 +160,6 @@ class VariableSawOscillator {
   DISALLOW_COPY_AND_ASSIGN(VariableSawOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_VARIABLE_SAW_OSCILLATOR_H_

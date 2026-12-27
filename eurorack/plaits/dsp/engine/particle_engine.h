@@ -33,7 +33,7 @@
 #include "plaits/dsp/fx/diffuser.h"
 #include "plaits/dsp/noise/particle.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kNumParticles = 6;
 
@@ -59,6 +59,6 @@ class ParticleEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(ParticleEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_PARTICLE_ENGINE_H_

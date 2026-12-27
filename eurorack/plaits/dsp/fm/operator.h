@@ -35,7 +35,7 @@
 
 #include "stmlib/dsp/dsp.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -133,6 +133,6 @@ void RenderOperators(
 
 }  // namespace fm
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FM_OPERATOR_H_

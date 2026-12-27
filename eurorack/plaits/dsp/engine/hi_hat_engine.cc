@@ -29,7 +29,7 @@
 
 #include "plaits/dsp/engine/hi_hat_engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace sanguinestmlib;
 
@@ -78,4 +78,4 @@ void HiHatEngine::Render(
       size);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

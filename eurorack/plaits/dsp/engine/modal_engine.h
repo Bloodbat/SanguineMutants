@@ -32,7 +32,7 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/physical_modelling/modal_voice.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class ModalEngine : public Engine {
  public:
@@ -56,6 +56,6 @@ class ModalEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(ModalEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_MODAL_ENGINE_H_

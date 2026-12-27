@@ -28,7 +28,7 @@
 
 #include "plaits/dsp/fm/algorithms.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -454,4 +454,4 @@ const Algorithms<6>::RendererSpecs Algorithms<6>::renderers_[] = {
 
 }  // namespace fm
   
-}  // namespace plaits
+}  // namespace sanguineplaits

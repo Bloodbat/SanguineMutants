@@ -36,7 +36,7 @@
 #include "plaits/dsp/fm/patch.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -187,6 +187,6 @@ class Lfo {
 
 }  // namespace fm
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FM_LFO_H_

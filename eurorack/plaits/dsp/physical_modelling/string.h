@@ -38,7 +38,7 @@
 
 #include "plaits/dsp/physical_modelling/delay_line.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const size_t kDelayLineSize = 1024;
 
@@ -92,6 +92,6 @@ class String {
   DISALLOW_COPY_AND_ASSIGN(String);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_PHYSICAL_MODELLING_STRING_H_

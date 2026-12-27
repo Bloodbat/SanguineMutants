@@ -35,7 +35,7 @@
 
 #include "plaits/dsp/oscillator/sine_oscillator.h"
  
-namespace plaits {
+namespace sanguineplaits {
 
 class FormantOscillator {
  public:
@@ -124,6 +124,6 @@ class FormantOscillator {
   DISALLOW_COPY_AND_ASSIGN(FormantOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_FORMANT_OSCILLATOR_H_

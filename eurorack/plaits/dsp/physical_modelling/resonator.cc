@@ -36,7 +36,7 @@
 
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -133,4 +133,4 @@ void Resonator::Process(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

@@ -34,7 +34,7 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/noise/clocked_noise.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class NoiseEngine : public Engine {
  public:
@@ -65,6 +65,6 @@ class NoiseEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(NoiseEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_NOISE_ENGINE_H_

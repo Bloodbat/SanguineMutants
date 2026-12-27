@@ -32,7 +32,7 @@
 
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -216,4 +216,4 @@ void WavetableEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

@@ -36,7 +36,7 @@
 
 #include "plaits/dsp/oscillator/oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class Differentiator {
  public:
@@ -185,6 +185,6 @@ class WavetableOscillator {
   DISALLOW_COPY_AND_ASSIGN(WavetableOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_WAVETABLE_OSCILLATOR_H_

@@ -34,7 +34,7 @@
 
 using namespace std;
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -128,4 +128,4 @@ void VirtualAnalogVCFEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

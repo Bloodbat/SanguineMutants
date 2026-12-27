@@ -31,7 +31,7 @@
 
 #include "stmlib/stmlib.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 template<typename T, int order>
 class FractalRandomGenerator {
@@ -68,6 +68,6 @@ class FractalRandomGenerator {
   DISALLOW_COPY_AND_ASSIGN(FractalRandomGenerator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_NOISE_FRACTAL_RANDOM_GENERATOR_H_

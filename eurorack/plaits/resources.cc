@@ -32,7 +32,7 @@
 
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const uint8_t syx_bank_0[] = {
       99,     58,     99,     60,
@@ -10545,4 +10545,4 @@ const int16_t* const wavetables_table[] = {
 };
 
 
-}  // namespace plaits
+}  // namespace sanguineplaits

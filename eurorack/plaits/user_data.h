@@ -33,7 +33,7 @@
 
 #include <cstring>
 
-namespace plaits {
+namespace sanguineplaits {
 
   class UserData {
   public:
@@ -88,6 +88,6 @@ namespace plaits {
 
   };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_USER_DATA_H_

@@ -34,7 +34,7 @@
 
 #include "plaits/dsp/physical_modelling/string.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class StringVoice {
  public:
@@ -64,6 +64,6 @@ class StringVoice {
   DISALLOW_COPY_AND_ASSIGN(StringVoice);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_PHYSICAL_STRING_VOICE_H_

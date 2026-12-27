@@ -36,7 +36,7 @@
 
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 template<int num_harmonics>
 class HarmonicOscillator {
@@ -115,6 +115,6 @@ class HarmonicOscillator {
   DISALLOW_COPY_AND_ASSIGN(HarmonicOscillator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_HARMONIC_OSCILLATOR_H_

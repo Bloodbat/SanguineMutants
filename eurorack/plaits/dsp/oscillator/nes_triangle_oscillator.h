@@ -38,7 +38,7 @@
 
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 template<int num_bits=5>
 class NESTriangleOscillator {
@@ -162,6 +162,6 @@ class NESTriangleOscillator {
   DISALLOW_COPY_AND_ASSIGN(NESTriangleOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_NES_TRIANGLE_OSCILLATOR_H_

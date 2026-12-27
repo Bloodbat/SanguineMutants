@@ -42,7 +42,7 @@
 
 #include <algorithm>
 
-namespace plaits {
+namespace sanguineplaits {
 
 class VariableShapeOscillator {
  public:
@@ -280,6 +280,6 @@ class VariableShapeOscillator {
   DISALLOW_COPY_AND_ASSIGN(VariableShapeOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_VARIABLE_SHAPE_OSCILLATOR_H_

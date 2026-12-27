@@ -32,7 +32,7 @@
 #include "stmlib/stmlib.h"
 #include "stmlib/utils/random.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class SmoothRandomGenerator {
  public:
@@ -64,6 +64,6 @@ class SmoothRandomGenerator {
   DISALLOW_COPY_AND_ASSIGN(SmoothRandomGenerator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_NOISE_SMOOTH_RANDOM_GENERATOR_H_

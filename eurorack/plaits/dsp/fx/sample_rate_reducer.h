@@ -33,7 +33,7 @@
 
 #include "stmlib/dsp/polyblep.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class SampleRateReducer {
  public:
@@ -131,6 +131,6 @@ class SampleRateReducer {
   DISALLOW_COPY_AND_ASSIGN(SampleRateReducer);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FX_SAMPLE_RATE_REDUCER_H_

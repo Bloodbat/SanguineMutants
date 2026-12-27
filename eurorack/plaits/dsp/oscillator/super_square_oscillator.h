@@ -37,7 +37,7 @@
 
 #include <algorithm>
 
-namespace plaits {
+namespace sanguineplaits {
 
 class SuperSquareOscillator {
  public:
@@ -159,6 +159,6 @@ class SuperSquareOscillator {
   DISALLOW_COPY_AND_ASSIGN(SuperSquareOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_SUPERSQUARE_OSCILLATOR_H_

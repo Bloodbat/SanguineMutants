@@ -32,7 +32,7 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class WaveshapingEngine : public Engine {
  public:
@@ -58,6 +58,6 @@ class WaveshapingEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(WaveshapingEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_WAVESHAPING_ENGINE_H_

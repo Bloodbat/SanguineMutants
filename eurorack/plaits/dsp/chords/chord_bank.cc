@@ -30,7 +30,7 @@
 
 #include "stmlib/dsp/units.h"
 
-namespace plaits {
+namespace sanguineplaits {
   using namespace sanguinestmlib;
 
 #ifdef JON_CHORDS
@@ -143,4 +143,4 @@ namespace plaits {
     }
     return mask;
   }
-}  // namespace plaits
+}  // namespace sanguineplaits

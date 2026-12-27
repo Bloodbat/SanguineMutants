@@ -38,7 +38,7 @@
 
 
 
-namespace plaits {
+namespace sanguineplaits {
 
 typedef uint8_t ResourceId;
 
@@ -108,6 +108,6 @@ extern const int16_t wav_integrated_waves[];
 #define WAV_INTEGRATED_WAVES 0
 #define WAV_INTEGRATED_WAVES_SIZE 25344
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_RESOURCES_H_

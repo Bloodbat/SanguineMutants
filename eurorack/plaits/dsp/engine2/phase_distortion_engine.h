@@ -33,7 +33,7 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/oscillator/variable_shape_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class PhaseDistortionEngine : public Engine {
  public:
@@ -57,6 +57,6 @@ class PhaseDistortionEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(PhaseDistortionEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_PHASE_DISTORTION_ENGINE_H_

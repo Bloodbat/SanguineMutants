@@ -28,7 +28,7 @@
 
 #include "plaits/dsp/fm/dx_units.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -112,4 +112,4 @@ const float lut_cube_root[17] = {
 
 }  // namespace fm
   
-}  // namespace plaits
+}  // namespace sanguineplaits

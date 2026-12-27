@@ -42,7 +42,7 @@
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 // 808 style "metallic noise" with 6 square oscillators.
 class SquareNoise {
@@ -260,6 +260,6 @@ class HiHat {
   DISALLOW_COPY_AND_ASSIGN(HiHat);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_DRUMS_HI_HAT_H_

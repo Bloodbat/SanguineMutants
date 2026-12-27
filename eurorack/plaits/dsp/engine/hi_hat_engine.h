@@ -33,7 +33,7 @@
 #include "plaits/dsp/drums/hi_hat.h"
 #include "plaits/dsp/engine/engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class HiHatEngine : public Engine {
  public:
@@ -58,6 +58,6 @@ class HiHatEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(HiHatEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_HI_HAT_ENGINE_H_

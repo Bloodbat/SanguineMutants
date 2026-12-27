@@ -37,7 +37,7 @@
 
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
   using namespace std;
   using namespace sanguinestmlib;
@@ -157,4 +157,4 @@ namespace plaits {
     }
   }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

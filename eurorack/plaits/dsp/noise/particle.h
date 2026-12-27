@@ -33,7 +33,7 @@
 #include "stmlib/dsp/filter.h"
 #include "stmlib/utils/random.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class Particle {
  public:
@@ -88,6 +88,6 @@ class Particle {
   DISALLOW_COPY_AND_ASSIGN(Particle);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_NOISE_PARTICLE_H_

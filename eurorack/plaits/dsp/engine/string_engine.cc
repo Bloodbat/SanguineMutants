@@ -30,7 +30,7 @@
 
 #include <algorithm>
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -88,4 +88,4 @@ void StringEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

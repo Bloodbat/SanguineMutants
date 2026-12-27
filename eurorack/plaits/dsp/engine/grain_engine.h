@@ -36,7 +36,7 @@
 #include "plaits/dsp/oscillator/vosim_oscillator.h"
 #include "plaits/dsp/oscillator/z_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class GrainEngine : public Engine {
  public:
@@ -63,6 +63,6 @@ class GrainEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(GrainEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_GRAIN_ENGINE_H_

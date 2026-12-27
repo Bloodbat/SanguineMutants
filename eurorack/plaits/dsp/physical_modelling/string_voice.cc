@@ -35,7 +35,7 @@
 
 #include "plaits/dsp/noise/dust.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -110,4 +110,4 @@ void StringVoice::Render(
   string_.Process(f0, non_linearity, brightness, damping, temp, out, size);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

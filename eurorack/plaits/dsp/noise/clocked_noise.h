@@ -34,7 +34,7 @@
 #include "stmlib/dsp/polyblep.h"
 #include "stmlib/utils/random.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class ClockedNoise {
  public:
@@ -99,6 +99,6 @@ class ClockedNoise {
   DISALLOW_COPY_AND_ASSIGN(ClockedNoise);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_NOISE_CLOCKED_NOISE_H_

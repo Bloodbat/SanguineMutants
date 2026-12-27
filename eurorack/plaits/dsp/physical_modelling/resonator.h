@@ -31,7 +31,7 @@
 
 #include "stmlib/dsp/filter.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kMaxNumModes = 24;
 const int kModeBatchSize = 4;
@@ -129,6 +129,6 @@ class Resonator {
   DISALLOW_COPY_AND_ASSIGN(Resonator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_PHYSICAL_MODELLING_RESONATOR_H_

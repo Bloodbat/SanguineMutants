@@ -34,7 +34,7 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 #include "stmlib/dsp/polyblep.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 enum OscillatorShape {
   OSCILLATOR_SHAPE_IMPULSE_TRAIN,
@@ -249,6 +249,6 @@ class Oscillator {
   DISALLOW_COPY_AND_ASSIGN(Oscillator);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_OSCILLATOR_H_

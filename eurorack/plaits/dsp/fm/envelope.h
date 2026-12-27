@@ -49,7 +49,7 @@
 
 #include "plaits/dsp/fm/dx_units.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -253,6 +253,6 @@ class PitchEnvelope : public Envelope<4, false> {
 
 }  // namespace fm
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FM_ENVELOPE_H_

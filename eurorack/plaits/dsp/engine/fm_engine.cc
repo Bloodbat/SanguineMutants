@@ -33,7 +33,7 @@
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/dsp/downsampler/4x_downsampler.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace sanguinestmlib;
 
@@ -120,4 +120,4 @@ void FMEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

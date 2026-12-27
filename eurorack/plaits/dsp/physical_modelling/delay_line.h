@@ -33,7 +33,7 @@
 
 #include "stmlib/dsp/dsp.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 template<typename T, size_t max_delay>
 class DelayLine {
@@ -98,6 +98,6 @@ class DelayLine {
   DISALLOW_COPY_AND_ASSIGN(DelayLine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_PHYSICAL_MODELLING_DELAY_LINE_H_

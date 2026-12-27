@@ -35,7 +35,7 @@
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kNaiveSpeechNumFormants = 5;
 const int kNaiveSpeechNumPhonemes = 5;
@@ -80,6 +80,6 @@ class NaiveSpeechSynth {
   DISALLOW_COPY_AND_ASSIGN(NaiveSpeechSynth);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_SPEECH_NAIVE_SPEECH_SYNTH_H_

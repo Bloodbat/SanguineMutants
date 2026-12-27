@@ -31,7 +31,7 @@
 
 #include "stmlib/stmlib.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class LPGEnvelope {
  public:
@@ -125,6 +125,6 @@ class DecayEnvelope {
   DISALLOW_COPY_AND_ASSIGN(DecayEnvelope);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENVELOPE_H_

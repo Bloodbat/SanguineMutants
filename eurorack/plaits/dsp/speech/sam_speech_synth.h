@@ -31,7 +31,7 @@
 
 #include "plaits/dsp/dsp.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 const int kSAMNumFormants = 3;
 const int kSAMNumVowels = 9;
@@ -85,6 +85,6 @@ class SAMSpeechSynth {
   DISALLOW_COPY_AND_ASSIGN(SAMSpeechSynth);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_SPEECH_SAM_SPEECH_SYNTH_H_

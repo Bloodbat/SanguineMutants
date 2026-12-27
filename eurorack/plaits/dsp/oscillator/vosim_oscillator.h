@@ -36,7 +36,7 @@
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class VOSIMOscillator {
  public:
@@ -134,6 +134,6 @@ class VOSIMOscillator {
   DISALLOW_COPY_AND_ASSIGN(VOSIMOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_VOSIM_OSCILLATOR_H_

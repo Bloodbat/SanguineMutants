@@ -32,7 +32,7 @@
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/physical_modelling/string_voice.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kNumStrings = 3;
 
@@ -61,6 +61,6 @@ class StringEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(StringEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_STRING_ENGINE_H_

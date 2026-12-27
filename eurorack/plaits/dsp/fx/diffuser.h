@@ -33,7 +33,7 @@
 
 #include "plaits/dsp/fx/fx_engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class Diffuser {
  public:
@@ -103,6 +103,6 @@ class Diffuser {
   DISALLOW_COPY_AND_ASSIGN(Diffuser);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FX_DIFFUSER_H_

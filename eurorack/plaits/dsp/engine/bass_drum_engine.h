@@ -35,7 +35,7 @@
 #include "plaits/dsp/fx/overdrive.h"
 #include "plaits/dsp/fx/sample_rate_reducer.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class BassDrumEngine : public Engine {
  public:
@@ -60,6 +60,6 @@ class BassDrumEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(BassDrumEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_BASS_DRUM_ENGINE_H_

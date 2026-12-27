@@ -34,7 +34,7 @@
 #include "stmlib/dsp/dsp.h"
 #include "stmlib/dsp/parameter_interpolator.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class Overdrive {
  public:
@@ -78,6 +78,6 @@ class Overdrive {
   DISALLOW_COPY_AND_ASSIGN(Overdrive);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FX_OVERDRIVE_H_

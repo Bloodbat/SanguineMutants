@@ -66,9 +66,9 @@ struct Funes : SanguineModule {
 		LIGHTS_COUNT
 	};
 
-	plaits::Voice voices[PORT_MAX_CHANNELS];
-	plaits::Patch patch = {};
-	plaits::UserData userData;
+	sanguineplaits::Voice voices[PORT_MAX_CHANNELS];
+	sanguineplaits::Patch patch = {};
+	sanguineplaits::UserData userData;
 	char sharedBuffers[PORT_MAX_CHANNELS][16384] = {};
 
 	float triPhase = 0.f;
@@ -109,7 +109,7 @@ struct Funes : SanguineModule {
 
 	dsp::ClockDivider lightsDivider;
 
-	funes::CustomDataStates customDataStates[plaits::kMaxEngines] = {};
+	funes::CustomDataStates customDataStates[sanguineplaits::kMaxEngines] = {};
 
 	Funes() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
@@ -231,7 +231,7 @@ struct Funes : SanguineModule {
 			dsp::Frame<PORT_MAX_CHANNELS * 2> outputFrames[kBlockSize];
 			for (int channel = 0; channel < channelCount; ++channel) {
 				// Construct modulations.
-				plaits::Modulations modulations;
+				sanguineplaits::Modulations modulations;
 				if (!bNotesModelSelection) {
 					modulations.engine = inputs[INPUT_ENGINE].getPolyVoltage(channel) / 5.f;
 				}
@@ -252,7 +252,7 @@ struct Funes : SanguineModule {
 				modulations.level = inputs[INPUT_LEVEL].getPolyVoltage(channel) / 8.f;
 
 				// Render frames
-				plaits::Voice::Frame output[kBlockSize];
+				sanguineplaits::Voice::Frame output[kBlockSize];
 				voices[channel].Render(patch, modulations, output, kBlockSize);
 
 				// Convert output to frames
@@ -500,7 +500,7 @@ struct Funes : SanguineModule {
 
 		const uint8_t* userDataBuffer = userData.getBuffer();
 		if (userDataBuffer != nullptr) {
-			std::string userDataString = rack::string::toBase64(userDataBuffer, plaits::UserData::MAX_USER_DATA_SIZE);
+			std::string userDataString = rack::string::toBase64(userDataBuffer, sanguineplaits::UserData::MAX_USER_DATA_SIZE);
 			setJsonString(rootJ, "userData", userDataString.c_str());
 		}
 

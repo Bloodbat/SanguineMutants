@@ -37,7 +37,7 @@
 #include "plaits/dsp/fx/fx_engine.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class Ensemble {
  public:
@@ -131,6 +131,6 @@ class Ensemble {
   DISALLOW_COPY_AND_ASSIGN(Ensemble);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_FX_ENSEMBLE_H_

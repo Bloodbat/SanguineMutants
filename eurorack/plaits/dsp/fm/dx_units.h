@@ -37,7 +37,7 @@
 
 #include "plaits/dsp/fm/patch.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 namespace fm {
 
@@ -201,6 +201,6 @@ inline float FrequencyRatio(const Patch::Operator& op) {
 
 }  // namespace fm
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_DX_UNITS_H_

@@ -33,7 +33,7 @@
 
 #include "plaits/dsp/oscillator/wavetable_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -232,4 +232,4 @@ void WaveTerrainEngine::Render(
   }
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

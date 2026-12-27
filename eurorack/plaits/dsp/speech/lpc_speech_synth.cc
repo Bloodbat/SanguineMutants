@@ -35,7 +35,7 @@
 #include "plaits/dsp/oscillator/oscillator.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -160,4 +160,4 @@ void LPCSpeechSynth::PlayFrame(const Frame& f1, const Frame& f2, float blend) {
   k_[9] = BlendCoefficient<128>(f1.k9, f2.k9, blend);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

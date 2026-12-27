@@ -39,7 +39,7 @@
 
 #include "plaits/dsp/noise/dust.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -97,4 +97,4 @@ void ModalVoice::Render(
   resonator_.Process(f0, structure, brightness, damping, temp, out, size);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

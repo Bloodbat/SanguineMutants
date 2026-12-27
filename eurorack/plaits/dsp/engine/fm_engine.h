@@ -31,7 +31,7 @@
 
 #include "plaits/dsp/engine/engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
   
 class FMEngine : public Engine {
  public:
@@ -64,6 +64,6 @@ class FMEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(FMEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_FM_ENGINE_H_

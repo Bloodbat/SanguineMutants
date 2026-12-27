@@ -30,7 +30,7 @@
 
 #include "plaits/dsp/engine/grain_engine.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -86,4 +86,4 @@ void GrainEngine::Render(
   dc_blocker_[1].Process<FILTER_MODE_HIGH_PASS>(aux, size);
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

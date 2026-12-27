@@ -35,7 +35,7 @@
 
 #include "plaits/dsp/physical_modelling/resonator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class ModalVoice {
  public:
@@ -63,6 +63,6 @@ class ModalVoice {
   DISALLOW_COPY_AND_ASSIGN(ModalVoice);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_PHYSICAL_MODELLING_MODAL_VOICE_H_

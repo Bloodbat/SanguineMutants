@@ -32,7 +32,7 @@
 
 #include "stmlib/dsp/parameter_interpolator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 using namespace std;
 using namespace sanguinestmlib;
@@ -242,4 +242,4 @@ void VirtualAnalogEngine::Render(
 
 }
 
-}  // namespace plaits
+}  // namespace sanguineplaits

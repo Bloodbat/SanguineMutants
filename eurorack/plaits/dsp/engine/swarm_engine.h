@@ -39,7 +39,7 @@
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 #include "plaits/resources.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kNumSwarmVoices = 8;
 
@@ -251,6 +251,6 @@ class SwarmEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(SwarmEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_SWARM_ENGINE_H_

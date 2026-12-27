@@ -33,7 +33,7 @@
 
 #include "plaits/dsp/dsp.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 const int kLPCOrder = 10;
 
@@ -105,6 +105,6 @@ class LPCSpeechSynth {
   DISALLOW_COPY_AND_ASSIGN(LPCSpeechSynth);
 };
 
-};  // namespace plaits
+};  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_SPEECH_LPC_SPEECH_SYNTH_H_

@@ -39,7 +39,7 @@
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/oscillator/sine_oscillator.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class AnalogBassDrum {
  public:
@@ -190,6 +190,6 @@ class AnalogBassDrum {
   DISALLOW_COPY_AND_ASSIGN(AnalogBassDrum);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_DRUMS_ANALOG_BASS_DRUM_H_

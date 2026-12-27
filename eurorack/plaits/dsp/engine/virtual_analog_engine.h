@@ -35,7 +35,7 @@
 
 #define VA_VARIANT 2
 
-namespace plaits {
+namespace sanguineplaits {
   
 class VirtualAnalogEngine : public Engine {
  public:
@@ -67,6 +67,6 @@ class VirtualAnalogEngine : public Engine {
   DISALLOW_COPY_AND_ASSIGN(VirtualAnalogEngine);
 };
 
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_ENGINE_VIRTUAL_ANALOG_ENGINE_H_

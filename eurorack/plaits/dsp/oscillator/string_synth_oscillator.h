@@ -44,7 +44,7 @@
 #include "stmlib/dsp/parameter_interpolator.h"
 #include "stmlib/dsp/polyblep.h"
 
-namespace plaits {
+namespace sanguineplaits {
 
 class StringSynthOscillator {
  public:
@@ -174,6 +174,6 @@ class StringSynthOscillator {
   DISALLOW_COPY_AND_ASSIGN(StringSynthOscillator);
 };
   
-}  // namespace plaits
+}  // namespace sanguineplaits
 
 #endif  // PLAITS_DSP_OSCILLATOR_STRING_SYNTH_OSCILLATOR_H_
