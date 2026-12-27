@@ -85,8 +85,8 @@ struct Aestus : SanguineModule {
 	bool bUseCalibrationOffset = true;
 	bool bLastExternalSync = false;
 	bool bWantPeacocks = false;
-	tides::Generator generator;
-	tides::Plotter plotter;
+	sanguinetides::Generator generator;
+	sanguinetides::Plotter plotter;
 	size_t frame = 0;
 	static const int kLightsFrequency = 16;
 	uint8_t lastGate = 0;
@@ -124,9 +124,9 @@ struct Aestus : SanguineModule {
 
 		configButton(PARAM_SYNC, "Clock sync/PLL mode");
 
-		memset(&generator, 0, sizeof(tides::Generator));
+		memset(&generator, 0, sizeof(sanguinetides::Generator));
 		generator.Init();
-		plotter.Init(tides::plotInstructions, sizeof(tides::plotInstructions) / sizeof(tides::PlotInstruction));
+		plotter.Init(sanguinetides::plotInstructions, sizeof(sanguinetides::plotInstructions) / sizeof(sanguinetides::PlotInstruction));
 		lightsDivider.setDivision(kLightsFrequency);
 		onReset();
 	}
@@ -137,15 +137,15 @@ struct Aestus : SanguineModule {
 		bool bIsLightsTurn = lightsDivider.process();
 
 		if (!bWantPeacocks) {
-			tides::GeneratorMode mode = generator.mode();
+			sanguinetides::GeneratorMode mode = generator.mode();
 			if (stMode.process(params[PARAM_MODE].getValue())) {
-				mode = tides::GeneratorMode((static_cast<int>(mode) + 1) % 3);
+				mode = sanguinetides::GeneratorMode((static_cast<int>(mode) + 1) % 3);
 				generator.set_mode(mode);
 			}
 
-			tides::GeneratorRange range = generator.range();
+			sanguinetides::GeneratorRange range = generator.range();
 			if (stRange.process(params[PARAM_RANGE].getValue())) {
-				range = tides::GeneratorRange((static_cast<int>(range) - 1 + 3) % 3);
+				range = sanguinetides::GeneratorRange((static_cast<int>(range) - 1 + 3) % 3);
 				generator.set_range(range);
 			}
 
@@ -154,7 +154,7 @@ struct Aestus : SanguineModule {
 			bool bHaveExternalSync = static_cast<bool>(params[PARAM_SYNC].getValue()) || (!bUseSheepFirmware && inputs[INPUT_CLOCK].isConnected());
 
 			// Buffer loop.
-			if (++frame >= tides::kBlockSize) {
+			if (++frame >= sanguinetides::kBlockSize) {
 				frame = 0;
 
 				// Sync.
@@ -211,26 +211,26 @@ struct Aestus : SanguineModule {
 
 			uint8_t gate = 0;
 			if (inputs[INPUT_FREEZE].getVoltage() >= 0.7f) {
-				gate |= tides::CONTROL_FREEZE;
+				gate |= sanguinetides::CONTROL_FREEZE;
 			}
 			if (inputs[INPUT_TRIGGER].getVoltage() >= 0.7f) {
-				gate |= tides::CONTROL_GATE;
+				gate |= sanguinetides::CONTROL_GATE;
 			}
 			if (inputs[INPUT_CLOCK].getVoltage() >= 0.7f) {
-				gate |= tides::CONTROL_CLOCK;
+				gate |= sanguinetides::CONTROL_CLOCK;
 			}
-			if (!(lastGate & tides::CONTROL_CLOCK) && (gate & tides::CONTROL_CLOCK)) {
-				gate |= tides::CONTROL_CLOCK_RISING;
+			if (!(lastGate & sanguinetides::CONTROL_CLOCK) && (gate & sanguinetides::CONTROL_CLOCK)) {
+				gate |= sanguinetides::CONTROL_CLOCK_RISING;
 			}
-			if (!(lastGate & tides::CONTROL_GATE) && (gate & tides::CONTROL_GATE)) {
-				gate |= tides::CONTROL_GATE_RISING;
+			if (!(lastGate & sanguinetides::CONTROL_GATE) && (gate & sanguinetides::CONTROL_GATE)) {
+				gate |= sanguinetides::CONTROL_GATE_RISING;
 			}
-			if ((lastGate & tides::CONTROL_GATE) && !(gate & tides::CONTROL_GATE)) {
-				gate |= tides::CONTROL_GATE_FALLING;
+			if ((lastGate & sanguinetides::CONTROL_GATE) && !(gate & sanguinetides::CONTROL_GATE)) {
+				gate |= sanguinetides::CONTROL_GATE_FALLING;
 			}
 			lastGate = gate;
 
-			const tides::GeneratorSample& sample = generator.Process(gate);
+			const sanguinetides::GeneratorSample& sample = generator.Process(gate);
 			uint32_t uni = sample.unipolar;
 			int32_t bi = sample.bipolar;
 
@@ -239,25 +239,25 @@ struct Aestus : SanguineModule {
 			float unipolarFlag = static_cast<float>(uni) / 65535;
 			float bipolarFlag = static_cast<float>(bi) / 32768;
 
-			outputs[OUTPUT_HIGH].setVoltage(sample.flags & tides::FLAG_END_OF_ATTACK ? 5.f : 0.f);
-			outputs[OUTPUT_LOW].setVoltage(sample.flags & tides::FLAG_END_OF_RELEASE ? 5.f : 0.f);
+			outputs[OUTPUT_HIGH].setVoltage(sample.flags & sanguinetides::FLAG_END_OF_ATTACK ? 5.f : 0.f);
+			outputs[OUTPUT_LOW].setVoltage(sample.flags & sanguinetides::FLAG_END_OF_RELEASE ? 5.f : 0.f);
 			outputs[OUTPUT_UNI].setVoltage(unipolarFlag * 8.f);
 			outputs[OUTPUT_BI].setVoltage(bipolarFlag * 5.f);
 
 			if (bIsLightsTurn) {
 				const float sampleTime = kLightsFrequency * args.sampleTime;
 
-				lights[LIGHT_MODE + 0].setBrightnessSmooth(mode == tides::GENERATOR_MODE_AD ?
+				lights[LIGHT_MODE + 0].setBrightnessSmooth(mode == sanguinetides::GENERATOR_MODE_AD ?
 					kSanguineButtonLightValue : 0.f, sampleTime);
-				lights[LIGHT_MODE + 1].setBrightnessSmooth(mode == tides::GENERATOR_MODE_AR ?
-					kSanguineButtonLightValue : 0.f, sampleTime);
-
-				lights[LIGHT_RANGE + 0].setBrightnessSmooth(range == tides::GENERATOR_RANGE_LOW ?
-					kSanguineButtonLightValue : 0.f, sampleTime);
-				lights[LIGHT_RANGE + 1].setBrightnessSmooth(range == tides::GENERATOR_RANGE_HIGH ?
+				lights[LIGHT_MODE + 1].setBrightnessSmooth(mode == sanguinetides::GENERATOR_MODE_AR ?
 					kSanguineButtonLightValue : 0.f, sampleTime);
 
-				if (sample.flags & tides::FLAG_END_OF_ATTACK) {
+				lights[LIGHT_RANGE + 0].setBrightnessSmooth(range == sanguinetides::GENERATOR_RANGE_LOW ?
+					kSanguineButtonLightValue : 0.f, sampleTime);
+				lights[LIGHT_RANGE + 1].setBrightnessSmooth(range == sanguinetides::GENERATOR_RANGE_HIGH ?
+					kSanguineButtonLightValue : 0.f, sampleTime);
+
+				if (sample.flags & sanguinetides::FLAG_END_OF_ATTACK) {
 					unipolarFlag *= -1.f;
 				}
 				lights[LIGHT_PHASE + 0].setBrightnessSmooth(fmaxf(0.f, unipolarFlag), sampleTime);
@@ -276,7 +276,7 @@ struct Aestus : SanguineModule {
 				}
 			}
 		} else {
-			if (++frame >= tides::kBlockSize) {
+			if (++frame >= sanguinetides::kBlockSize) {
 				frame = 0;
 				plotter.Run();
 				outputs[OUTPUT_UNI].setVoltage(rescale(static_cast<float>(plotter.x()), 0.f, UINT16_MAX, -8.f, 8.f));
@@ -304,14 +304,14 @@ struct Aestus : SanguineModule {
 	}
 
 	void onReset() override {
-		generator.set_mode(tides::GENERATOR_MODE_LOOPING);
-		generator.set_range(tides::GENERATOR_RANGE_MEDIUM);
+		generator.set_mode(sanguinetides::GENERATOR_MODE_LOOPING);
+		generator.set_range(sanguinetides::GENERATOR_RANGE_MEDIUM);
 		params[PARAM_MODEL].setValue(0.f);
 	}
 
 	void onRandomize() override {
-		generator.set_range(tides::GeneratorRange(random::u32() % 3));
-		generator.set_mode(tides::GeneratorMode(random::u32() % 3));
+		generator.set_range(sanguinetides::GeneratorRange(random::u32() % 3));
+		generator.set_mode(sanguinetides::GeneratorMode(random::u32() % 3));
 	}
 
 	json_t* dataToJson() override {
@@ -331,11 +331,11 @@ struct Aestus : SanguineModule {
 		json_int_t intValue = 0;
 
 		if (getJsonInt(rootJ, "mode", intValue)) {
-			generator.set_mode(static_cast<tides::GeneratorMode>(intValue));
+			generator.set_mode(static_cast<sanguinetides::GeneratorMode>(intValue));
 		}
 
 		if (getJsonInt(rootJ, "range", intValue)) {
-			generator.set_range(static_cast<tides::GeneratorRange>(intValue));
+			generator.set_range(static_cast<sanguinetides::GeneratorRange>(intValue));
 		}
 
 		getJsonBoolean(rootJ, "useCalibrationOffset", bUseCalibrationOffset);
@@ -347,11 +347,11 @@ struct Aestus : SanguineModule {
 	}
 
 	void setMode(int modeNum) {
-		generator.set_mode(tides::GeneratorMode(modeNum));
+		generator.set_mode(sanguinetides::GeneratorMode(modeNum));
 	}
 
 	void setRange(int rangeNum) {
-		generator.set_range(tides::GeneratorRange(rangeNum));
+		generator.set_range(sanguinetides::GeneratorRange(rangeNum));
 	}
 };
 
