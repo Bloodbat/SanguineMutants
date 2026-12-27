@@ -41,11 +41,14 @@ without the backticks.
 
 - Funes: new chord banks from Lyle Mills' firmware.
 
-- Funes: ability and controls to crossfade the main signal with the auxiliary signal and output it in the Aux output, adapted from Lyle Mills' firmware.
+- Funes: ability and controls to crossfade the main signal with the
+  auxiliary signal and output it in the Aux output, adapted from Lyle Mills'
+  firmware.
 
 - Funes: Aux suboscillator adapted from Lyle Mills' firmware.
 
-- Funes: ability to hold Timbre, Morph, Harmonics, Level and Note voltages when trigger is received, adapted from Lyle Mills' firmware.
+- Funes: ability to hold Timbre, Morph, Harmonics, Level and Note voltages
+  when trigger is received, adapted from Lyle Mills' firmware.
 
 - Marmora: ability to optionally generate and use different random seeds
   when a patch is loaded.
@@ -96,7 +99,8 @@ without the backticks.
 
 - Anuli: Note polyphony display.
 
-- Funes: emulation of hardware lights for LPG and Frequency mode (the knobs are always on the faceplate).
+- Funes: emulation of hardware lights for LPG and Frequency mode (the
+  knobs are always on the faceplate).
 
 - Nebulae family: emulation of hardware parameter and quality light
   patterns: not very useful when the modules are polyphonic (and every
