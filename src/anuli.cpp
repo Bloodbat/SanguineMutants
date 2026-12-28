@@ -162,9 +162,10 @@ struct Anuli : SanguineModule {
 		configInput(INPUT_FX, "FX");
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&strummers[channel], 0, sizeof(sanguinerings::Strummer));
-			memset(&parts[channel], 0, sizeof(sanguinerings::Part));
-			memset(&stringSynths[channel], 0, sizeof(sanguinerings::StringSynthPart));
+			memset(static_cast<void*>(&strummers[channel]), 0, sizeof(sanguinerings::Strummer));
+			memset(static_cast<void*>(&parts[channel]), 0, sizeof(sanguinerings::Part));
+			memset(static_cast<void*>(&stringSynths[channel]), 0,
+				sizeof(sanguinerings::StringSynthPart));
 			strummers[channel].Init(0.01f, 44100.f / sanguinerings::kMaxBlockSize);
 			parts[channel].Init(reverbBuffers[channel]);
 			stringSynths[channel].Init(reverbBuffers[channel]);
