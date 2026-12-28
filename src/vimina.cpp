@@ -1,9 +1,9 @@
-﻿#include "plugin.hpp"
+﻿#include "vimina.hpp"
+#include "plugin.hpp"
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
-#include "sanguinechannels.hpp"
 #include "sanguinejson.hpp"
-#include "vimina.hpp"
 
 using namespace sanguineCommonCode;
 
@@ -76,7 +76,7 @@ struct Vimina : SanguineModule {
 
 	float channelVoltages[vimina::kMaxModuleSections][PORT_MAX_CHANNELS] = {};
 
-	float lastSectionFactors[vimina::kMaxModuleSections] = { 1.1f, 1.1f };
+	float lastSectionFactors[vimina::kMaxModuleSections] = {1.1f, 1.1f};
 
 	float sectionKnobValues[vimina::kMaxModuleSections];
 
@@ -93,23 +93,17 @@ struct Vimina : SanguineModule {
 
 
 	SectionFunctions sectionFunctions[vimina::kMaxModuleSections] = {
-		FUNCTION_SWING,
-		FUNCTION_FACTORER
-	};
+		FUNCTION_SWING, FUNCTION_FACTORER};
 
 	SectionFunctions lastSectionFunctions[vimina::kMaxModuleSections] = {
-		FUNCTION_SWING,
-		FUNCTION_FACTORER
-	};
+		FUNCTION_SWING, FUNCTION_FACTORER};
 
 	dsp::BooleanTrigger btResetSection1;
 	dsp::BooleanTrigger btResetSection2;
 	dsp::ClockDivider lightsDivider;
 
 	std::string sectionTooltips[vimina::kMaxModuleSections] = {
-		vimina::clockPrefix + "Swing 60.00%",
-		vimina::clockPrefix + vimina::factorLabels[0]
-	};
+		vimina::clockPrefix + "Swing 60.00%", vimina::clockPrefix + vimina::factorLabels[0]};
 
 	Vimina() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
@@ -117,7 +111,8 @@ struct Vimina : SanguineModule {
 			const int sectionNumber = section + 1;
 			configParam(PARAM_FACTOR_1 + section, 0.f, vimina::kMaxParamValue, 0.5f,
 				string::f("Channel %d factor", sectionNumber), "%", 0.f, 100.f);
-			configSwitch(PARAM_RESET_1 + section, 0.f, 1.f, 0.f, string::f("Channel %d reset", sectionNumber));
+			configSwitch(PARAM_RESET_1 + section, 0.f, 1.f, 0.f,
+				string::f("Channel %d reset", sectionNumber));
 
 			configInput(INPUT_CV1 + section, string::f("Channel %d factor", sectionNumber));
 			configOutput(OUTPUT_OUT_1A + section, string::f("Channel %d A", sectionNumber));
@@ -183,7 +178,8 @@ struct Vimina : SanguineModule {
 			++tmrModuleClocks[channel];
 			bool bIsTrigger = false;
 
-			if (isRisingEdge(vimina::kClockChannel, voltagesClock, vimina::kEdgeVoltageThreshold, channel)) {
+			if (isRisingEdge(
+					vimina::kClockChannel, voltagesClock, vimina::kEdgeVoltageThreshold, channel)) {
 				/*
 				   Pulse tracker is always recording. this should help smooth transitions
 				   between functions even though divide doesn't use it.
@@ -200,17 +196,16 @@ struct Vimina : SanguineModule {
 			}
 
 			if (bResetConnected) {
-				resetRequests[0] |= isRisingEdge(vimina::kResetChannel, voltagesReset,
-					vimina::kEdgeVoltageThreshold, channel);
-				resetRequests[1] |= isRisingEdge(vimina::kResetChannel, voltagesReset,
-					vimina::kEdgeVoltageThreshold, channel);
+				resetRequests[0] |= isRisingEdge(
+					vimina::kResetChannel, voltagesReset, vimina::kEdgeVoltageThreshold, channel);
+				resetRequests[1] |= isRisingEdge(
+					vimina::kResetChannel, voltagesReset, vimina::kEdgeVoltageThreshold, channel);
 			}
 
 			if (bClockConnected) {
 				// Section 1
 				sectionFunctions[0] = functionSection1;
-				switch (sectionFunctions[0])
-				{
+				switch (sectionFunctions[0]) {
 				case FUNCTION_SWING:
 					handleSwing(0, channel, resetRequests[0], bIsTrigger, voltagesCvSection1);
 					break;
@@ -222,8 +217,7 @@ struct Vimina : SanguineModule {
 
 				// Section 2
 				sectionFunctions[1] = functionSection2;
-				switch (sectionFunctions[1])
-				{
+				switch (sectionFunctions[1]) {
 				case FUNCTION_SWING:
 					handleSwing(1, channel, resetRequests[1], bIsTrigger, voltagesCvSection2);
 					break;
@@ -254,16 +248,16 @@ struct Vimina : SanguineModule {
 			}
 
 			int currentLight = LIGHTS_MODE;
-			lights[currentLight].setBrightnessSmooth((sectionFunctions[0] == FUNCTION_FACTORER) *
-				kSanguineButtonLightValue, sampleTime);
-			lights[currentLight + 1].setBrightnessSmooth((sectionFunctions[0] != FUNCTION_FACTORER) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[currentLight].setBrightnessSmooth(
+				(sectionFunctions[0] == FUNCTION_FACTORER) * kSanguineButtonLightValue, sampleTime);
+			lights[currentLight + 1].setBrightnessSmooth(
+				(sectionFunctions[0] != FUNCTION_FACTORER) * kSanguineButtonLightValue, sampleTime);
 
 			currentLight = LIGHTS_MODE + 2;
-			lights[currentLight].setBrightnessSmooth((sectionFunctions[1] == FUNCTION_FACTORER) *
-				kSanguineButtonLightValue, sampleTime);
-			lights[currentLight + 1].setBrightnessSmooth((sectionFunctions[1] != FUNCTION_FACTORER) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[currentLight].setBrightnessSmooth(
+				(sectionFunctions[1] == FUNCTION_FACTORER) * kSanguineButtonLightValue, sampleTime);
+			lights[currentLight + 1].setBrightnessSmooth(
+				(sectionFunctions[1] != FUNCTION_FACTORER) * kSanguineButtonLightValue, sampleTime);
 
 			updateTooltips(0);
 			updateTooltips(1);
@@ -273,8 +267,8 @@ struct Vimina : SanguineModule {
 		updateChannelLeds(1, args.sampleTime, ledsChannel);
 	}
 
-	void handleSwing(const int section, const int channel, const bool wantReset, const bool haveTrigger,
-		const vimina::arrayChannelsFloat& voltagesCv) {
+	void handleSwing(const int section, const int channel, const bool wantReset,
+		const bool haveTrigger, const vimina::arrayChannelsFloat& voltagesCv) {
 		if (wantReset) {
 			resetSwing(section, channel);
 		}
@@ -282,8 +276,9 @@ struct Vimina : SanguineModule {
 		// Set up channel.
 		getSectionFactor(section, channel, voltagesCv);
 
-		channelSwings[section][channel] = channelVoltages[section][channel] /
-			vimina::kSwingConversionFactor + vimina::kSwingFactorMin;
+		channelSwings[section][channel] =
+			channelVoltages[section][channel] / vimina::kSwingConversionFactor +
+			vimina::kSwingFactorMin;
 
 		// Handle triggers.
 		if (haveTrigger) {
@@ -311,11 +306,10 @@ struct Vimina : SanguineModule {
 			channelStates[section][channel] = CHANNEL_GENERATED;
 			resetSwing(section, channel);
 		}
-
 	}
 
-	void handleFactorer(const int section, const int channel, const bool wantReset, const bool haveTrigger,
-		const vimina::arrayChannelsFloat& voltagesCv) {
+	void handleFactorer(const int section, const int channel, const bool wantReset,
+		const bool haveTrigger, const vimina::arrayChannelsFloat& voltagesCv) {
 		if (wantReset) {
 			resetDivision(section, channel);
 		}
@@ -324,8 +318,9 @@ struct Vimina : SanguineModule {
 		getSectionFactor(section, channel, voltagesCv);
 
 		int factorIndex;
-		factorIndex = std::round(channelVoltages[section][channel] /
-			vimina::kFactorerConversionFactor - vimina::kFactorerBypassIndex);
+		factorIndex =
+			std::round(channelVoltages[section][channel] / vimina::kFactorerConversionFactor -
+				vimina::kFactorerBypassIndex);
 		// Offset result so that there are no -1 or 0 factors, but values are still evenly spaced.
 		if (factorIndex == 0) {
 			channelFactors[section][channel] = vimina::kFactorerBypassValue;
@@ -339,7 +334,8 @@ struct Vimina : SanguineModule {
 		if (haveTrigger) {
 			if (isDivideEnabled(section, channel)) {
 				if (divisionCounters[section][channel] <= 0) {
-					channelStates[section][channel] = CHANNEL_GENERATED; // Divide converts thru to generated on every division.
+					channelStates[section][channel] =
+						CHANNEL_GENERATED; // Divide converts thru to generated on every division.
 				}
 				// Deal with counter.
 				if (divisionCounters[section][channel] >= channelFactors[section][channel] - 1) {
@@ -374,7 +370,8 @@ struct Vimina : SanguineModule {
 			outputs[OUTPUT_OUT_1B + section].setVoltage(10.f, channel);
 			triggerExtendCounts[section][channel] = vimina::kTriggerExtendCount;
 
-			ledGateDurations[section][channel] = vimina::ledDurations[channelStates[section][channel]];
+			ledGateDurations[section][channel] =
+				vimina::ledDurations[channelStates[section][channel]];
 			ledStates[section][channel] = channelStates[section][channel];
 		} else {
 			if (triggerExtendCounts[section][channel] == 0) {
@@ -386,8 +383,8 @@ struct Vimina : SanguineModule {
 		}
 	}
 
-	void getSectionFactor(const int section, const int channel,
-		const vimina::arrayChannelsFloat& voltagesCv) {
+	void getSectionFactor(
+		const int section, const int channel, const vimina::arrayChannelsFloat& voltagesCv) {
 		channelVoltages[section][channel] = voltagesCv[channel];
 	}
 
@@ -439,20 +436,20 @@ struct Vimina : SanguineModule {
 
 	uint32_t getPulseTrackerElapsed(const int channel) {
 		return (tmrModuleClocks[channel] >=
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel]) ?
-			tmrModuleClocks[channel] -
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] :
-			tmrModuleClocks[channel] + (UINT32_MAX -
-				pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel]);
+				   pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel])
+			? tmrModuleClocks[channel] -
+				pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel]
+			: tmrModuleClocks[channel] +
+				(UINT32_MAX - pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel]);
 	}
 
 	uint32_t getPulseTrackerPeriod(const int channel) {
 		return (pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] >=
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel]) ?
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] -
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel] :
-			pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] +
-			(UINT32_MAX - pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel]);
+				   pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel])
+			? pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] -
+				pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel]
+			: pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 1][channel] +
+				(UINT32_MAX - pulseTrackerBuffers[vimina::kPulseTrackerBufferSize - 2][channel]);
 	}
 
 	bool isDivideEnabled(const uint8_t section, const int channel) {
@@ -490,8 +487,10 @@ struct Vimina : SanguineModule {
 		if (swingCounters[section][channel] >= 2 &&
 			channelSwings[section][channel] > vimina::kSwingFactorMin) {
 			uint32_t period = getPulseTrackerPeriod(channel);
-			uint32_t interval = ((10 * (period << 1)) / (1000 / channelSwings[section][channel])) - period;
-			return (elapsed >= interval && elapsed <= interval + vimina::kTimingErrorCorrectionAmount);
+			uint32_t interval =
+				((10 * (period << 1)) / (1000 / channelSwings[section][channel])) - period;
+			return (
+				elapsed >= interval && elapsed <= interval + vimina::kTimingErrorCorrectionAmount);
 		} else {
 			// Thru.
 			return false;
@@ -533,14 +532,15 @@ struct Vimina : SanguineModule {
 	}
 
 	void setSwingTooltips(const int section) {
-		float swingFactor = sectionKnobValues[section] /
-			vimina::kSwingConversionFactor + vimina::kSwingFactorMin;
+		float swingFactor =
+			sectionKnobValues[section] / vimina::kSwingConversionFactor + vimina::kSwingFactorMin;
 		sectionTooltips[section] = vimina::clockPrefix + string::f("Swing %.2f%%", swingFactor);
 	}
 
 	void setFactorerTooltips(const int section) {
-		int factorIndex = static_cast<int16_t>(std::round(sectionKnobValues[section] /
-			vimina::kFactorerConversionFactor - vimina::kFactorerBypassIndex));
+		int factorIndex = static_cast<int16_t>(
+			std::round(sectionKnobValues[section] / vimina::kFactorerConversionFactor -
+				vimina::kFactorerBypassIndex));
 
 		if (factorIndex < 0) {
 			factorIndex = -factorIndex; // abs
@@ -621,32 +621,46 @@ struct ViminaWidget : SanguineModuleWidget {
 		addScrews(SCREW_TOP_LEFT | SCREW_BOTTOM_LEFT);
 
 		// Channel 1
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(4.622, 16.723), module,
-			Vimina::PARAM_MODE_1, Vimina::LIGHTS_MODE));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(4.622, 16.723), module, Vimina::PARAM_MODE_1,
+			Vimina::LIGHTS_MODE));
 
-		addParam(createParamCentered<VCVButton>(millimetersToPixelsVec(25.863, 16.723),
-			module, Vimina::PARAM_RESET_1));
+		addParam(createParamCentered<VCVButton>(
+			millimetersToPixelsVec(25.863, 16.723), module, Vimina::PARAM_RESET_1));
 
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(15.24, 27.904), module, Vimina::PARAM_FACTOR_1));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(6.012, 44.303), module, Vimina::INPUT_RESET));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(24.481, 44.303), module, Vimina::INPUT_CV1));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(6.012, 59.959), module, Vimina::OUTPUT_OUT_1A));
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(15.24, 59.959), module, Vimina::LIGHTS_STATE));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(24.481, 59.959), module, Vimina::OUTPUT_OUT_1B));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(15.24, 27.904), module, Vimina::PARAM_FACTOR_1));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(6.012, 44.303), module, Vimina::INPUT_RESET));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(24.481, 44.303), module, Vimina::INPUT_CV1));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(6.012, 59.959), module, Vimina::OUTPUT_OUT_1A));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(15.24, 59.959), module, Vimina::LIGHTS_STATE));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(24.481, 59.959), module, Vimina::OUTPUT_OUT_1B));
 
 		// Channel 2
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(4.622, 74.653), module,
-			Vimina::PARAM_MODE_2, Vimina::LIGHTS_MODE + 1 * 2));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(4.622, 74.653), module, Vimina::PARAM_MODE_2,
+			Vimina::LIGHTS_MODE + 1 * 2));
 
-		addParam(createParamCentered<VCVButton>(millimetersToPixelsVec(25.863, 74.653),
-			module, Vimina::PARAM_RESET_2));
+		addParam(createParamCentered<VCVButton>(
+			millimetersToPixelsVec(25.863, 74.653), module, Vimina::PARAM_RESET_2));
 
-		addParam(createParamCentered<Sanguine1PSBlue>(millimetersToPixelsVec(15.24, 85.833), module, Vimina::PARAM_FACTOR_2));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(6.012, 102.232), module, Vimina::INPUT_CLOCK));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(24.481, 102.232), module, Vimina::INPUT_CV2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(6.012, 117.888), module, Vimina::OUTPUT_OUT_2A));
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(15.24, 117.888), module, Vimina::LIGHTS_STATE + 1 * 2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(24.481, 117.888), module, Vimina::OUTPUT_OUT_2B));
+		addParam(createParamCentered<Sanguine1PSBlue>(
+			millimetersToPixelsVec(15.24, 85.833), module, Vimina::PARAM_FACTOR_2));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(6.012, 102.232), module, Vimina::INPUT_CLOCK));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(24.481, 102.232), module, Vimina::INPUT_CV2));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(6.012, 117.888), module, Vimina::OUTPUT_OUT_2A));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(15.24, 117.888), module, Vimina::LIGHTS_STATE + 1 * 2));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(24.481, 117.888), module, Vimina::OUTPUT_OUT_2B));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -660,10 +674,9 @@ struct ViminaWidget : SanguineModuleWidget {
 		for (int i = 0; i < module->channelCount; ++i) {
 			availableChannels.push_back(channelNumbers[i]);
 		}
-		menu->addChild(createIndexSubmenuItem("LEDs channel", availableChannels,
-			[=]() {return module->ledsChannel; },
-			[=](int i) {module->ledsChannel = i; }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"LEDs channel", availableChannels, [=]() { return module->ledsChannel; },
+			[=](int i) { module->ledsChannel = i; }));
 	}
 };
 
