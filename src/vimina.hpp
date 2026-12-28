@@ -1,5 +1,9 @@
 ﻿#pragma once
 
+#include "plugin.hpp"
+#include <string>
+#include <vector>
+
 namespace vimina {
 static const std::vector<std::string> modeLabels = {
 	"Clock multiplier / divider",

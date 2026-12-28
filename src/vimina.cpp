@@ -1,5 +1,4 @@
 ﻿#include "vimina.hpp"
-#include "plugin.hpp"
 #include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
