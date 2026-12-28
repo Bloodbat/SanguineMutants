@@ -219,12 +219,15 @@ struct Nodi : SanguineModule {
 		configInput(INPUT_DECAY, "Decay");
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&oscillators[channel], 0, sizeof(sanguinebraids::MacroOscillator));
-			memset(&quantizers[channel], 0, sizeof(sanguinebraids::Quantizer));
-			memset(&envelopes[channel], 0, sizeof(sanguinebraids::Envelope));
-			memset(&jitterSources[channel], 0, sizeof(sanguinebraids::VcoJitterSource));
-			memset(&waveShapers[channel], 0, sizeof(sanguinebraids::SignatureWaveshaper));
-			memset(&settings[channel], 0, sizeof(sanguinebraids::SettingsData));
+			memset(static_cast<void*>(&oscillators[channel]), 0,
+				sizeof(sanguinebraids::MacroOscillator));
+			memset(static_cast<void*>(&quantizers[channel]), 0, sizeof(sanguinebraids::Quantizer));
+			memset(static_cast<void*>(&envelopes[channel]), 0, sizeof(sanguinebraids::Envelope));
+			memset(static_cast<void*>(&jitterSources[channel]), 0,
+				sizeof(sanguinebraids::VcoJitterSource));
+			memset(static_cast<void*>(&waveShapers[channel]), 0,
+				sizeof(sanguinebraids::SignatureWaveshaper));
+			memset(static_cast<void*>(&settings[channel]), 0, sizeof(sanguinebraids::SettingsData));
 
 			settings[channel].meta_modulation = 1;
 

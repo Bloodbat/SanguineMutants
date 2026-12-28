@@ -216,12 +216,15 @@ struct Contextus : SanguineModule {
 		configInput(INPUT_DECAY, "Decay");
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&oscillators[channel], 0, sizeof(renaissance::MacroOscillator));
-			memset(&quantizers[channel], 0, sizeof(renaissance::Quantizer));
-			memset(&envelopes[channel], 0, sizeof(renaissance::Envelope));
-			memset(&jitterSources[channel], 0, sizeof(renaissance::VcoJitterSource));
-			memset(&waveShapers[channel], 0, sizeof(renaissance::SignatureWaveshaper));
-			memset(&settings[channel], 0, sizeof(renaissance::SettingsData));
+			memset(
+				static_cast<void*>(&oscillators[channel]), 0, sizeof(renaissance::MacroOscillator));
+			memset(static_cast<void*>(&quantizers[channel]), 0, sizeof(renaissance::Quantizer));
+			memset(static_cast<void*>(&envelopes[channel]), 0, sizeof(renaissance::Envelope));
+			memset(static_cast<void*>(&jitterSources[channel]), 0,
+				sizeof(renaissance::VcoJitterSource));
+			memset(static_cast<void*>(&waveShapers[channel]), 0,
+				sizeof(renaissance::SignatureWaveshaper));
+			memset(static_cast<void*>(&settings[channel]), 0, sizeof(renaissance::SettingsData));
 
 			settings[channel].meta_modulation = 1;
 
