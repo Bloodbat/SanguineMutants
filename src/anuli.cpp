@@ -1,14 +1,11 @@
 #include "plugin.hpp"
 #include "sanguinechannels.hpp"
-#include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
 
 #include "rings/dsp/part.h"
 #include "rings/dsp/string_synth_part.h"
 #include "rings/dsp/strummer.h"
-
-#include "array"
 
 #include "anuli.hpp"
 

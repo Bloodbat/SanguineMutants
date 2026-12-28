@@ -1,5 +1,9 @@
 #pragma once
 
+#include "sanguinecomponents.hpp"
+#include <string>
+#include <vector>
+
 using namespace sanguineCommonCode;
 
 namespace anuli {
