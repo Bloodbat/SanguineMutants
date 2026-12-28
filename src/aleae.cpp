@@ -1,7 +1,7 @@
 #include "plugin.hpp"
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
-#include "sanguinechannels.hpp"
 #include "sanguinejson.hpp"
 
 #include "aleae.hpp"
@@ -51,8 +51,10 @@ struct Aleae : SanguineModule {
 	aleae::RollResults rollResults[aleae::kMaxModuleSections][PORT_MAX_CHANNELS] = {};
 	aleae::RollResults lastRollResults[aleae::kMaxModuleSections][PORT_MAX_CHANNELS] = {};
 
-	aleae::RollModes rollModes[aleae::kMaxModuleSections] = { aleae::ROLL_DIRECT, aleae::ROLL_DIRECT };
-	aleae::OutModes outModes[aleae::kMaxModuleSections] = { aleae::OUT_MODE_TRIGGER, aleae::OUT_MODE_TRIGGER };
+	aleae::RollModes rollModes[aleae::kMaxModuleSections] = {
+		aleae::ROLL_DIRECT, aleae::ROLL_DIRECT};
+	aleae::OutModes outModes[aleae::kMaxModuleSections] = {
+		aleae::OUT_MODE_TRIGGER, aleae::OUT_MODE_TRIGGER};
 
 	aleae::ActiveGates activeGates[aleae::kMaxModuleSections][PORT_MAX_CHANNELS] = {};
 
@@ -64,9 +66,12 @@ struct Aleae : SanguineModule {
 		for (int section = 0; section < aleae::kMaxModuleSections; ++section) {
 			const int sectionNumber = section + 1;
 
-			configParam(PARAM_THRESHOLD_1 + section, 0.f, 1.f, 0.5f, string::f("Channel %d probability", sectionNumber), "%", 0, 100);
-			configSwitch(PARAM_ROLL_MODE_1 + section, 0.f, 1.f, 0.f, string::f("Channel %d coin mode", sectionNumber), { aleae::rollModeLabels });
-			configSwitch(PARAM_OUT_MODE_1 + section, 0.f, 1.f, 0.f, string::f("Channel %d out mode", sectionNumber), { aleae::outModeLabels });
+			configParam(PARAM_THRESHOLD_1 + section, 0.f, 1.f, 0.5f,
+				string::f("Channel %d probability", sectionNumber), "%", 0, 100);
+			configSwitch(PARAM_ROLL_MODE_1 + section, 0.f, 1.f, 0.f,
+				string::f("Channel %d coin mode", sectionNumber), {aleae::rollModeLabels});
+			configSwitch(PARAM_OUT_MODE_1 + section, 0.f, 1.f, 0.f,
+				string::f("Channel %d out mode", sectionNumber), {aleae::outModeLabels});
 			configInput(INPUT_IN_1 + section, string::f("Channel %d", sectionNumber));
 			configInput(INPUT_P_1 + section, string::f("Channel %d probability", sectionNumber));
 			configOutput(OUTPUT_OUT_1A + section, string::f("Channel %d A", sectionNumber));
@@ -95,8 +100,10 @@ struct Aleae : SanguineModule {
 		for (int section = 0; section < aleae::kMaxModuleSections; ++section) {
 			channelCount = std::max(sectionInputs[section]->getChannels(), 1);
 
-			rollModes[section] = static_cast<aleae::RollModes>(params[PARAM_ROLL_MODE_1 + section].getValue());
-			outModes[section] = static_cast<aleae::OutModes>(params[PARAM_OUT_MODE_1 + section].getValue());
+			rollModes[section] =
+				static_cast<aleae::RollModes>(params[PARAM_ROLL_MODE_1 + section].getValue());
+			outModes[section] =
+				static_cast<aleae::OutModes>(params[PARAM_OUT_MODE_1 + section].getValue());
 
 			float sectionThreshold = params[PARAM_THRESHOLD_1 + section].getValue();
 
@@ -117,12 +124,11 @@ struct Aleae : SanguineModule {
 					// Trigger.
 					// Don't have to clamp here because the threshold comparison works without it.
 					float threshold = sectionThreshold + voltagesThreshold[section][channel];
-					rollResults[section][channel] = (random::uniform() >= threshold) ?
-						aleae::ROLL_HEADS : aleae::ROLL_TAILS;
+					rollResults[section][channel] =
+						(random::uniform() >= threshold) ? aleae::ROLL_HEADS : aleae::ROLL_TAILS;
 					if (rollModes[section] == aleae::ROLL_TOGGLE) {
-						rollResults[section][channel] =
-							static_cast<aleae::RollResults>(lastRollResults[section][channel] ^
-								rollResults[section][channel]);
+						rollResults[section][channel] = static_cast<aleae::RollResults>(
+							lastRollResults[section][channel] ^ rollResults[section][channel]);
 					}
 					lastRollResults[section][channel] = rollResults[section][channel];
 				}
@@ -161,13 +167,15 @@ struct Aleae : SanguineModule {
 					activeGates[section][ledsChannel].gateB, sampleTime);
 
 				currentLight = LIGHTS_ROLL_MODE + (section << 1);
-				lights[currentLight].setBrightnessSmooth(rollModes[section] == aleae::ROLL_DIRECT *
-					kSanguineButtonLightValue, sampleTime);
-				lights[currentLight + 1].setBrightnessSmooth(rollModes[section] != aleae::ROLL_DIRECT *
-					kSanguineButtonLightValue, sampleTime);
+				lights[currentLight].setBrightnessSmooth(
+					rollModes[section] == aleae::ROLL_DIRECT * kSanguineButtonLightValue,
+					sampleTime);
+				lights[currentLight + 1].setBrightnessSmooth(
+					rollModes[section] != aleae::ROLL_DIRECT * kSanguineButtonLightValue,
+					sampleTime);
 
-				lights[LIGHTS_OUT_MODE + section].setBrightnessSmooth(outModes[section] *
-					kSanguineButtonLightValue, sampleTime);
+				lights[LIGHTS_OUT_MODE + section].setBrightnessSmooth(
+					outModes[section] * kSanguineButtonLightValue, sampleTime);
 			}
 		}
 	}
@@ -219,32 +227,48 @@ struct AleaeWidget : SanguineModuleWidget {
 		addScrews(SCREW_TOP_LEFT | SCREW_BOTTOM_LEFT);
 
 		// Channel 1
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(4.622, 16.723), module,
-			Aleae::PARAM_ROLL_MODE_1, Aleae::LIGHTS_ROLL_MODE));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(4.622, 16.723), module, Aleae::PARAM_ROLL_MODE_1,
+			Aleae::LIGHTS_ROLL_MODE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(millimetersToPixelsVec(25.863, 16.723), module,
-			Aleae::PARAM_OUT_MODE_1, Aleae::LIGHTS_OUT_MODE));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(
+			millimetersToPixelsVec(25.863, 16.723), module, Aleae::PARAM_OUT_MODE_1,
+			Aleae::LIGHTS_OUT_MODE));
 
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(15.24, 27.904), module, Aleae::PARAM_THRESHOLD_1));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(6.012, 44.303), module, Aleae::INPUT_IN_1));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(24.481, 44.303), module, Aleae::INPUT_P_1));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(6.012, 59.959), module, Aleae::OUTPUT_OUT_1A));
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(15.24, 59.959), module, Aleae::LIGHTS_STATE));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(24.481, 59.959), module, Aleae::OUTPUT_OUT_1B));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(15.24, 27.904), module, Aleae::PARAM_THRESHOLD_1));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(6.012, 44.303), module, Aleae::INPUT_IN_1));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(24.481, 44.303), module, Aleae::INPUT_P_1));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(6.012, 59.959), module, Aleae::OUTPUT_OUT_1A));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(15.24, 59.959), module, Aleae::LIGHTS_STATE));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(24.481, 59.959), module, Aleae::OUTPUT_OUT_1B));
 
 		// Channel 2
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(4.622, 74.653), module,
-			Aleae::PARAM_ROLL_MODE_2, Aleae::LIGHTS_ROLL_MODE + 2));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(4.622, 74.653), module, Aleae::PARAM_ROLL_MODE_2,
+			Aleae::LIGHTS_ROLL_MODE + 2));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(millimetersToPixelsVec(25.863, 74.653), module,
-			Aleae::PARAM_OUT_MODE_2, Aleae::LIGHTS_OUT_MODE + 1));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(
+			millimetersToPixelsVec(25.863, 74.653), module, Aleae::PARAM_OUT_MODE_2,
+			Aleae::LIGHTS_OUT_MODE + 1));
 
-		addParam(createParamCentered<Sanguine1PSBlue>(millimetersToPixelsVec(15.24, 85.833), module, Aleae::PARAM_THRESHOLD_2));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(6.012, 102.232), module, Aleae::INPUT_IN_2));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(24.481, 102.232), module, Aleae::INPUT_P_2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(6.012, 117.888), module, Aleae::OUTPUT_OUT_2A));
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(15.24, 117.888), module, Aleae::LIGHTS_STATE + 2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(24.481, 117.888), module, Aleae::OUTPUT_OUT_2B));
+		addParam(createParamCentered<Sanguine1PSBlue>(
+			millimetersToPixelsVec(15.24, 85.833), module, Aleae::PARAM_THRESHOLD_2));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(6.012, 102.232), module, Aleae::INPUT_IN_2));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(24.481, 102.232), module, Aleae::INPUT_P_2));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(6.012, 117.888), module, Aleae::OUTPUT_OUT_2A));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(15.24, 117.888), module, Aleae::LIGHTS_STATE + 2));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(24.481, 117.888), module, Aleae::OUTPUT_OUT_2B));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -258,10 +282,9 @@ struct AleaeWidget : SanguineModuleWidget {
 		for (int i = 0; i < module->channelCount; ++i) {
 			availableChannels.push_back(channelNumbers[i]);
 		}
-		menu->addChild(createIndexSubmenuItem("LEDs channel", availableChannels,
-			[=]() {return module->ledsChannel; },
-			[=](int i) {module->ledsChannel = i; }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"LEDs channel", availableChannels, [=]() { return module->ledsChannel; },
+			[=](int i) { module->ledsChannel = i; }));
 	}
 };
 
