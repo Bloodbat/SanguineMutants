@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace aleae {
 enum RollModes {
 	ROLL_DIRECT,
