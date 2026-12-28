@@ -105,7 +105,7 @@ static const std::vector<std::string> menuLabels = {
 	"Paques morse code", // "Paques"
 };
 
-static const RGBLightColor lightColors[48]{
+static const sanguineCommonCode::RGBLightColor lightColors[48]{
 	{1.f,     0.f,     0.f    },
     {0.9375f, 0.f,     0.0625f},
     {0.875f,  0.f,     0.125f },

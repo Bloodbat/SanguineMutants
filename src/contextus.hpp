@@ -123,7 +123,7 @@ static const std::vector<std::string> menuLabels = {
 	"Particle noise",
 };
 
-static const RGBLightColor lightColors[57]{
+static const sanguineCommonCode::RGBLightColor lightColors[57]{
 	{1,                  0,     0                 },
     {0.948,              0,     0.052             },
     {0.896,              0,     0.104             },
