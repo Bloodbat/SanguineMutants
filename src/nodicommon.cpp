@@ -1,9 +1,8 @@
 #include "nodicommon.hpp"
 
-nodiCommon::NodiDisplay::NodiDisplay(uint32_t newCharacterCount, Module* theModule, const float X, const float Y, bool createCentered) :
-	SanguineAlphaDisplay(newCharacterCount, theModule, X, Y, createCentered) {
-
-}
+nodiCommon::NodiDisplay::NodiDisplay(uint32_t newCharacterCount, Module* theModule, const float X,
+	const float Y, bool createCentered)
+	: SanguineAlphaDisplay(newCharacterCount, theModule, X, Y, createCentered) {}
 
 void nodiCommon::NodiDisplay::drawLayer(const DrawArgs& args, int layer) {
 	if (layer == 1) {
@@ -27,8 +26,7 @@ void nodiCommon::NodiDisplay::drawLayer(const DrawArgs& args, int layer) {
 				// Blink effect
 				if (!(displayTimeout && (*displayTimeout & 0x1000))) {
 					nvgFillColor(args.vg, textColor);
-					if (values.displayText && !(values.displayText->empty()))
-					{
+					if (values.displayText && !(values.displayText->empty())) {
 						// TODO: Make sure we only display max. display chars.
 						nvgText(args.vg, textPos.x, textPos.y, values.displayText->c_str(), NULL);
 					}

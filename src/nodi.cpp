@@ -1,16 +1,18 @@
 #include <string.h>
 
 #include "plugin.hpp"
-#include "sanguinehelpers.hpp"
 #include "sanguinechannels.hpp"
+#include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
 
-#include "braids/macro_oscillator.h"
-#include "braids/signature_waveshaper.h"
-#include "braids/vco_jitter_source.h"
+
 #include "braids/envelope.h"
+#include "braids/macro_oscillator.h"
 #include "braids/quantizer.h"
 #include "braids/quantizer_scales.h"
+#include "braids/signature_waveshaper.h"
+#include "braids/vco_jitter_source.h"
+
 
 #include "nodicommon.hpp"
 
@@ -165,9 +167,11 @@ struct Nodi : SanguineModule {
 	Nodi() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
 
-		configSwitch(PARAM_MODEL, 0.f, sanguinebraids::MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META, 0.f, "Model", nodi::menuLabels);
+		configSwitch(PARAM_MODEL, 0.f, sanguinebraids::MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META,
+			0.f, "Model", nodi::menuLabels);
 		configParam(PARAM_MODULATION, -1.f, 1.f, 0.f, "Modulation");
-		configParam(PARAM_COARSE, -5.f, 3.f, -1.f, "Coarse frequency", " semitones", 0.f, 12.f, 12.f);
+		configParam(
+			PARAM_COARSE, -5.f, 3.f, -1.f, "Coarse frequency", " semitones", 0.f, 12.f, 12.f);
 		configParam(PARAM_FINE, -1.f, 1.f, 0.f, "Fine frequency", " semitones");
 		configSwitch(PARAM_ATTACK, 0.f, 15.f, 0.f, "Attack", nodiCommon::numberStrings15);
 
@@ -183,13 +187,16 @@ struct Nodi : SanguineModule {
 
 		configParam(PARAM_COLOR, 0.f, 1.f, 0.5f, "Color", "%", 0.f, 100.f);
 		configSwitch(PARAM_PITCH_OCTAVE, 0.f, 4.f, 2.f, "Octave", nodiCommon::octaveStrings);
-		configSwitch(PARAM_PITCH_RANGE, 0.f, 4.f, 0.f, "Pitch range", nodiCommon::pitchRangeStrings);
+		configSwitch(
+			PARAM_PITCH_RANGE, 0.f, 4.f, 0.f, "Pitch range", nodiCommon::pitchRangeStrings);
 		configParam(PARAM_FM, -1.f, 1.f, 0.f, "FM");
 
-		configSwitch(PARAM_TRIGGER_DELAY, 0.f, 6.f, 0.f, "Trigger delay", nodiCommon::triggerDelayStrings);
+		configSwitch(
+			PARAM_TRIGGER_DELAY, 0.f, 6.f, 0.f, "Trigger delay", nodiCommon::triggerDelayStrings);
 
 		configSwitch(PARAM_BITS, 0.f, 6.f, 6.f, "Bit crusher resolution", nodiCommon::bitsStrings);
-		configSwitch(PARAM_RATE, 0.f, 6.f, 6.f, "Bit crusher sample rate", nodiCommon::ratesStrings);
+		configSwitch(
+			PARAM_RATE, 0.f, 6.f, 6.f, "Bit crusher sample rate", nodiCommon::ratesStrings);
 
 		configInput(INPUT_TRIGGER, "Trigger");
 		configInput(INPUT_PITCH, "Pitch (1V/oct)");
@@ -201,9 +208,11 @@ struct Nodi : SanguineModule {
 		configInput(INPUT_META, "Meta modulation");
 		configButton(PARAM_MORSE, "Toggle paques (morse code secret message)");
 		configButton(PARAM_VCA, "Toggle AD VCA");
-		configSwitch(PARAM_DRIFT, 0.f, 4.f, 0.f, "Oscillator drift", nodiCommon::intensityTooltipStrings);
+		configSwitch(
+			PARAM_DRIFT, 0.f, 4.f, 0.f, "Oscillator drift", nodiCommon::intensityTooltipStrings);
 		configButton(PARAM_FLAT, "Toggle lower and higher frequency detuning");
-		configSwitch(PARAM_SIGN, 0.f, 4.f, 0.f, "Signature wave shaper", nodiCommon::intensityTooltipStrings);
+		configSwitch(PARAM_SIGN, 0.f, 4.f, 0.f, "Signature wave shaper",
+			nodiCommon::intensityTooltipStrings);
 		configButton(PARAM_AUTO, "Toggle auto trigger");
 
 		configInput(INPUT_ATTACK, "Attack");
@@ -236,8 +245,8 @@ struct Nodi : SanguineModule {
 	void process(const ProcessArgs& args) override {
 		using simd::float_4;
 
-		channelCount = std::max(std::max(inputs[INPUT_PITCH].getChannels(),
-			inputs[INPUT_TRIGGER].getChannels()), 1);
+		channelCount = std::max(
+			std::max(inputs[INPUT_PITCH].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
 
 		bMetaConnected = inputs[INPUT_META].isConnected();
 		bAttackConnected = inputs[INPUT_ATTACK].isConnected();
@@ -298,8 +307,8 @@ struct Nodi : SanguineModule {
 				lastTriggers[channel] = bTriggerInput;
 
 				if (triggersDetected[channel]) {
-					triggerDelays[channel] = settings[channel].trig_delay ?
-						(1 << settings[channel].trig_delay) : 0;
+					triggerDelays[channel] =
+						settings[channel].trig_delay ? (1 << settings[channel].trig_delay) : 0;
 					++triggerDelays[channel];
 					triggersDetected[channel] = false;
 				}
@@ -324,7 +333,8 @@ struct Nodi : SanguineModule {
 					quantizers[channel].Configure(sanguinebraids::scales[selectedScales[channel]]);
 				}
 
-				envelopes[channel].Update(settings[channel].ad_attack << 3, settings[channel].ad_decay << 3);
+				envelopes[channel].Update(
+					settings[channel].ad_attack << 3, settings[channel].ad_decay << 3);
 				uint32_t adValue = envelopes[channel].Render();
 				const float scaledAdValue = adValue / 65535.f;
 
@@ -338,20 +348,23 @@ struct Nodi : SanguineModule {
 						model += roundf(inputs[INPUT_META].getVoltage(channel) / 10.f *
 							sanguinebraids::MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META);
 
-						model = clamp(model, 0, sanguinebraids::MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META);
+						model = clamp(
+							model, 0, sanguinebraids::MACRO_OSC_SHAPE_LAST_ACCESSIBLE_FROM_META);
 					}
 
 					settings[channel].shape = model;
 
 					// Setup oscillator from settings.
-					oscillators[channel].set_shape(sanguinebraids::MacroOscillatorShape(settings[channel].shape));
+					oscillators[channel].set_shape(
+						sanguinebraids::MacroOscillatorShape(settings[channel].shape));
 				} else {
 					settings[channel].shape = sanguinebraids::MACRO_OSC_SHAPE_QUESTION_MARK;
 					oscillators[channel].set_shape(sanguinebraids::MACRO_OSC_SHAPE_QUESTION_MARK);
 				}
 
 				// Set timbre/modulation.
-				float timbre = knobTimbre + knobModulation * inputs[INPUT_TIMBRE].getVoltage(channel) / 5.f;
+				float timbre =
+					knobTimbre + knobModulation * inputs[INPUT_TIMBRE].getVoltage(channel) / 5.f;
 				float modulation = knobColor + inputs[INPUT_COLOR].getVoltage(channel) / 5.f;
 
 				timbre += scaledAdValue * settings[channel].ad_timbre / 16.f;
@@ -362,7 +375,8 @@ struct Nodi : SanguineModule {
 				oscillators[channel].set_parameters(param1, param2);
 
 				// Set pitch.
-				float pitchV = inputs[INPUT_PITCH].getVoltage(channel) + knobCoarse + knobFine / 12.f;
+				float pitchV =
+					inputs[INPUT_PITCH].getVoltage(channel) + knobCoarse + knobFine / 12.f;
 				pitchV += fm;
 
 				if (bWantLowCpu) {
@@ -391,11 +405,13 @@ struct Nodi : SanguineModule {
 					break;
 				}
 
-				pitch = quantizers[channel].Process(pitch, (60 + settings[channel].quantizer_root) << 7);
+				pitch = quantizers[channel].Process(
+					pitch, (60 + settings[channel].quantizer_root) << 7);
 
 				// Check if pitch has changed enough to cause an auto-retrigger.
 				int16_t pitchDelta = pitch - previousPitches[channel];
-				triggersDetected[channel] = bAutoTrigger & ((pitchDelta >= 0x40) | (-pitchDelta >= 0x40));
+				triggersDetected[channel] =
+					bAutoTrigger & ((pitchDelta >= 0x40) | (-pitchDelta >= 0x40));
 
 				previousPitches[channel] = pitch;
 
@@ -405,13 +421,16 @@ struct Nodi : SanguineModule {
 				pitch = clamp(static_cast<int16_t>(pitch), 0, 16383);
 
 				if (settings[channel].vco_flatten) {
-					pitch = sanguinebraids::Interpolate88(sanguinebraids::lut_vco_detune, pitch << 2);
+					pitch =
+						sanguinebraids::Interpolate88(sanguinebraids::lut_vco_detune, pitch << 2);
 				}
 
 				// Pitch transposition.
-				int32_t transposition = (settings[channel].pitch_range == sanguinebraids::PITCH_RANGE_LFO) *
+				int32_t transposition =
+					(settings[channel].pitch_range == sanguinebraids::PITCH_RANGE_LFO) *
 					(-(36 << 7));
-				transposition += (static_cast<int16_t>(settings[channel].pitch_octave) - 2) * 12 * 128;
+				transposition +=
+					(static_cast<int16_t>(settings[channel].pitch_octave) - 2) * 12 * 128;
 				oscillators[channel].set_pitch(pitch + transposition);
 
 				if (triggeredChannels[channel]) {
@@ -428,10 +447,12 @@ struct Nodi : SanguineModule {
 
 				// Signature waveshaping, decimation, and bit reduction.
 				int16_t sample = 0;
-				size_t decimationFactor = nodiCommon::decimationFactors[settings[channel].sample_rate];
+				size_t decimationFactor =
+					nodiCommon::decimationFactors[settings[channel].sample_rate];
 				uint16_t bitMask = nodiCommon::bitReductionMasks[settings[channel].resolution];
 				int32_t gain = settings[channel].ad_vca > 0 ? adValue : 65535;
-				uint16_t signature = settings[channel].signature * settings[channel].signature * 4095;
+				uint16_t signature =
+					settings[channel].signature * settings[channel].signature * 4095;
 				for (size_t block = 0; block < nodiCommon::kBlockSize; ++block) {
 					if (block % decimationFactor == 0) {
 						sample = renderBuffer[block] & bitMask;
@@ -453,8 +474,10 @@ struct Nodi : SanguineModule {
 				srcOutput.process(renderFrames, &inLen, drbOutputBuffers.endData(), &outLen);
 				drbOutputBuffers.endIncr(outLen);
 			} else {
-				int len = std::min(static_cast<int>(drbOutputBuffers.capacity()), nodiCommon::kBlockSize);
-				std::memcpy(drbOutputBuffers.endData(), renderFrames, len * sizeof(renderFrames[0]));
+				int len =
+					std::min(static_cast<int>(drbOutputBuffers.capacity()), nodiCommon::kBlockSize);
+				std::memcpy(
+					drbOutputBuffers.endData(), renderFrames, len * sizeof(renderFrames[0]));
 				drbOutputBuffers.endIncr(len);
 			}
 		}
@@ -481,9 +504,12 @@ struct Nodi : SanguineModule {
 
 			int selectedModel = settings[displayChannel].shape;
 			// Handle model light.
-			lights[LIGHT_MODEL].setBrightnessSmooth(nodi::lightColors[selectedModel].red, sampleTime);
-			lights[LIGHT_MODEL + 1].setBrightnessSmooth(nodi::lightColors[selectedModel].green, sampleTime);
-			lights[LIGHT_MODEL + 2].setBrightnessSmooth(nodi::lightColors[selectedModel].blue, sampleTime);
+			lights[LIGHT_MODEL].setBrightnessSmooth(
+				nodi::lightColors[selectedModel].red, sampleTime);
+			lights[LIGHT_MODEL + 1].setBrightnessSmooth(
+				nodi::lightColors[selectedModel].green, sampleTime);
+			lights[LIGHT_MODEL + 2].setBrightnessSmooth(
+				nodi::lightColors[selectedModel].blue, sampleTime);
 
 			float_4 inVoltages;
 			simd::int32_4 int32Voltages;
@@ -521,9 +547,12 @@ struct Nodi : SanguineModule {
 				currentLight = LIGHT_CHANNEL_MODEL + channel * 3;
 
 				selectedModel = settings[channel].shape;
-				lights[currentLight].setBrightnessSmooth(nodi::lightColors[selectedModel].red, sampleTime);
-				lights[currentLight + 1].setBrightnessSmooth(nodi::lightColors[selectedModel].green, sampleTime);
-				lights[currentLight + 2].setBrightnessSmooth(nodi::lightColors[selectedModel].blue, sampleTime);
+				lights[currentLight].setBrightnessSmooth(
+					nodi::lightColors[selectedModel].red, sampleTime);
+				lights[currentLight + 1].setBrightnessSmooth(
+					nodi::lightColors[selectedModel].green, sampleTime);
+				lights[currentLight + 2].setBrightnessSmooth(
+					nodi::lightColors[selectedModel].blue, sampleTime);
 			}
 
 			for (int channel = channelCount; channel < PORT_MAX_CHANNELS; ++channel) {
@@ -534,10 +563,14 @@ struct Nodi : SanguineModule {
 				lights[currentLight + 2].setBrightnessSmooth(0.f, sampleTime);
 			}
 
-			lights[LIGHT_MORSE].setBrightnessSmooth(bPaques * kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_VCA].setBrightnessSmooth(bVCAEnabled * kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_FLAT].setBrightnessSmooth(bFlattenEnabled * kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_AUTO].setBrightnessSmooth(bAutoTrigger * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_MORSE].setBrightnessSmooth(
+				bPaques * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_VCA].setBrightnessSmooth(
+				bVCAEnabled * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_FLAT].setBrightnessSmooth(
+				bFlattenEnabled * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_AUTO].setBrightnessSmooth(
+				bAutoTrigger * kSanguineButtonLightValue, sampleTime);
 		}
 
 		handleDisplay(args.sampleRate);
@@ -551,13 +584,11 @@ struct Nodi : SanguineModule {
 		} else {
 			switch (lastSettingChanged) {
 			case sanguinebraids::SETTING_RESOLUTION:
-				displayText =
-					nodiCommon::bitsStrings[settings[displayChannel].resolution];
+				displayText = nodiCommon::bitsStrings[settings[displayChannel].resolution];
 				break;
 
 			case sanguinebraids::SETTING_SAMPLE_RATE:
-				displayText =
-					nodiCommon::ratesStrings[settings[displayChannel].sample_rate];
+				displayText = nodiCommon::ratesStrings[settings[displayChannel].sample_rate];
 				break;
 
 			case sanguinebraids::SETTING_TRIG_SOURCE:
@@ -565,33 +596,27 @@ struct Nodi : SanguineModule {
 				break;
 
 			case sanguinebraids::SETTING_TRIG_DELAY:
-				displayText =
-					nodiCommon::triggerDelayStrings[settings[displayChannel].trig_delay];
+				displayText = nodiCommon::triggerDelayStrings[settings[displayChannel].trig_delay];
 				break;
 
 			case sanguinebraids::SETTING_AD_ATTACK:
-				displayText =
-					nodiCommon::numberStrings15[settings[displayChannel].ad_attack];
+				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_attack];
 				break;
 
 			case sanguinebraids::SETTING_AD_DECAY:
-				displayText =
-					nodiCommon::numberStrings15[settings[displayChannel].ad_decay];
+				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_decay];
 				break;
 
 			case sanguinebraids::SETTING_AD_FM:
-				displayText =
-					nodiCommon::numberStrings15[settings[displayChannel].ad_fm];
+				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_fm];
 				break;
 
 			case sanguinebraids::SETTING_AD_TIMBRE:
-				displayText =
-					nodiCommon::numberStrings15[settings[displayChannel].ad_timbre];
+				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_timbre];
 				break;
 
 			case sanguinebraids::SETTING_AD_COLOR:
-				displayText =
-					nodiCommon::numberStrings15[settings[displayChannel].ad_color];
+				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_color];
 				break;
 
 			case sanguinebraids::SETTING_AD_VCA:
@@ -599,13 +624,11 @@ struct Nodi : SanguineModule {
 				break;
 
 			case sanguinebraids::SETTING_PITCH_RANGE:
-				displayText =
-					nodiCommon::pitchRangeStrings[settings[displayChannel].pitch_range];
+				displayText = nodiCommon::pitchRangeStrings[settings[displayChannel].pitch_range];
 				break;
 
 			case sanguinebraids::SETTING_PITCH_OCTAVE:
-				displayText =
-					nodiCommon::octaveStrings[settings[displayChannel].pitch_octave];
+				displayText = nodiCommon::octaveStrings[settings[displayChannel].pitch_octave];
 				break;
 
 			case sanguinebraids::SETTING_QUANTIZER_SCALE:
@@ -614,8 +637,7 @@ struct Nodi : SanguineModule {
 				break;
 
 			case sanguinebraids::SETTING_QUANTIZER_ROOT:
-				displayText =
-					nodiCommon::noteStrings[settings[displayChannel].quantizer_root];
+				displayText = nodiCommon::noteStrings[settings[displayChannel].quantizer_root];
 				break;
 
 			case sanguinebraids::SETTING_VCO_FLATTEN:
@@ -795,14 +817,17 @@ struct NodiWidget : SanguineModuleWidget {
 		const int offset = 8;
 		float currentX = lightXBase;
 		for (int component = 0; component < 8; ++component) {
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, 20.308),
-				module, Nodi::LIGHT_CHANNEL_MODEL + component * 3));
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, 24.308),
-				module, Nodi::LIGHT_CHANNEL_MODEL + ((component + offset) * 3)));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, 20.308), module,
+				Nodi::LIGHT_CHANNEL_MODEL + component * 3));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, 24.308), module,
+				Nodi::LIGHT_CHANNEL_MODEL + ((component + offset) * 3)));
 			currentX += lightXDelta;
 		}
 
-		nodiCommon::NodiDisplay* nodiDisplay = new nodiCommon::NodiDisplay(4, module, 71.12, 20.996);
+		nodiCommon::NodiDisplay* nodiDisplay =
+			new nodiCommon::NodiDisplay(4, module, 71.12, 20.996);
 		nodiFramebuffer->addChild(nodiDisplay);
 		nodiDisplay->fallbackString = nodi::displayLabels[0];
 
@@ -811,69 +836,100 @@ struct NodiWidget : SanguineModuleWidget {
 			nodiDisplay->displayTimeout = &module->displayTimeout;
 		}
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(106.234, 20.996), module, Nodi::INPUT_META));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(106.234, 20.996), module, Nodi::INPUT_META));
 
-		addParam(createParamCentered<Rogan6PSWhite>(millimetersToPixelsVec(71.12, 67.247), module, Nodi::PARAM_MODEL));
-		addChild(createLightCentered<Rogan6PSLight<RedGreenBlueLight>>(millimetersToPixelsVec(71.12, 67.247),
-			module, Nodi::LIGHT_MODEL));
+		addParam(createParamCentered<Rogan6PSWhite>(
+			millimetersToPixelsVec(71.12, 67.247), module, Nodi::PARAM_MODEL));
+		addChild(createLightCentered<Rogan6PSLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(71.12, 67.247), module, Nodi::LIGHT_MODEL));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.222, 36.606), module, Nodi::INPUT_TIMBRE));
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(22.768, 36.606), module, Nodi::PARAM_TIMBRE));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(8.222, 36.606), module, Nodi::INPUT_TIMBRE));
+		addParam(createParamCentered<Sanguine1PSPurple>(
+			millimetersToPixelsVec(22.768, 36.606), module, Nodi::PARAM_TIMBRE));
 
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(51.46, 40.53), module, Nodi::PARAM_COARSE));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(millimetersToPixelsVec(71.12, 42.184),
-			module, Nodi::PARAM_MORSE, Nodi::LIGHT_MORSE));
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(90.809, 40.53), module, Nodi::PARAM_FINE));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(51.46, 40.53), module, Nodi::PARAM_COARSE));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<WhiteLight>>>(
+			millimetersToPixelsVec(71.12, 42.184), module, Nodi::PARAM_MORSE, Nodi::LIGHT_MORSE));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(90.809, 40.53), module, Nodi::PARAM_FINE));
 
 
-		addParam(createParamCentered<Sanguine1PSGreen>(millimetersToPixelsVec(119.474, 36.666), module, Nodi::PARAM_ATTACK));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(134.018, 36.606), module, Nodi::INPUT_ATTACK));
+		addParam(createParamCentered<Sanguine1PSGreen>(
+			millimetersToPixelsVec(119.474, 36.666), module, Nodi::PARAM_ATTACK));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(134.018, 36.606), module, Nodi::INPUT_ATTACK));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(134.018, 52.992), module, Nodi::INPUT_DECAY));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(134.018, 52.992), module, Nodi::INPUT_DECAY));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(35.151, 45.206), module, Nodi::PARAM_AD_TIMBRE));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(millimetersToPixelsVec(107.074, 45.206),
-			module, Nodi::PARAM_VCA, Nodi::LIGHT_VCA));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(35.151, 45.206), module, Nodi::PARAM_AD_TIMBRE));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(
+			millimetersToPixelsVec(107.074, 45.206), module, Nodi::PARAM_VCA, Nodi::LIGHT_VCA));
 
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(10.076, 67.247), module, Nodi::PARAM_MODULATION));
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(36.032, 67.247), module, Nodi::PARAM_ROOT));
+		addParam(createParamCentered<Sanguine1PSPurple>(
+			millimetersToPixelsVec(10.076, 67.247), module, Nodi::PARAM_MODULATION));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(36.032, 67.247), module, Nodi::PARAM_ROOT));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(62.607, 105.967), module, Nodi::PARAM_DRIFT));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(62.607, 105.967), module, Nodi::PARAM_DRIFT));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(millimetersToPixelsVec(71.12, 96.625),
-			module, Nodi::PARAM_FLAT, Nodi::LIGHT_FLAT));
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(106.234, 67.247), module, Nodi::PARAM_SCALE));
-		addParam(createParamCentered<Sanguine1PSGreen>(millimetersToPixelsVec(132.166, 67.247), module, Nodi::PARAM_DECAY));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<OrangeLight>>>(
+			millimetersToPixelsVec(71.12, 96.625), module, Nodi::PARAM_FLAT, Nodi::LIGHT_FLAT));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(106.234, 67.247), module, Nodi::PARAM_SCALE));
+		addParam(createParamCentered<Sanguine1PSGreen>(
+			millimetersToPixelsVec(132.166, 67.247), module, Nodi::PARAM_DECAY));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(35.151, 88.962), module, Nodi::PARAM_AD_COLOR));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(107.074, 88.962), module, Nodi::PARAM_AD_MODULATION));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(35.151, 88.962), module, Nodi::PARAM_AD_COLOR));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(107.074, 88.962), module, Nodi::PARAM_AD_MODULATION));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.222, 97.889), module, Nodi::INPUT_COLOR));
-		addParam(createParamCentered<Sanguine1PSBlue>(millimetersToPixelsVec(22.768, 97.889), module, Nodi::PARAM_COLOR));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(8.222, 97.889), module, Nodi::INPUT_COLOR));
+		addParam(createParamCentered<Sanguine1PSBlue>(
+			millimetersToPixelsVec(22.768, 97.889), module, Nodi::PARAM_COLOR));
 
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(51.457, 93.965), module, Nodi::PARAM_PITCH_OCTAVE));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(51.457, 93.965), module, Nodi::PARAM_PITCH_OCTAVE));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(79.633, 105.967), module, Nodi::PARAM_SIGN));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(79.633, 105.967), module, Nodi::PARAM_SIGN));
 
-		addParam(createParamCentered<Sanguine1PSRed>(millimetersToPixelsVec(90.806, 93.965), module, Nodi::PARAM_PITCH_RANGE));
+		addParam(createParamCentered<Sanguine1PSRed>(
+			millimetersToPixelsVec(90.806, 93.965), module, Nodi::PARAM_PITCH_RANGE));
 
-		addParam(createParamCentered<Sanguine1PSOrange>(millimetersToPixelsVec(119.474, 97.889), module, Nodi::PARAM_FM));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(133.968, 97.889), module, Nodi::INPUT_FM));
+		addParam(createParamCentered<Sanguine1PSOrange>(
+			millimetersToPixelsVec(119.474, 97.889), module, Nodi::PARAM_FM));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(133.968, 97.889), module, Nodi::INPUT_FM));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(8.222, 117.788), module, Nodi::INPUT_PITCH));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(21.722, 117.788), module, Nodi::INPUT_TRIGGER));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(35.151, 117.788), module, Nodi::PARAM_TRIGGER_DELAY));
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(millimetersToPixelsVec(46.798, 117.788),
-			module, Nodi::PARAM_AUTO, Nodi::LIGHT_AUTO));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(62.607, 118.103), module, Nodi::PARAM_BITS));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(79.633, 118.103), module, Nodi::PARAM_RATE));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(133.968, 117.788), module, Nodi::OUTPUT_OUT));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(8.222, 117.788), module, Nodi::INPUT_PITCH));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(21.722, 117.788), module, Nodi::INPUT_TRIGGER));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(35.151, 117.788), module, Nodi::PARAM_TRIGGER_DELAY));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(
+			millimetersToPixelsVec(46.798, 117.788), module, Nodi::PARAM_AUTO, Nodi::LIGHT_AUTO));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(62.607, 118.103), module, Nodi::PARAM_BITS));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(79.633, 118.103), module, Nodi::PARAM_RATE));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(133.968, 117.788), module, Nodi::OUTPUT_OUT));
 
 #ifndef METAMODULE
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 98.491, 112.723);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 111.492, 119.656);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 111.492, 119.656);
 		addChild(mutantsLogo);
 #endif
 	}
@@ -925,66 +981,58 @@ struct NodiWidget : SanguineModuleWidget {
 		for (int i = 0; i < static_cast<int>(nodi::displayLabels.size() - 1); ++i) {
 			modelLabels.push_back(nodi::displayLabels[i] + ": " + nodi::menuLabels[i]);
 		}
-		menu->addChild(createIndexSubmenuItem("Model", modelLabels,
-			[=]() {return module->getModelParam(); },
-			[=](int i) {module->setModelParam(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Model", modelLabels, [=]() { return module->getModelParam(); },
+			[=](int i) { module->setModelParam(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Scale", nodiCommon::scaleStrings,
-			[=]() {return module->getScaleParam(); },
-			[=](int i) {module->setScaleParam(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Scale", nodiCommon::scaleStrings, [=]() { return module->getScaleParam(); },
+			[=](int i) { module->setScaleParam(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Options", "",
-			[=](Menu* menu) {
-				std::vector<std::string> availableChannels;
-				for (int i = 0; i < module->channelCount; ++i) {
-					availableChannels.push_back(channelNumbers[i]);
-				}
-				menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-					[=]() {return module->displayChannel; },
-					[=](int i) {module->displayChannel = i; }
-				));
-
-				menu->addChild(new MenuSeparator);
-
-				menu->addChild(createBoolPtrMenuItem("Low CPU (disable resampling)", "", &module->bWantLowCpu));
-
-				menu->addChild(new MenuSeparator);
-
-				menu->addChild(createSubmenuItem("Signature wave shaper (SIGN)", "",
-					[=](Menu* menu) {
-						menu->addChild(createCheckMenuItem("Instance seed", "",
-							[=]() {return module->bPerInstanceSignSeed; },
-							[=]() {module->togglePerInstanceSignSeed(); }));
-
-						menu->addChild(new MenuSeparator);
-
-						if (module->bPerInstanceSignSeed) {
-							menu->addChild(createMenuItem("Random seed", "", [=]() {
-								module->randomizeSignSeed();
-								}));
-
-							menu->addChild(new MenuSeparator);
-
-							menu->addChild(createMenuLabel("Min: 0, Max: 4294967295, ENTER to set"));
-
-							menu->addChild(createSubmenuItem("User seed", "",
-								[=](Menu* menu) {
-									menu->addChild(new TextFieldMenuItem(module->userSignSeed, module));
-								}
-							));
-						} else {
-							menu->addChild(createMenuLabel("Enable \"Instance seed\" to use random and custom seeds"));
-						}
-					}
-				));
+		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+			std::vector<std::string> availableChannels;
+			for (int i = 0; i < module->channelCount; ++i) {
+				availableChannels.push_back(channelNumbers[i]);
 			}
-		));
+			menu->addChild(createIndexSubmenuItem(
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
+
+			menu->addChild(new MenuSeparator);
+
+			menu->addChild(
+				createBoolPtrMenuItem("Low CPU (disable resampling)", "", &module->bWantLowCpu));
+
+			menu->addChild(new MenuSeparator);
+
+			menu->addChild(createSubmenuItem("Signature wave shaper (SIGN)", "", [=](Menu* menu) {
+				menu->addChild(createCheckMenuItem(
+					"Instance seed", "", [=]() { return module->bPerInstanceSignSeed; },
+					[=]() { module->togglePerInstanceSignSeed(); }));
+
+				menu->addChild(new MenuSeparator);
+
+				if (module->bPerInstanceSignSeed) {
+					menu->addChild(
+						createMenuItem("Random seed", "", [=]() { module->randomizeSignSeed(); }));
+
+					menu->addChild(new MenuSeparator);
+
+					menu->addChild(createMenuLabel("Min: 0, Max: 4294967295, ENTER to set"));
+
+					menu->addChild(createSubmenuItem("User seed", "", [=](Menu* menu) {
+						menu->addChild(new TextFieldMenuItem(module->userSignSeed, module));
+					}));
+				} else {
+					menu->addChild(
+						createMenuLabel("Enable \"Instance seed\" to use random and custom seeds"));
+				}
+			}));
+		}));
 	}
 };
 
