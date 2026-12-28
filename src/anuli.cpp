@@ -1,12 +1,12 @@
 #include "plugin.hpp"
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
-#include "sanguinechannels.hpp"
 #include "sanguinejson.hpp"
 
 #include "rings/dsp/part.h"
-#include "rings/dsp/strummer.h"
 #include "rings/dsp/string_synth_part.h"
+#include "rings/dsp/strummer.h"
 
 #include "array"
 
@@ -102,7 +102,7 @@ struct Anuli : SanguineModule {
 
 	bool bUseFrequencyOffset = true;
 
-	bool connectedOutputs[OUTPUTS_COUNT] = { false, false };
+	bool connectedOutputs[OUTPUTS_COUNT] = {false, false};
 	bool bModeConnected = false;
 	bool bFxConnected = false;
 
@@ -187,8 +187,10 @@ struct Anuli : SanguineModule {
 	}
 
 	void process(const ProcessArgs& args) override {
-		channelCount = std::max(std::max(std::max(inputs[INPUT_STRUM].getChannels(), inputs[INPUT_PITCH].getChannels()),
-			inputs[INPUT_IN].getChannels()), 1);
+		channelCount = std::max(
+			std::max(std::max(inputs[INPUT_STRUM].getChannels(), inputs[INPUT_PITCH].getChannels()),
+				inputs[INPUT_IN].getChannels()),
+			1);
 
 		bool bPitchConnected = inputs[INPUT_PITCH].isConnected();
 		parametersInfo.useInternalExciter = !inputs[INPUT_IN].isConnected();
@@ -200,7 +202,8 @@ struct Anuli : SanguineModule {
 		parametersInfo.useInternalNote = !bPitchConnected;
 		parametersInfo.havePitchCable = bPitchConnected;
 
-		// TODO: "Normalized to a pulse/burst generator that reacts to note changes on the V/OCT input."
+		// TODO: "Normalized to a pulse/burst generator that reacts to note changes on the V/OCT
+		// input."
 		if (!drbInputBuffers.full()) {
 			float_4 inVoltages;
 			dsp::Frame<PORT_MAX_CHANNELS> frames = {};
@@ -232,19 +235,13 @@ struct Anuli : SanguineModule {
 
 			std::fill(&channelModes[0], &channelModes[channelCount], knobMode);
 
-			float_4 newKnobs = {
-				params[PARAM_STRUCTURE].getValue(),
-				params[PARAM_BRIGHTNESS].getValue(),
-				params[PARAM_DAMPING].getValue(),
-				params[PARAM_POSITION].getValue()
-			};
+			float_4 newKnobs = {params[PARAM_STRUCTURE].getValue(),
+				params[PARAM_BRIGHTNESS].getValue(), params[PARAM_DAMPING].getValue(),
+				params[PARAM_POSITION].getValue()};
 
-			float_4 newMods = {
-				params[PARAM_STRUCTURE_MOD].getValue(),
-				params[PARAM_BRIGHTNESS_MOD].getValue(),
-				params[PARAM_DAMPING_MOD].getValue(),
-				params[PARAM_POSITION_MOD].getValue()
-			};
+			float_4 newMods = {params[PARAM_STRUCTURE_MOD].getValue(),
+				params[PARAM_BRIGHTNESS_MOD].getValue(), params[PARAM_DAMPING_MOD].getValue(),
+				params[PARAM_POSITION_MOD].getValue()};
 
 			parametersInfo.knobValues = newKnobs;
 
@@ -254,7 +251,8 @@ struct Anuli : SanguineModule {
 
 			parametersInfo.frequency = params[PARAM_FREQUENCY].getValue();
 
-			parametersInfo.modFrequency = dsp::quarticBipolar(params[PARAM_FREQUENCY_MOD].getValue());
+			parametersInfo.modFrequency =
+				dsp::quarticBipolar(params[PARAM_FREQUENCY_MOD].getValue());
 
 			dsp::Frame<PORT_MAX_CHANNELS * 2> renderedFrames[sanguinerings::kMaxBlockSize];
 
@@ -281,14 +279,17 @@ struct Anuli : SanguineModule {
 						stringSynths[channel].set_polyphony(polyphonyMode);
 					}
 
-					stringSynths[channel].set_fx(static_cast<sanguinerings::FxType>(channelFx[channel]));
+					stringSynths[channel].set_fx(
+						static_cast<sanguinerings::FxType>(channelFx[channel]));
 
 					setupPatch(channel, patch, unclampedStructure);
 					setupPerformance(channel, performanceStates[channel], unclampedStructure);
 
 					// Process audio.
-					strummers[channel].Process(NULL, sanguinerings::kMaxBlockSize, &performanceStates[channel]);
-					stringSynths[channel].Process(performanceStates[channel], patch, in, out, aux, sanguinerings::kMaxBlockSize);
+					strummers[channel].Process(
+						NULL, sanguinerings::kMaxBlockSize, &performanceStates[channel]);
+					stringSynths[channel].Process(performanceStates[channel], patch, in, out, aux,
+						sanguinerings::kMaxBlockSize);
 					break;
 
 				default:
@@ -302,9 +303,10 @@ struct Anuli : SanguineModule {
 					setupPerformance(channel, performanceStates[channel], unclampedStructure);
 
 					// Process audio.
-					strummers[channel].Process(in, sanguinerings::kMaxBlockSize, &performanceStates[channel]);
-					parts[channel].Process(performanceStates[channel], patch, in,
-						out, aux, sanguinerings::kMaxBlockSize);
+					strummers[channel].Process(
+						in, sanguinerings::kMaxBlockSize, &performanceStates[channel]);
+					parts[channel].Process(performanceStates[channel], patch, in, out, aux,
+						sanguinerings::kMaxBlockSize);
 					break;
 				}
 
@@ -334,19 +336,15 @@ struct Anuli : SanguineModule {
 				for (int channel = 0; channel < channelCount; channel += 4) {
 					currentSample = channel << 1;
 
-					float_4 outVoltagesOdd = {
-						outputFrames.samples[currentSample] ,
+					float_4 outVoltagesOdd = {outputFrames.samples[currentSample],
 						outputFrames.samples[currentSample + 2],
 						outputFrames.samples[currentSample + 4],
-						outputFrames.samples[currentSample + 6]
-					};
+						outputFrames.samples[currentSample + 6]};
 
-					float_4 outVoltagesEven = {
-						outputFrames.samples[currentSample + 1],
+					float_4 outVoltagesEven = {outputFrames.samples[currentSample + 1],
 						outputFrames.samples[currentSample + 3],
 						outputFrames.samples[currentSample + 5],
-						outputFrames.samples[currentSample + 7]
-					};
+						outputFrames.samples[currentSample + 7]};
 
 					outVoltagesOdd = simd::clamp(outVoltagesOdd, -1.f, 1.f);
 					outVoltagesEven = simd::clamp(outVoltagesEven, -1.f, 1.f);
@@ -361,19 +359,15 @@ struct Anuli : SanguineModule {
 				for (int channel = 0; channel < channelCount; channel += 4) {
 					currentSample = channel << 1;
 
-					float_4 outVoltagesOdd = {
-						outputFrames.samples[currentSample] ,
+					float_4 outVoltagesOdd = {outputFrames.samples[currentSample],
 						outputFrames.samples[currentSample + 2],
 						outputFrames.samples[currentSample + 4],
-						outputFrames.samples[currentSample + 6]
-					};
+						outputFrames.samples[currentSample + 6]};
 
-					float_4 outVoltagesEven = {
-						outputFrames.samples[currentSample + 1],
+					float_4 outVoltagesEven = {outputFrames.samples[currentSample + 1],
 						outputFrames.samples[currentSample + 3],
 						outputFrames.samples[currentSample + 5],
-						outputFrames.samples[currentSample + 7]
-					};
+						outputFrames.samples[currentSample + 7]};
 
 					outVoltagesOdd += outVoltagesEven;
 
@@ -449,24 +443,24 @@ struct Anuli : SanguineModule {
 			LightModes lightMode;
 			float lightValue;
 			for (int channel = 0; channel < channelCount; ++channel) {
-				resonatorModels[channel] = channelModes[channel] == 6 ?
-					sanguinerings::RESONATOR_MODEL_MODAL :
-					static_cast<sanguinerings::ResonatorModel>(channelModes[channel]);
+				resonatorModels[channel] = channelModes[channel] == 6
+					? sanguinerings::RESONATOR_MODEL_MODAL
+					: static_cast<sanguinerings::ResonatorModel>(channelModes[channel]);
 
 				currentLight = LIGHT_RESONATOR + channel * 3;
 				lightMode = anuli::modeLights[channelModes[channel]][0];
-				lightValue = static_cast<float>(((lightMode == LIGHT_ON) |
-					((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
+				lightValue = static_cast<float>(
+					((lightMode == LIGHT_ON) | ((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
 				lights[currentLight].setBrightnessSmooth(lightValue, sampleTime);
 
 				lightMode = anuli::modeLights[channelModes[channel]][1];
-				lightValue = static_cast<float>(((lightMode == LIGHT_ON) |
-					((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
+				lightValue = static_cast<float>(
+					((lightMode == LIGHT_ON) | ((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
 				lights[currentLight + 1].setBrightnessSmooth(lightValue, sampleTime);
 
 				lightMode = anuli::modeLights[channelModes[channel]][2];
-				lightValue = static_cast<float>(((lightMode == LIGHT_ON) |
-					((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
+				lightValue = static_cast<float>(
+					((lightMode == LIGHT_ON) | ((lightMode == LIGHT_BLINK) & bIsTrianglePulse)));
 				lights[currentLight + 2].setBrightnessSmooth(lightValue, sampleTime);
 			}
 
@@ -478,21 +472,26 @@ struct Anuli : SanguineModule {
 				lights[currentLight + 2].setBrightnessSmooth(0.f, sampleTime);
 			}
 
-			lightValue = ((channelModes[displayChannel] == 6) &
-				((anuli::fxModeLights[channelFx[displayChannel]][0] == LIGHT_ON) |
-					((anuli::fxModeLights[channelFx[displayChannel]][0] == LIGHT_BLINK) & bIsTrianglePulse))) *
+			lightValue =
+				((channelModes[displayChannel] == 6) &
+					((anuli::fxModeLights[channelFx[displayChannel]][0] == LIGHT_ON) |
+						((anuli::fxModeLights[channelFx[displayChannel]][0] == LIGHT_BLINK) &
+							bIsTrianglePulse))) *
 				kSanguineButtonLightValue;
 			lights[LIGHT_FX].setBrightnessSmooth(lightValue, sampleTime);
 
-			lightValue = ((channelModes[displayChannel] == 6) &
-				((anuli::fxModeLights[channelFx[displayChannel]][1] == LIGHT_ON) |
-					((anuli::fxModeLights[channelFx[displayChannel]][1] == LIGHT_BLINK) & bIsTrianglePulse))) *
+			lightValue =
+				((channelModes[displayChannel] == 6) &
+					((anuli::fxModeLights[channelFx[displayChannel]][1] == LIGHT_ON) |
+						((anuli::fxModeLights[channelFx[displayChannel]][1] == LIGHT_BLINK) &
+							bIsTrianglePulse))) *
 				kSanguineButtonLightValue;
 			lights[LIGHT_FX + 1].setBrightnessSmooth(lightValue, sampleTime);
 
 
 			lights[LIGHT_POLYPHONY].setBrightness(polyphonyMode < 4);
-			lights[LIGHT_POLYPHONY + 1].setBrightness(((polyphonyMode == 2) | (polyphonyMode == 4)) |
+			lights[LIGHT_POLYPHONY + 1].setBrightness(
+				((polyphonyMode == 2) | (polyphonyMode == 4)) |
 				((polyphonyMode == 3) & bIsTrianglePulse));
 
 			displayText = anuli::modeLabels[channelModes[displayChannel]];
@@ -507,12 +506,10 @@ struct Anuli : SanguineModule {
 	}
 
 	void setupPatch(const int channel, sanguinerings::Patch& patch, float& unclampedStructure) {
-		float_4 voltages = {
-			inputs[INPUT_STRUCTURE_CV].getPolyVoltage(channel),
+		float_4 voltages = {inputs[INPUT_STRUCTURE_CV].getPolyVoltage(channel),
 			inputs[INPUT_BRIGHTNESS_CV].getPolyVoltage(channel),
 			inputs[INPUT_DAMPING_CV].getPolyVoltage(channel),
-			inputs[INPUT_POSITION_CV].getPolyVoltage(channel)
-		};
+			inputs[INPUT_POSITION_CV].getPolyVoltage(channel)};
 
 		voltages /= 5.f;
 		voltages *= 3.3f;
@@ -531,7 +528,8 @@ struct Anuli : SanguineModule {
 		patch.position = voltages[3];
 	}
 
-	void setupPerformance(const int channel, sanguinerings::PerformanceState& performanceState, const float& unclampedStructure) {
+	void setupPerformance(const int channel, sanguinerings::PerformanceState& performanceState,
+		const float& unclampedStructure) {
 		float note = std::fmaxf(inputs[INPUT_PITCH].getPolyVoltage(channel), -6.f) +
 			anuli::frequencyOffsets[static_cast<int>(bUseFrequencyOffset)];
 		performanceState.note = 12.f * note;
@@ -544,24 +542,30 @@ struct Anuli : SanguineModule {
 		performanceState.tonic = 12.f + clamp(transpose, 0.f, 60.f);
 
 		performanceState.fm = clamp(48.f * 3.3f * parametersInfo.modFrequency *
-			inputs[INPUT_FREQUENCY_CV].getNormalPolyVoltage(anuli::kVoltPerOctave, channel) / 5.f, -48.f, 48.f);
+				inputs[INPUT_FREQUENCY_CV].getNormalPolyVoltage(anuli::kVoltPerOctave, channel) /
+				5.f,
+			-48.f, 48.f);
 
 		performanceState.internal_exciter = parametersInfo.useInternalExciter;
 		performanceState.internal_strum = parametersInfo.useInternalStrum;
 		performanceState.internal_note = parametersInfo.useInternalNote;
 
-		// TODO: "Normalized to a step detector on the V/OCT input and a transient detector on the IN input."
+		// TODO: "Normalized to a step detector on the V/OCT input and a transient detector on the
+		// IN input."
 		performanceState.strum = strums[channel] && !lastStrums[channel];
 		lastStrums[channel] = strums[channel];
 		strums[channel] = false;
 
-		performanceState.chord = clamp(static_cast<int>(roundf(unclampedStructure * (sanguinerings::kNumChords - 1))),
-			0, sanguinerings::kNumChords - 1);
+		performanceState.chord =
+			clamp(static_cast<int>(roundf(unclampedStructure * (sanguinerings::kNumChords - 1))), 0,
+				sanguinerings::kNumChords - 1);
 	}
 
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
-		srcInputs.setRates(static_cast<int>(e.sampleRate), static_cast<int>(sanguinerings::kSampleRate));
-		srcOutputs.setRates(static_cast<int>(sanguinerings::kSampleRate), static_cast<int>(e.sampleRate));
+		srcInputs.setRates(
+			static_cast<int>(e.sampleRate), static_cast<int>(sanguinerings::kSampleRate));
+		srcOutputs.setRates(
+			static_cast<int>(sanguinerings::kSampleRate), static_cast<int>(e.sampleRate));
 	}
 
 	void onAdd(const AddEvent& e) override {
@@ -594,7 +598,8 @@ struct Anuli : SanguineModule {
 
 	void setMode(int modeNum) {
 		channelModes[0] = modeNum;
-		resonatorModels[0] = modeNum < 6 ? sanguinerings::ResonatorModel(modeNum) : resonatorModels[0];
+		resonatorModels[0] =
+			modeNum < 6 ? sanguinerings::ResonatorModel(modeNum) : resonatorModels[0];
 		params[PARAM_MODE].setValue(modeNum);
 	}
 };
@@ -629,73 +634,102 @@ struct AnuliWidget : SanguineModuleWidget {
 		float currentXB = 56.725f;
 
 		for (int component = 0; component < 8; ++component) {
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentXA, 14.973),
-				module, Anuli::LIGHT_RESONATOR + component * 3));
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentXB, 14.973),
-				module, Anuli::LIGHT_RESONATOR + ((component + lightIdOffset) * 3)));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentXA, 14.973), module,
+				Anuli::LIGHT_RESONATOR + component * 3));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentXB, 14.973), module,
+				Anuli::LIGHT_RESONATOR + ((component + lightIdOffset) * 3)));
 			currentXA += xDelta;
 			currentXB += xDelta;
 		}
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(9.021, 22.087), module, Anuli::INPUT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(9.021, 22.087), module, Anuli::INPUT_MODE));
 
-		SanguineMatrixDisplay* displayModel = new SanguineMatrixDisplay(12, module, 53.34f, 22.087f);
+		SanguineMatrixDisplay* displayModel =
+			new SanguineMatrixDisplay(12, module, 53.34f, 22.087f);
 		anuliFramebuffer->addChild(displayModel);
 		displayModel->fallbackString = anuli::modeLabels[0];
 
-		addParam(createParamCentered<Sanguine1SGray>(millimetersToPixelsVec(98.297, 22.087), module, Anuli::PARAM_MODE));
+		addParam(createParamCentered<Sanguine1SGray>(
+			millimetersToPixelsVec(98.297, 22.087), module, Anuli::PARAM_MODE));
 
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(53.34f, 31.645f), module, Anuli::LIGHT_POLYPHONY));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(53.34f, 31.645f), module, Anuli::LIGHT_POLYPHONY));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.383, 35.904), module, Anuli::INPUT_FREQUENCY_CV));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(8.383, 35.904), module, Anuli::INPUT_FREQUENCY_CV));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(98.297, 35.904), module, Anuli::INPUT_STRUCTURE_CV));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(98.297, 35.904), module, Anuli::INPUT_STRUCTURE_CV));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(18.415, 42.833), module, Anuli::PARAM_FREQUENCY_MOD));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(18.415, 42.833), module, Anuli::PARAM_FREQUENCY_MOD));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(53.34, 41.999), module, Anuli::PARAM_POLYPHONY));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(53.34, 41.999), module, Anuli::PARAM_POLYPHONY));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(87.986, 42.833), module, Anuli::PARAM_STRUCTURE_MOD));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(87.986, 42.833), module, Anuli::PARAM_STRUCTURE_MOD));
 
-		addParam(createParamCentered<Sanguine3PSRed>(millimetersToPixelsVec(33.006, 49.715), module, Anuli::PARAM_FREQUENCY));
+		addParam(createParamCentered<Sanguine3PSRed>(
+			millimetersToPixelsVec(33.006, 49.715), module, Anuli::PARAM_FREQUENCY));
 
-		addParam(createParamCentered<Sanguine3PSGreen>(millimetersToPixelsVec(73.674, 49.715), module, Anuli::PARAM_STRUCTURE));
+		addParam(createParamCentered<Sanguine3PSGreen>(
+			millimetersToPixelsVec(73.674, 49.715), module, Anuli::PARAM_STRUCTURE));
 
-		addInput(createInputCentered <BananutBlackPoly>(millimetersToPixelsVec(53.34, 63.033), module, Anuli::INPUT_FX));
+		addInput(createInputCentered<BananutBlackPoly>(
+			millimetersToPixelsVec(53.34, 63.033), module, Anuli::INPUT_FX));
 
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(33.006, 72.385), module, Anuli::PARAM_BRIGHTNESS));
+		addParam(createParamCentered<Sanguine1PSPurple>(
+			millimetersToPixelsVec(33.006, 72.385), module, Anuli::PARAM_BRIGHTNESS));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(53.34, 74.654),
-			module, Anuli::PARAM_FX, Anuli::LIGHT_FX));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(53.34, 74.654), module, Anuli::PARAM_FX, Anuli::LIGHT_FX));
 
-		addParam(createParamCentered<Sanguine1PSYellow>(millimetersToPixelsVec(73.674, 72.385), module, Anuli::PARAM_POSITION));
+		addParam(createParamCentered<Sanguine1PSYellow>(
+			millimetersToPixelsVec(73.674, 72.385), module, Anuli::PARAM_POSITION));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(18.415, 81.324), module, Anuli::PARAM_BRIGHTNESS_MOD));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(18.415, 81.324), module, Anuli::PARAM_BRIGHTNESS_MOD));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(87.986, 81.324), module, Anuli::PARAM_POSITION_MOD));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(87.986, 81.324), module, Anuli::PARAM_POSITION_MOD));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.383, 86.197), module, Anuli::INPUT_BRIGHTNESS_CV));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(8.383, 86.197), module, Anuli::INPUT_BRIGHTNESS_CV));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(98.297, 86.197), module, Anuli::INPUT_POSITION_CV));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(98.297, 86.197), module, Anuli::INPUT_POSITION_CV));
 
-		addParam(createParamCentered<Sanguine1PSBlue>(millimetersToPixelsVec(53.34, 88.488), module, Anuli::PARAM_DAMPING));
+		addParam(createParamCentered<Sanguine1PSBlue>(
+			millimetersToPixelsVec(53.34, 88.488), module, Anuli::PARAM_DAMPING));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(53.34, 106.034), module, Anuli::PARAM_DAMPING_MOD));
+		addParam(createParamCentered<Trimpot>(
+			millimetersToPixelsVec(53.34, 106.034), module, Anuli::PARAM_DAMPING_MOD));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(8.728, 116.807), module, Anuli::INPUT_STRUM));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(22.58, 116.807), module, Anuli::INPUT_PITCH));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(36.382, 116.807), module, Anuli::INPUT_IN));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(8.728, 116.807), module, Anuli::INPUT_STRUM));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(22.58, 116.807), module, Anuli::INPUT_PITCH));
+		addInput(createInputCentered<BananutGreenPoly>(
+			millimetersToPixelsVec(36.382, 116.807), module, Anuli::INPUT_IN));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(53.34, 116.807), module, Anuli::INPUT_DAMPING_CV));
+		addInput(createInputCentered<BananutPurplePoly>(
+			millimetersToPixelsVec(53.34, 116.807), module, Anuli::INPUT_DAMPING_CV));
 
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(84.046, 116.807), module, Anuli::OUTPUT_ODD));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(97.898, 116.807), module, Anuli::OUTPUT_EVEN));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(84.046, 116.807), module, Anuli::OUTPUT_ODD));
+		addOutput(createOutputCentered<BananutRedPoly>(
+			millimetersToPixelsVec(97.898, 116.807), module, Anuli::OUTPUT_EVEN));
 
 #ifndef METAMODULE
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 32.288, 101.019);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 94.721, 99.605);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 94.721, 99.605);
 		addChild(mutantsLogo);
 #endif
 
@@ -712,44 +746,41 @@ struct AnuliWidget : SanguineModuleWidget {
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Mode", anuli::menuModeLabels,
+		menu->addChild(createIndexSubmenuItem(
+			"Mode", anuli::menuModeLabels,
 			[=]() { return module->params[Anuli::PARAM_MODE].getValue(); },
-			[=](int i) { module->setMode(i); }
-		));
+			[=](int i) { module->setMode(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Disastrous Peace FX", anuli::fxLabels,
+		menu->addChild(createIndexSubmenuItem(
+			"Disastrous Peace FX", anuli::fxLabels,
 			[=]() { return module->params[Anuli::PARAM_FX].getValue(); },
-			[=](int i) { module->params[Anuli::PARAM_FX].setValue(i); }
-		));
+			[=](int i) { module->params[Anuli::PARAM_FX].setValue(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Options", "",
-			[=](Menu* menu) {
-				std::vector<std::string> availableChannels;
-				for (int i = 0; i < module->channelCount; ++i) {
-					availableChannels.push_back(channelNumbers[i]);
-				}
-				menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-					[=]() {return module->displayChannel; },
-					[=](int i) {module->displayChannel = i; }
-				));
-
-				menu->addChild(new MenuSeparator);
-
-				menu->addChild(createBoolPtrMenuItem("C4-F#4 direct mode selection", "", &module->bNotesModeSelection));
+		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+			std::vector<std::string> availableChannels;
+			for (int i = 0; i < module->channelCount; ++i) {
+				availableChannels.push_back(channelNumbers[i]);
 			}
-		));
+			menu->addChild(createIndexSubmenuItem(
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
+
+			menu->addChild(new MenuSeparator);
+
+			menu->addChild(createBoolPtrMenuItem(
+				"C4-F#4 direct mode selection", "", &module->bNotesModeSelection));
+		}));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Compatibility options", "",
-			[=](Menu* menu) {
-				menu->addChild(createBoolPtrMenuItem("Frequency knob center is C", "", &module->bUseFrequencyOffset));
-			}
-		));
+		menu->addChild(createSubmenuItem("Compatibility options", "", [=](Menu* menu) {
+			menu->addChild(createBoolPtrMenuItem(
+				"Frequency knob center is C", "", &module->bUseFrequencyOffset));
+		}));
 	}
 };
 
