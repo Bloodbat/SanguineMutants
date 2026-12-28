@@ -20,8 +20,8 @@ without the backticks.
 
 ## Fixes
 
-- Aestus family: High and Low tide outputs when modules are set to AR or 
-AD modes.
+- Aestus family: High and Low tide outputs when modules are set to AR or
+  AD modes.
 
 ## Additions
 
@@ -31,6 +31,8 @@ AD modes.
   Sync/PLL mode is enabled by blinking the button's LED yellow.
 
 - Nodi family: polyphonic CV control of Attack and Decay parameters.
+
+- Nodi family: better tooltips for certain knobs.
 
 ## Changes
 
@@ -49,6 +51,12 @@ AD modes.
   LEDs.
 
 - Nodi family: use a more discrete and modern LED window for channel LEDs.
+
+## Removals
+
+- Nodi family: emulation of hardware display values when changing certain
+  parameters: not very useful when the modules are polyphonic and every
+  parameter is on the faceplate showing its value at all times.
 
 
 ---

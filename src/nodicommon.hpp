@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "plugin.hpp"
 #include "sanguinecomponents.hpp"
@@ -27,150 +27,91 @@ static const std::vector<uint16_t> decimationFactors = {
 };
 
 static const std::vector<std::string> numberStrings15 = {
-	"   0",
-	"   1",
-	"   2",
-	"   3",
-	"   4",
-	"   5",
-	"   6",
-	"   7",
-	"   8",
-	"   9",
-	"  10",
-	"  11",
-	"  12",
-	"  13",
-	"  14",
-	"  15",
-};
-
-static const std::vector<std::string> intensityDisplayStrings = {
-	"OFF ",
-	"   1",
-	"   2",
-	"   3",
-	"FULL",
-};
-
-static const std::vector<std::string> intensityTooltipStrings = {
-	"OFF",
+	"0",
 	"1",
 	"2",
 	"3",
-	"FULL",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"11",
+	"12",
+	"13",
+	"14",
+	"15",
+};
+
+static const std::vector<std::string> intensityTooltipStrings = {
+	"Off",
+	"1",
+	"2",
+	"3",
+	"Full",
 };
 
 static const std::vector<std::string> bitsStrings = {
-	"2BIT",
-	"3BIT",
-	"4BIT",
-	"6BIT",
-	"8BIT",
-	"12B",
-	"16B ",
+	"2 bits",
+	"3 bits",
+	"4 bits",
+	"6 bits",
+	"8 bits",
+	"12 bits",
+	"16 bits",
 };
 
 static const std::vector<std::string> ratesStrings = {
-	"4KHZ",
-	"8KHZ",
-	"16K ",
-	"24K ",
-	"32K ",
-	"48K ",
-	"96K ",
+	"4 kHz",
+	"8 kHz",
+	"16 kHz",
+	"24 kHz",
+	"32 kHz",
+	"48 kHz",
+	"96 kHz",
 };
 
 static const std::vector<std::string> pitchRangeStrings = {
 	"EXT.",
 	"FREE",
 	"XTND",
-	"440 ",
-	"LFO ",
+	"440",
+	"LFO",
 };
 
 static const std::vector<std::string> octaveStrings = {
-	"-2",
-	"-1",
-	"0",
-	"1",
-	"2",
+	"-2 octaves",
+	"-1 octaves",
+	"0 octaves",
+	"1 octaves",
+	"2 octaves",
 };
 
-static const std::string quantizationStrings[49] = {
-	"OFF ",
-	"SEMI",
-	"IONI",
-	"DORI",
-	"PHRY",
-	"LYDI",
-	"MIXO",
-	"AEOL",
-	"LOCR",
-	"BLU+",
-	"BLU-",
-	"PEN+",
-	"PEN-",
-	"FOLK",
-	"JAPA",
-	"GAME",
-	"GYPS",
-	"ARAB",
-	"FLAM",
-	"WHOL",
-	"PYTH",
-	"EB/4",
-	"E /4",
-	"EA/4",
-	"BHAI",
-	"GUNA",
-	"MARW",
-	"SHRI",
-	"PURV",
-	"BILA",
-	"YAMA",
-	"KAFI",
-	"BHIM",
-	"DARB",
-	"RAGE",
-	"KHAM",
-	"MIMA",
-	"PARA",
-	"RANG",
-	"GANG",
-	"KAME",
-	"PAKA",
-	"NATB",
-	"KAUN",
-	"BAIR",
-	"BTOD",
-	"CHAN",
-	"KTOD",
-	"JOGE",
-};
-
+// TODO: these values are probably not true for different sample rates!
 static const std::vector<std::string> triggerDelayStrings = {
-	"NONE",
-	"125u",
-	"250u",
-	"500u",
-	"1ms ",
-	"2ms ",
-	"4ms ",
+	"None",
+	"125 μs",
+	"250 μs",
+	"500 μs",
+	"1 ms",
+	"2 ms",
+	"4 ms",
 };
 
 static const std::vector<std::string> noteStrings = {
 	"C",
-	"Db",
+	"D♭",
 	"D",
-	"Eb",
+	"E♭",
 	"E",
 	"F",
-	"Gb",
+	"G♭",
 	"G",
-	"Ab",
+	"A♭",
 	"A",
-	"Bb",
+	"B♭",
 	"B",
 };
 
@@ -226,20 +167,7 @@ static const std::vector<std::string> scaleStrings = {
 	"Jogeshwari",
 };
 
-static const std::string autoLabel = "AUTO";
-static const std::string vcaLabel = "\\VCA";
-static const std::string flatLabel = "FLAT";
-
 static const int kBlockSize = 24;
 
 static const int kHardwareRate = 96000;
-
-struct NodiDisplay : SanguineAlphaDisplay {
-	uint32_t* displayTimeout = nullptr;
-
-	NodiDisplay(uint32_t newCharacterCount, Module* theModule, const float X, const float Y,
-		bool createCentered = true);
-
-	void drawLayer(const DrawArgs& args, int layer) override;
-};
 } // namespace nodiCommon

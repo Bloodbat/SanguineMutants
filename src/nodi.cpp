@@ -1,4 +1,4 @@
-#include <string.h>
+﻿#include <string.h>
 
 #include "plugin.hpp"
 #include "sanguinechannels.hpp"
@@ -146,10 +146,6 @@ struct Nodi : SanguineModule {
 	bool bPerInstanceSignSeed = true;
 	bool bNeedSignSeed = true;
 
-	// Display stuff.
-	sanguinebraids::SettingsData lastSettings = {};
-	sanguinebraids::Setting lastSettingChanged = sanguinebraids::SETTING_OSCILLATOR_SHAPE;
-
 	uint32_t displayTimeout = 0;
 	uint32_t userSignSeed = 0;
 
@@ -241,7 +237,6 @@ struct Nodi : SanguineModule {
 		memset(lastTriggers, 0, sizeof(bool) * PORT_MAX_CHANNELS);
 		memset(selectedScales, 0xff, sizeof(uint8_t) * PORT_MAX_CHANNELS);
 		memset(previousPitches, 0, sizeof(int16_t) * PORT_MAX_CHANNELS);
-		memset(&lastSettings, 0, sizeof(sanguinebraids::SettingsData));
 		memset(modulatedDecays, 7, sizeof(int32_t) * PORT_MAX_CHANNELS);
 	}
 
@@ -505,6 +500,8 @@ struct Nodi : SanguineModule {
 				displayChannel = channelCount - 1;
 			}
 
+			displayText = nodi::displayLabels[settings[displayChannel].shape];
+
 			int selectedModel = settings[displayChannel].shape;
 			// Handle model light.
 			lights[LIGHT_MODEL].setBrightnessSmooth(
@@ -574,119 +571,6 @@ struct Nodi : SanguineModule {
 				bFlattenEnabled * kSanguineButtonLightValue, sampleTime);
 			lights[LIGHT_AUTO].setBrightnessSmooth(
 				bAutoTrigger * kSanguineButtonLightValue, sampleTime);
-		}
-
-		handleDisplay(args.sampleRate);
-	}
-
-	inline void handleDisplay(const float& sampleRate) {
-		// Display handling.
-		// Display: return to model after 2s.
-		if (lastSettingChanged == sanguinebraids::SETTING_OSCILLATOR_SHAPE) {
-			displayText = nodi::displayLabels[settings[displayChannel].shape];
-		} else {
-			switch (lastSettingChanged) {
-			case sanguinebraids::SETTING_RESOLUTION:
-				displayText = nodiCommon::bitsStrings[settings[displayChannel].resolution];
-				break;
-
-			case sanguinebraids::SETTING_SAMPLE_RATE:
-				displayText = nodiCommon::ratesStrings[settings[displayChannel].sample_rate];
-				break;
-
-			case sanguinebraids::SETTING_TRIG_SOURCE:
-				displayText = nodiCommon::autoLabel;
-				break;
-
-			case sanguinebraids::SETTING_TRIG_DELAY:
-				displayText = nodiCommon::triggerDelayStrings[settings[displayChannel].trig_delay];
-				break;
-
-			case sanguinebraids::SETTING_AD_ATTACK:
-				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_attack];
-				break;
-
-			case sanguinebraids::SETTING_AD_DECAY:
-				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_decay];
-				break;
-
-			case sanguinebraids::SETTING_AD_FM:
-				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_fm];
-				break;
-
-			case sanguinebraids::SETTING_AD_TIMBRE:
-				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_timbre];
-				break;
-
-			case sanguinebraids::SETTING_AD_COLOR:
-				displayText = nodiCommon::numberStrings15[settings[displayChannel].ad_color];
-				break;
-
-			case sanguinebraids::SETTING_AD_VCA:
-				displayText = nodiCommon::vcaLabel;
-				break;
-
-			case sanguinebraids::SETTING_PITCH_RANGE:
-				displayText = nodiCommon::pitchRangeStrings[settings[displayChannel].pitch_range];
-				break;
-
-			case sanguinebraids::SETTING_PITCH_OCTAVE:
-				displayText = nodiCommon::octaveStrings[settings[displayChannel].pitch_octave];
-				break;
-
-			case sanguinebraids::SETTING_QUANTIZER_SCALE:
-				displayText =
-					nodiCommon::quantizationStrings[settings[displayChannel].quantizer_scale];
-				break;
-
-			case sanguinebraids::SETTING_QUANTIZER_ROOT:
-				displayText = nodiCommon::noteStrings[settings[displayChannel].quantizer_root];
-				break;
-
-			case sanguinebraids::SETTING_VCO_FLATTEN:
-				displayText = nodiCommon::flatLabel;
-				break;
-
-			case sanguinebraids::SETTING_VCO_DRIFT:
-				displayText =
-					nodiCommon::intensityDisplayStrings[settings[displayChannel].vco_drift];
-				break;
-
-			case sanguinebraids::SETTING_SIGNATURE:
-				displayText =
-					nodiCommon::intensityDisplayStrings[settings[displayChannel].signature];
-				break;
-
-			default:
-				break;
-			}
-			++displayTimeout;
-		}
-
-		if (displayTimeout > sampleRate) {
-			lastSettingChanged = sanguinebraids::SETTING_OSCILLATOR_SHAPE;
-			displayTimeout = 0;
-		}
-
-		uint8_t* arrayLastSettings = &lastSettings.shape;
-		const uint8_t* arraySettings = &settings[displayChannel].shape;
-		for (int setting = 0; setting <= sanguinebraids::SETTING_LAST_EDITABLE_SETTING; ++setting) {
-			if (arraySettings[setting] != arrayLastSettings[setting]) {
-				if (bAttackConnected && setting == sanguinebraids::SETTING_AD_ATTACK) {
-					lastSettingChanged = sanguinebraids::SETTING_OSCILLATOR_SHAPE;
-					break;
-				}
-
-				if (bDecayConnected && setting == sanguinebraids::SETTING_AD_DECAY) {
-					lastSettingChanged = sanguinebraids::SETTING_OSCILLATOR_SHAPE;
-					break;
-				}
-
-				arrayLastSettings[setting] = arraySettings[setting];
-				lastSettingChanged = static_cast<sanguinebraids::Setting>(setting);
-				displayTimeout = 0;
-				break;
-			}
 		}
 	}
 
@@ -829,14 +713,12 @@ struct NodiWidget : SanguineModuleWidget {
 			currentX += lightXDelta;
 		}
 
-		nodiCommon::NodiDisplay* nodiDisplay =
-			new nodiCommon::NodiDisplay(4, module, 71.12, 20.996);
-		nodiFramebuffer->addChild(nodiDisplay);
-		nodiDisplay->fallbackString = nodi::displayLabels[0];
+		SanguineAlphaDisplay* alphaDisplay = new SanguineAlphaDisplay(4, module, 71.12, 20.996);
+		nodiFramebuffer->addChild(alphaDisplay);
+		alphaDisplay->fallbackString = nodi::displayLabels[0];
 
 		if (module) {
-			nodiDisplay->values.displayText = &module->displayText;
-			nodiDisplay->displayTimeout = &module->displayTimeout;
+			alphaDisplay->values.displayText = &module->displayText;
 		}
 
 		addInput(createInputCentered<BananutBlackPoly>(
