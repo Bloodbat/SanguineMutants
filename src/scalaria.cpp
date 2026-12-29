@@ -113,7 +113,8 @@ struct Scalaria : SanguineModule {
 		configBypass(INPUT_CHANNEL_1, OUTPUT_CHANNEL_1_PLUS_2);
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&modulators[channel], 0, sizeof(scalaria::ScalariaModulator));
+			memset(static_cast<void*>(&modulators[channel]), 0,
+				   sizeof(scalaria::ScalariaModulator));
 			modulators[channel].Init(scalaria::kInternalOscillatorSampleRate);
 			parameters[channel] = modulators[channel].mutableParameters();
 		}
