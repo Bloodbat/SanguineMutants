@@ -20,6 +20,8 @@ without the backticks.
 
 ## Fixes
 
+- Plugin: certain lights not glowing when they should on certain systems.
+
 - Aestus family: High and Low tide outputs when modules are set to AR or
   AD modes.
 
