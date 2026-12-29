@@ -3,8 +3,8 @@ BreakBeforeBraces: Attach
 UseTab: ForContinuationAndIndentation
 ColumnLimit: 100
 PointerAlignment: Left
-AlignAfterOpenBracket: false
-AlignOperands: DontAlign
+AlignAfterOpenBracket: true
+AlignOperands: AlignAfterOperator
 AlignArrayOfStructures: Left
 AllowShortEnumsOnASingleLine: false
 AlignTrailingComments:
@@ -13,3 +13,5 @@ AlignTrailingComments:
 MaxEmptyLinesToKeep: 2
 AllowShortBlocksOnASingleLine: Empty
 AllowShortFunctionsOnASingleLine: Empty
+AllowAllArgumentsOnNextLine: true
+SpaceInEmptyBraces: Never
