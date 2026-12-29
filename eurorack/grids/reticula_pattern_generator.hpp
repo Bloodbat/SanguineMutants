@@ -27,8 +27,6 @@
 #pragma GCC diagnostic ignored "-Wunused-variable"
 
 #include "reticula_resources.hpp"
-#include <cmath>
-#include <cstdlib>
 
 namespace reticula {
 const uint8_t kNumParts = 3;

@@ -17,6 +17,8 @@
 
 
 #include "reticula_pattern_generator.hpp"
+#include <cmath>
+#include <cstdlib>
 
 namespace reticula {
 uint8_t U8U8MulShift8(uint8_t a, uint8_t b) {
