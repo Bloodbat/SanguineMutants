@@ -1,8 +1,8 @@
+#include "velamina.hpp"
 #include "plugin.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinedsp.hpp"
 #include "sanguinehelpers.hpp"
-#include "velamina.hpp"
 
 using simd::float_4;
 
@@ -74,11 +74,11 @@ struct Velamina : SanguineModule {
 		for (int channel = 0; channel < velamina::kMaxChannels; ++channel) {
 			int channelNumber = channel + 1;
 			configParam(PARAM_GAIN_1 + channel, 0.f, 1.f, 0.f,
-				string::f("Channel %d gain", channelNumber), "%", 0.f, 100.f);
+						string::f("Channel %d gain", channelNumber), "%", 0.f, 100.f);
 			configParam(PARAM_RESPONSE_1 + channel, 0.f, 1.f, 0.f,
-				string::f("Channel %d response (Exponential <-> Linear)", channelNumber));
+						string::f("Channel %d response (Exponential <-> Linear)", channelNumber));
 			configParam(PARAM_OFFSET_1 + channel, 0.f, 5.f, 0.f,
-				string::f("Channel %d CV offset", channelNumber), "V");
+						string::f("Channel %d CV offset", channelNumber), "V");
 			configInput(INPUT_IN_1 + channel, string::f("Channel %d", channelNumber));
 			configInput(INPUT_CV_1 + channel, string::f("Channel %d CV", channelNumber));
 			configOutput(OUTPUT_1 + channel, string::f("Channel %d", channelNumber));
@@ -91,9 +91,13 @@ struct Velamina : SanguineModule {
 
 		bool bIsLightsTurn = lightsDivider.process();
 
-		if (signalInputsConnected[0] | signalInputsConnected[1] | signalInputsConnected[2] | signalInputsConnected[3]) {
-			polyChannelCount = std::max(std::max(std::max(inputs[INPUT_IN_1].getChannels(), inputs[INPUT_IN_2].getChannels()),
-				std::max(inputs[INPUT_IN_3].getChannels(), inputs[INPUT_IN_4].getChannels())), 1);
+		if (signalInputsConnected[0] | signalInputsConnected[1] | signalInputsConnected[2] |
+			signalInputsConnected[3]) {
+			polyChannelCount = std::max(
+				std::max(
+					std::max(inputs[INPUT_IN_1].getChannels(), inputs[INPUT_IN_2].getChannels()),
+					std::max(inputs[INPUT_IN_3].getChannels(), inputs[INPUT_IN_4].getChannels())),
+				1);
 		}
 
 		for (int channel = 0; channel < velamina::kMaxChannels; ++channel) {
@@ -110,9 +114,16 @@ struct Velamina : SanguineModule {
 
 				float_4 gains;
 				if (cvInputsConnected[channel]) {
-					// From graph here: https://www.desmos.com/calculator/hfy87xjw7u referenced by the hardware's manual.
-					gains = simd::fmax(simd::clamp((inputs[INPUT_CV_1 + channel].getPolyVoltageSimd<float_4>(polyChannel) *
-						sliderGain + knobOffset), 0.f, 8.f) / 5.f, 0.f);
+					// From graph here: https://www.desmos.com/calculator/hfy87xjw7u referenced by
+					// the hardware's manual.
+					gains = simd::fmax(
+						simd::clamp(
+							(inputs[INPUT_CV_1 + channel].getPolyVoltageSimd<float_4>(polyChannel) *
+								 sliderGain +
+							 knobOffset),
+							0.f, 8.f) /
+							5.f,
+						0.f);
 					gains = simd::pow(gains, 1 / (0.1f + 0.9f * knobResponse));
 				} else {
 					gains = sliderGain + knobOffset;
@@ -121,7 +132,8 @@ struct Velamina : SanguineModule {
 				gains.store(&voltagesGain[channel][polyChannel]);
 
 				if (signalInputsConnected[channel]) {
-					float_4 inVoltages = inputs[INPUT_IN_1 + channel].getVoltageSimd<float_4>(polyChannel);
+					float_4 inVoltages =
+						inputs[INPUT_IN_1 + channel].getVoltageSimd<float_4>(polyChannel);
 
 					inVoltages *= gains;
 
@@ -129,14 +141,16 @@ struct Velamina : SanguineModule {
 
 					float_4 isAbove10 = simd::abs(outVoltages[currentChannel]) > 10.f;
 
-					outVoltages[currentChannel] = simd::ifelse(isAbove10,
-						saturator.next(outVoltages[currentChannel]), outVoltages[currentChannel]);
+					outVoltages[currentChannel] =
+						simd::ifelse(isAbove10, saturator.next(outVoltages[currentChannel]),
+									 outVoltages[currentChannel]);
 				}
 
 				outVoltages[currentChannel].store(&voltagesOutput[channel][polyChannel]);
 
 				if (outputsConnected[channel]) {
-					outputs[OUTPUT_1 + channel].setVoltageSimd(outVoltages[currentChannel], polyChannel);
+					outputs[OUTPUT_1 + channel].setVoltageSimd(outVoltages[currentChannel],
+															   polyChannel);
 					outVoltages[currentChannel] = 0.f;
 				}
 			}
@@ -182,19 +196,22 @@ struct Velamina : SanguineModule {
 					float rescaledLight = rescale(voltageSum, 0.f, 10.f, 0.f, 1.f);
 					lights[outputLight].setBrightnessSmooth(-rescaledLight, sampleTime);
 					lights[outputLight + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-					lights[outputLight + 2].setBrightnessSmooth(voltageSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+					lights[outputLight + 2].setBrightnessSmooth(
+						voltageSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 
 					rescaledLight = rescale(clamp(gainSum, 0.f, 5.f), 0.f, 5.f, 0.f, 1.f);
-					lights[LIGHT_GAIN_1 + channelLight].setBrightnessSmooth(rescaledLight, sampleTime);
-					lights[(LIGHT_GAIN_1 + channelLight) + 1].setBrightnessSmooth(rescaledLight, sampleTime);
+					lights[LIGHT_GAIN_1 + channelLight].setBrightnessSmooth(rescaledLight,
+																			sampleTime);
+					lights[(LIGHT_GAIN_1 + channelLight) + 1].setBrightnessSmooth(rescaledLight,
+																				  sampleTime);
 				}
 			}
 		}
 	}
 
 	void onAdd(const AddEvent& e) override {
-		jitteredLightsFrequency = velamina::kLightsFrequency +
-			(getId() % velamina::kLightsFrequency);
+		jitteredLightsFrequency =
+			velamina::kLightsFrequency + (getId() % velamina::kLightsFrequency);
 		lightsDivider.setDivision(jitteredLightsFrequency);
 	}
 };
@@ -212,48 +229,72 @@ struct VelaminaWidget : SanguineModuleWidget {
 
 		addScrews(SCREW_ALL);
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(8.326, 19.457), module, Velamina::PARAM_RESPONSE_1));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(19.82, 19.457), module, Velamina::PARAM_RESPONSE_2));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(31.323, 19.457), module, Velamina::PARAM_RESPONSE_3));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(42.837, 19.457), module, Velamina::PARAM_RESPONSE_4));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(8.326, 19.457), module,
+											  Velamina::PARAM_RESPONSE_1));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(19.82, 19.457), module,
+											  Velamina::PARAM_RESPONSE_2));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(31.323, 19.457), module,
+											  Velamina::PARAM_RESPONSE_3));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(42.837, 19.457), module,
+											  Velamina::PARAM_RESPONSE_4));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(8.326, 31.814), module, Velamina::PARAM_OFFSET_1));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(19.82, 31.814), module, Velamina::PARAM_OFFSET_2));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(31.323, 31.814), module, Velamina::PARAM_OFFSET_3));
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(42.837, 31.814), module, Velamina::PARAM_OFFSET_4));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(8.326, 31.814), module,
+											  Velamina::PARAM_OFFSET_1));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(19.82, 31.814), module,
+											  Velamina::PARAM_OFFSET_2));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(31.323, 31.814), module,
+											  Velamina::PARAM_OFFSET_3));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(42.837, 31.814), module,
+											  Velamina::PARAM_OFFSET_4));
 
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(8.326, 52.697),
-			module, Velamina::PARAM_GAIN_1, Velamina::LIGHT_GAIN_1));
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(19.82, 52.697),
-			module, Velamina::PARAM_GAIN_2, Velamina::LIGHT_GAIN_2));
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(31.323, 52.697),
-			module, Velamina::PARAM_GAIN_3, Velamina::LIGHT_GAIN_3));
-		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(millimetersToPixelsVec(42.837, 52.697),
-			module, Velamina::PARAM_GAIN_4, Velamina::LIGHT_GAIN_4));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(8.326, 52.697), module, Velamina::PARAM_GAIN_1,
+			Velamina::LIGHT_GAIN_1));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(19.82, 52.697), module, Velamina::PARAM_GAIN_2,
+			Velamina::LIGHT_GAIN_2));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(31.323, 52.697), module, Velamina::PARAM_GAIN_3,
+			Velamina::LIGHT_GAIN_3));
+		addParam(createLightParamCentered<VCVLightSlider<GreenRedLight>>(
+			millimetersToPixelsVec(42.837, 52.697), module, Velamina::PARAM_GAIN_4,
+			Velamina::LIGHT_GAIN_4));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.326, 80.55), module, Velamina::INPUT_CV_1));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(19.82, 80.55), module, Velamina::INPUT_CV_2));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(31.323, 80.55), module, Velamina::INPUT_CV_3));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.837, 80.55), module, Velamina::INPUT_CV_4));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(8.326, 80.55),
+														module, Velamina::INPUT_CV_1));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(19.82, 80.55),
+														module, Velamina::INPUT_CV_2));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(31.323, 80.55),
+														module, Velamina::INPUT_CV_3));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.837, 80.55),
+														module, Velamina::INPUT_CV_4));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(8.326, 96.59), module, Velamina::INPUT_IN_1));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(19.82, 96.59), module, Velamina::INPUT_IN_2));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.323, 96.59), module, Velamina::INPUT_IN_3));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(42.837, 96.59), module, Velamina::INPUT_IN_4));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(8.326, 96.59), module,
+													   Velamina::INPUT_IN_1));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(19.82, 96.59), module,
+													   Velamina::INPUT_IN_2));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.323, 96.59),
+													   module, Velamina::INPUT_IN_3));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(42.837, 96.59),
+													   module, Velamina::INPUT_IN_4));
 
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(4.626, 105.454),
-			module, Velamina::LIGHT_OUT_1));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(16.142, 105.454),
-			module, Velamina::LIGHT_OUT_2));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(27.649, 105.454),
-			module, Velamina::LIGHT_OUT_3));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(39.145, 105.454),
-			module, Velamina::LIGHT_OUT_4));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(4.626, 105.454), module, Velamina::LIGHT_OUT_1));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(16.142, 105.454), module, Velamina::LIGHT_OUT_2));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(27.649, 105.454), module, Velamina::LIGHT_OUT_3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(39.145, 105.454), module, Velamina::LIGHT_OUT_4));
 
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(8.326, 112.956), module, Velamina::OUTPUT_1));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(19.82, 112.956), module, Velamina::OUTPUT_2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.323, 112.956), module, Velamina::OUTPUT_3));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(42.837, 112.956), module, Velamina::OUTPUT_4));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(8.326, 112.956),
+													   module, Velamina::OUTPUT_1));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(19.82, 112.956),
+													   module, Velamina::OUTPUT_2));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.323, 112.956),
+													   module, Velamina::OUTPUT_3));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(42.837, 112.956),
+													   module, Velamina::OUTPUT_4));
 	}
 };
 
