@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace scalaria {
 static const std::vector<std::string> oscillatorNames = {
 	"Off",

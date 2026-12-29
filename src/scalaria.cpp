@@ -11,6 +11,8 @@ using simd::float_4;
 
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
 
+using namespace sanguineCommonCode;
+
 struct Scalaria : SanguineModule {
 	enum ParamIds {
 		PARAM_FREQUENCY,
