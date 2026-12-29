@@ -4,11 +4,11 @@
 
 #include <string>
 
+#include "marbles/note_filter.h"
 #include "marbles/random/random_generator.h"
 #include "marbles/random/random_stream.h"
 #include "marbles/random/t_generator.h"
 #include "marbles/random/x_y_generator.h"
-#include "marbles/note_filter.h"
 #include "marbles/scale_recorder.h"
 
 #include "marmora.hpp"
@@ -99,7 +99,8 @@ struct Marmora : SanguineModule {
 	sanguinemarbles::XYGenerator xyGenerator;
 	sanguinemarbles::NoteFilter noteFilter;
 	sanguinemarbles::ScaleRecorder scaleRecorder;
-	sanguinemarbles::ClockSource xClockSourceInternal = sanguinemarbles::CLOCK_SOURCE_INTERNAL_T1_T2_T3;
+	sanguinemarbles::ClockSource xClockSourceInternal =
+		sanguinemarbles::CLOCK_SOURCE_INTERNAL_T1_T2_T3;
 
 	// Parameters
 	sanguinemarbles::GroupSettings x;
@@ -160,7 +161,7 @@ struct Marmora : SanguineModule {
 			return string::f("%d", dejaVuLength);
 		}
 
-		void setDisplayValue(float 	displayValue) override {
+		void setDisplayValue(float displayValue) override {
 			int inputValue = static_cast<int>(displayValue);
 			switch (inputValue) {
 			case 1:
@@ -239,7 +240,8 @@ struct Marmora : SanguineModule {
 		configButton(PARAM_EXTERNAL, "X external voltage processing mode");
 		configParam(PARAM_X_STEPS, 0.f, 1.f, 0.5f, "X smoothness", "%", 0.f, 100.f);
 		configSwitch(PARAM_SCALE, 0.f, 5.f, 0.f, "Scale", marmora::scaleLabels);
-		configSwitch(PARAM_INTERNAL_X_CLOCK_SOURCE, 0.f, 3.f, 0.f, "Internal X clock source", marmora::internalClockLabels);
+		configSwitch(PARAM_INTERNAL_X_CLOCK_SOURCE, 0.f, 3.f, 0.f, "Internal X clock source",
+					 marmora::internalClockLabels);
 		configInput(INPUT_X_BIAS, "X bias");
 		configInput(INPUT_X_STEPS, "X steps");
 		configInput(INPUT_X_SPREAD, "X spread");
@@ -336,8 +338,10 @@ struct Marmora : SanguineModule {
 		xyClocks[blockIndex] = lastXYClock;
 
 		// Lock modes.
-		dejaVuLockModeT = params[PARAM_T_SUPER_LOCK].getValue() ? marmora::DEJA_VU_SUPER_LOCK : marmora::DEJA_VU_LOCK_OFF;
-		dejaVuLockModeX = params[PARAM_X_SUPER_LOCK].getValue() ? marmora::DEJA_VU_SUPER_LOCK : marmora::DEJA_VU_LOCK_OFF;
+		dejaVuLockModeT = params[PARAM_T_SUPER_LOCK].getValue() ? marmora::DEJA_VU_SUPER_LOCK
+																: marmora::DEJA_VU_LOCK_OFF;
+		dejaVuLockModeX = params[PARAM_X_SUPER_LOCK].getValue() ? marmora::DEJA_VU_SUPER_LOCK
+																: marmora::DEJA_VU_LOCK_OFF;
 
 		const float dejaVuDistance = fabsf(params[PARAM_DEJA_VU].getValue() - 0.5f);
 
@@ -353,7 +357,8 @@ struct Marmora : SanguineModule {
 		bDejaVuXEnabled = params[PARAM_DEJA_VU_X].getValue();
 
 		xScale = params[PARAM_SCALE].getValue();
-		xClockSourceInternal = static_cast<sanguinemarbles::ClockSource>(params[PARAM_INTERNAL_X_CLOCK_SOURCE].getValue());
+		xClockSourceInternal = static_cast<sanguinemarbles::ClockSource>(
+			params[PARAM_INTERNAL_X_CLOCK_SOURCE].getValue());
 
 		bWantTReset = stTReset.process(inputs[INPUT_T_RESET].getVoltage()) || bWantMenuTReset;
 		bWantXReset = stXReset.process(inputs[INPUT_X_RESET].getVoltage()) || bWantMenuXReset;
@@ -427,9 +432,12 @@ struct Marmora : SanguineModule {
 		lights[LIGHT_Y + 1].setBrightnessSmooth(-yVoltage, sampleTime);
 
 		if (!bXClockSourceExternal) {
-			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE].setBrightnessSmooth(marmora::paletteClockSources[xClockSourceInternal].red, sampleTime);
-			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE + 1].setBrightnessSmooth(marmora::paletteClockSources[xClockSourceInternal].green, sampleTime);
-			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE + 2].setBrightnessSmooth(marmora::paletteClockSources[xClockSourceInternal].blue, sampleTime);
+			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE].setBrightnessSmooth(
+				marmora::paletteClockSources[xClockSourceInternal].red, sampleTime);
+			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE + 1].setBrightnessSmooth(
+				marmora::paletteClockSources[xClockSourceInternal].green, sampleTime);
+			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE + 2].setBrightnessSmooth(
+				marmora::paletteClockSources[xClockSourceInternal].blue, sampleTime);
 		} else {
 			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE].setBrightnessSmooth(0.f, sampleTime);
 			lights[LIGHT_INTERNAL_X_CLOCK_SOURCE + 1].setBrightnessSmooth(0.f, sampleTime);
@@ -440,7 +448,8 @@ struct Marmora : SanguineModule {
 	}
 
 	void setLightsRegular(const float sampleTime) {
-		float lightExternalBrightness = static_cast<bool>(params[PARAM_EXTERNAL].getValue()) * kSanguineButtonLightValue;
+		float lightExternalBrightness =
+			static_cast<bool>(params[PARAM_EXTERNAL].getValue()) * kSanguineButtonLightValue;
 		lights[LIGHT_EXTERNAL].setBrightnessSmooth(lightExternalBrightness, sampleTime);
 		lights[LIGHT_EXTERNAL + 1].setBrightnessSmooth(lightExternalBrightness, sampleTime);
 
@@ -497,9 +506,11 @@ struct Marmora : SanguineModule {
 		ramps.slave[0] = rampSlave[0];
 		ramps.slave[1] = rampSlave[1];
 
-		float dejaVu = clamp(params[PARAM_DEJA_VU].getValue() + inputs[INPUT_DEJA_VU].getVoltage() / 5.f, 0.f, 1.f);
+		float dejaVu = clamp(
+			params[PARAM_DEJA_VU].getValue() + inputs[INPUT_DEJA_VU].getVoltage() / 5.f, 0.f, 1.f);
 
-		float dejaVuLengthIndex = params[PARAM_DEJA_VU_LENGTH].getValue() * (LENGTHOF(marmora::loopLengths) - 1);
+		float dejaVuLengthIndex =
+			params[PARAM_DEJA_VU_LENGTH].getValue() * (LENGTHOF(marmora::loopLengths) - 1);
 		int dejaVuLength = marmora::loopLengths[static_cast<int>(roundf(dejaVuLengthIndex))];
 
 		setupTGenerator(dejaVu, dejaVuLength, ramps);
@@ -514,9 +525,11 @@ struct Marmora : SanguineModule {
 		ramps.slave[0] = rampSlave[0];
 		ramps.slave[1] = rampSlave[1];
 
-		float dejaVu = clamp(params[PARAM_DEJA_VU].getValue() + inputs[INPUT_DEJA_VU].getVoltage() / 5.f, 0.f, 1.f);
+		float dejaVu = clamp(
+			params[PARAM_DEJA_VU].getValue() + inputs[INPUT_DEJA_VU].getVoltage() / 5.f, 0.f, 1.f);
 
-		float dejaVuLengthIndex = params[PARAM_DEJA_VU_LENGTH].getValue() * (LENGTHOF(marmora::loopLengths) - 1);
+		float dejaVuLengthIndex =
+			params[PARAM_DEJA_VU_LENGTH].getValue() * (LENGTHOF(marmora::loopLengths) - 1);
 		int dejaVuLength = marmora::loopLengths[static_cast<int>(roundf(dejaVuLengthIndex))];
 
 		setupTGenerator(dejaVu, dejaVuLength, ramps);
@@ -524,16 +537,16 @@ struct Marmora : SanguineModule {
 		stepScaleEditor();
 	}
 
-	void setupTGenerator(const float dejaVu, const int dejaVuLength, const sanguinemarbles::Ramps& ramps) {
-		tGenerator.set_model(static_cast<sanguinemarbles::TGeneratorModel>(params[PARAM_T_MODE].getValue()));
-		tGenerator.set_range(static_cast<sanguinemarbles::TGeneratorRange>(params[PARAM_T_RANGE].getValue()));
+	void setupTGenerator(const float dejaVu, const int dejaVuLength,
+						 const sanguinemarbles::Ramps& ramps) {
+		tGenerator.set_model(
+			static_cast<sanguinemarbles::TGeneratorModel>(params[PARAM_T_MODE].getValue()));
+		tGenerator.set_range(
+			static_cast<sanguinemarbles::TGeneratorRange>(params[PARAM_T_RANGE].getValue()));
 
-		simd::float_4 inVoltages = {
-			inputs[INPUT_T_RATE].getVoltage(),
-			inputs[INPUT_T_BIAS].getVoltage(),
-			inputs[INPUT_T_JITTER].getVoltage(),
-			0.f
-		};
+		simd::float_4 inVoltages = {inputs[INPUT_T_RATE].getVoltage(),
+									inputs[INPUT_T_BIAS].getVoltage(),
+									inputs[INPUT_T_JITTER].getVoltage(), 0.f};
 
 		inVoltages /= 5.f;
 
@@ -558,10 +571,12 @@ struct Marmora : SanguineModule {
 		tGenerator.set_pulse_width_mean(params[PARAM_GATE_BIAS].getValue());
 		tGenerator.set_pulse_width_std(params[PARAM_GATE_JITTER].getValue());
 
-		tGenerator.Process(bTClockSourceExternal, &bWantTReset, tClocks, ramps, bGates, marmora::kBlockSize);
+		tGenerator.Process(bTClockSourceExternal, &bWantTReset, tClocks, ramps, bGates,
+						   marmora::kBlockSize);
 	}
 
-	void setupXYGenerator(const float dejaVu, const int dejaVuLength, const sanguinemarbles::Ramps& ramps) {
+	void setupXYGenerator(const float dejaVu, const int dejaVuLength,
+						  const sanguinemarbles::Ramps& ramps) {
 		// Set up XYGenerator.
 		sanguinemarbles::ClockSource xClockSource = xClockSourceInternal;
 
@@ -570,14 +585,12 @@ struct Marmora : SanguineModule {
 		}
 
 		x.control_mode = static_cast<sanguinemarbles::ControlMode>(params[PARAM_X_MODE].getValue());
-		x.voltage_range = static_cast<sanguinemarbles::VoltageRange>(params[PARAM_X_RANGE].getValue());
+		x.voltage_range =
+			static_cast<sanguinemarbles::VoltageRange>(params[PARAM_X_RANGE].getValue());
 
-		simd::float_4 inVoltages = {
-			inputs[INPUT_X_SPREAD].getVoltage(),
-			inputs[INPUT_X_BIAS].getVoltage(),
-			inputs[INPUT_X_STEPS].getVoltage(),
-			0.f
-		};
+		simd::float_4 inVoltages = {inputs[INPUT_X_SPREAD].getVoltage(),
+									inputs[INPUT_X_BIAS].getVoltage(),
+									inputs[INPUT_X_STEPS].getVoltage(), 0.f};
 
 		inVoltages /= 5.f;
 
@@ -587,8 +600,8 @@ struct Marmora : SanguineModule {
 
 		// TODO: Fix the scaling.
 		/*
-		   I think the double multiplication by 0.5f (both in the next line and when assigning "u" might be wrong:
-		   custom scales seem to behave nicely when NOT doing that...) -Bat
+		   I think the double multiplication by 0.5f (both in the next line and when assigning "u"
+		   might be wrong: custom scales seem to behave nicely when NOT doing that...) -Bat
 		*/
 		float noteCv = 0.5f * inVoltages[0];
 
@@ -623,12 +636,14 @@ struct Marmora : SanguineModule {
 		y.ratio = marmora::yDividerRatios[yDividerIndex];
 		y.scale_index = xScale;
 
-		xyGenerator.Process(xClockSource, x, y, &bWantXReset, xyClocks, ramps, voltages, marmora::kBlockSize);
+		xyGenerator.Process(xClockSource, x, y, &bWantXReset, xyClocks, ramps, voltages,
+							marmora::kBlockSize);
 	}
 
 	void stepScaleEditor() {
 		/* Was
-			float noteCV = 0.5f * (params[PARAM_X_SPREAD].getValue() + inputs[INPUT_X_SPREAD].getVoltage() / 5.f);
+			float noteCV = 0.5f * (params[PARAM_X_SPREAD].getValue() +
+		   inputs[INPUT_X_SPREAD].getVoltage() / 5.f);
 		*/
 		newNoteVoltage = inputs[INPUT_X_SPREAD].getVoltage();
 		float noteCV = (newNoteVoltage / 5.f);
@@ -649,7 +664,8 @@ struct Marmora : SanguineModule {
 		}
 	}
 
-	void drawLight(const int& light, const LightModes& lightMode, const float& sampleTime, const long long& systemTimeMs) {
+	void drawLight(const int& light, const LightModes& lightMode, const float& sampleTime,
+				   const long long& systemTimeMs) {
 		switch (lightMode) {
 		case LIGHT_OFF:
 			lights[light].setBrightnessSmooth(0.f, sampleTime);
@@ -658,20 +674,20 @@ struct Marmora : SanguineModule {
 			lights[light].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 			break;
 		case LIGHT_BLINK_SLOW:
-			lights[light].setBrightnessSmooth(((systemTimeMs & 255) > 128) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[light].setBrightnessSmooth(
+				((systemTimeMs & 255) > 128) * kSanguineButtonLightValue, sampleTime);
 			break;
 		case LIGHT_BLINK_FAST:
-			lights[light].setBrightnessSmooth(((systemTimeMs & 127) > 64) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[light].setBrightnessSmooth(
+				((systemTimeMs & 127) > 64) * kSanguineButtonLightValue, sampleTime);
 			break;
 		default:
 			break;
 		}
 	}
 
-	void drawDejaVuLight(const int& light, const marmora::DejaVuLockModes& lockMode, const float& sampleTime,
-		const long long& systemTimeMs) {
+	void drawDejaVuLight(const int& light, const marmora::DejaVuLockModes& lockMode,
+						 const float& sampleTime, const long long& systemTimeMs) {
 		int slowTriangle;
 		int pulseWidth;
 		int fastTriangle;
@@ -680,7 +696,8 @@ struct Marmora : SanguineModule {
 			slowTriangle = (systemTimeMs & 1023) >> 5;
 			slowTriangle = slowTriangle >= 16 ? 31 - slowTriangle : slowTriangle;
 			pulseWidth = systemTimeMs & 15;
-			lights[light].setBrightnessSmooth((slowTriangle >= pulseWidth) * kSanguineButtonLightValue, sampleTime);
+			lights[light].setBrightnessSmooth(
+				(slowTriangle >= pulseWidth) * kSanguineButtonLightValue, sampleTime);
 			break;
 		case marmora::DEJA_VU_LOCK_OFF:
 			lights[light].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
@@ -689,7 +706,8 @@ struct Marmora : SanguineModule {
 			fastTriangle = (systemTimeMs & 511) >> 4;
 			fastTriangle = fastTriangle >= 16 ? 31 - fastTriangle : fastTriangle;
 			pulseWidth = systemTimeMs & 15;
-			lights[light].setBrightnessSmooth((fastTriangle >= pulseWidth) * kSanguineButtonLightValue, sampleTime);
+			lights[light].setBrightnessSmooth(
+				(fastTriangle >= pulseWidth) * kSanguineButtonLightValue, sampleTime);
 			break;
 		}
 	}
@@ -746,12 +764,17 @@ struct Marmora : SanguineModule {
 				std::string scaleDegrees = scaleHeader + "Degrees";
 				std::string scaleDataVoltages = scaleHeader + "DataVoltages";
 				std::string scaleDataWeights = scaleHeader + "DataWeights";
-				setJsonFloat(rootJ, scaleBaseInterval.c_str(), marmoraScales[scale].scale.base_interval);
+				setJsonFloat(rootJ, scaleBaseInterval.c_str(),
+							 marmoraScales[scale].scale.base_interval);
 				setJsonInt(rootJ, scaleDegrees.c_str(), marmoraScales[scale].scale.num_degrees);
 
 				for (int degree = 0; degree < marmoraScales[scale].scale.num_degrees; ++degree) {
-					json_array_insert_new(scaleDataVoltagesJ, degree, json_real(marmoraScales[scale].scale.degree[degree].voltage));
-					json_array_insert_new(scaleDataWeightsJ, degree, json_integer(marmoraScales[scale].scale.degree[degree].weight));
+					json_array_insert_new(
+						scaleDataVoltagesJ, degree,
+						json_real(marmoraScales[scale].scale.degree[degree].voltage));
+					json_array_insert_new(
+						scaleDataWeightsJ, degree,
+						json_integer(marmoraScales[scale].scale.degree[degree].weight));
 				}
 				json_object_set_new(rootJ, scaleDataVoltages.c_str(), scaleDataVoltagesJ);
 				json_object_set_new(rootJ, scaleDataWeights.c_str(), scaleDataWeightsJ);
@@ -866,7 +889,8 @@ struct Marmora : SanguineModule {
 		xyGenerator.LoadScale(currentScale, marmoraScales[currentScale].scale);
 	}
 
-	static void copyScale(const sanguinemarbles::Scale& source, sanguinemarbles::Scale& destination) {
+	static void copyScale(const sanguinemarbles::Scale& source,
+						  sanguinemarbles::Scale& destination) {
 		destination.base_interval = source.base_interval;
 		destination.num_degrees = source.num_degrees;
 
@@ -894,132 +918,185 @@ struct MarmoraWidget : SanguineModuleWidget {
 
 		addScrews(SCREW_ALL);
 
-		addParam(createParam<Sanguine1PSPurple>(millimetersToPixelsVec(64.430, 5.618), module, Marmora::PARAM_DEJA_VU));
+		addParam(createParam<Sanguine1PSPurple>(millimetersToPixelsVec(64.430, 5.618), module,
+												Marmora::PARAM_DEJA_VU));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(8.677, 26.586), module,
-			Marmora::PARAM_T_MODE, Marmora::LIGHT_T_MODE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(8.677, 26.586), module, Marmora::PARAM_T_MODE,
+			Marmora::LIGHT_T_MODE));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(35.582, 26.586), module,
-			Marmora::PARAM_T_RANGE, Marmora::LIGHT_T_RANGE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(35.582, 26.586), module, Marmora::PARAM_T_RANGE,
+			Marmora::LIGHT_T_RANGE));
 
-		CKD6* buttonDejaVuT = createParam<CKD6>(millimetersToPixelsVec(49.568, 21.610), module, Marmora::PARAM_DEJA_VU_T);
+		CKD6* buttonDejaVuT = createParam<CKD6>(millimetersToPixelsVec(49.568, 21.610), module,
+												Marmora::PARAM_DEJA_VU_T);
 		buttonDejaVuT->latch = true;
 		buttonDejaVuT->momentary = false;
 		addParam(buttonDejaVuT);
-		addChild(createLightCentered<CKD6Light<GreenLight>>(millimetersToPixelsVec(54.268, 26.298), module, Marmora::LIGHT_DEJA_VU_T));
+		addChild(createLightCentered<CKD6Light<GreenLight>>(millimetersToPixelsVec(54.268, 26.298),
+															module, Marmora::LIGHT_DEJA_VU_T));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(67.120, 26.630), module, Marmora::INPUT_DEJA_VU));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(67.120, 26.630), module,
+											Marmora::INPUT_DEJA_VU));
 
-		CKD6* buttonDejaVuX = createParam<CKD6>(millimetersToPixelsVec(83.272, 21.610), module, Marmora::PARAM_DEJA_VU_X);
+		CKD6* buttonDejaVuX = createParam<CKD6>(millimetersToPixelsVec(83.272, 21.610), module,
+												Marmora::PARAM_DEJA_VU_X);
 		buttonDejaVuX->latch = true;
 		buttonDejaVuX->momentary = false;
 		addParam(buttonDejaVuX);
-		addChild(createLightCentered<CKD6Light<RedLight>>(millimetersToPixelsVec(87.972, 26.298), module, Marmora::LIGHT_DEJA_VU_X));
+		addChild(createLightCentered<CKD6Light<RedLight>>(millimetersToPixelsVec(87.972, 26.298),
+														  module, Marmora::LIGHT_DEJA_VU_X));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(100.657, 26.586), module,
-			Marmora::PARAM_X_RANGE, Marmora::LIGHT_X_RANGE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(100.657, 26.586), module, Marmora::PARAM_X_RANGE,
+			Marmora::LIGHT_X_RANGE));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(127.576, 26.586), module,
-			Marmora::PARAM_X_MODE, Marmora::LIGHT_X_MODE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(127.576, 26.586), module, Marmora::PARAM_X_MODE,
+			Marmora::LIGHT_X_MODE));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(4.571, 37.199), module, Marmora::INPUT_T_RATE));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(4.571, 37.199), module,
+											Marmora::INPUT_T_RATE));
 
-		addParam(createParam<Sanguine3PSGreen>(millimetersToPixelsVec(16.373, 32.449), module, Marmora::PARAM_T_RATE));
+		addParam(createParam<Sanguine3PSGreen>(millimetersToPixelsVec(16.373, 32.449), module,
+											   Marmora::PARAM_T_RATE));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(37.706, 37.199), module, Marmora::INPUT_T_CLOCK));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(37.706, 37.199), module,
+											Marmora::INPUT_T_CLOCK));
 
-		TL1105* buttonTSuperLock = createParam<TL1105>(millimetersToPixelsVec(51.618, 34.547), module, Marmora::PARAM_T_SUPER_LOCK);
+		TL1105* buttonTSuperLock = createParam<TL1105>(millimetersToPixelsVec(51.618, 34.547),
+													   module, Marmora::PARAM_T_SUPER_LOCK);
 		buttonTSuperLock->momentary = false;
 		buttonTSuperLock->latch = true;
 		addParam(buttonTSuperLock);
 
-		TL1105* buttonXSuperLock = createParam<TL1105>(millimetersToPixelsVec(85.322, 34.547), module, Marmora::PARAM_X_SUPER_LOCK);
+		TL1105* buttonXSuperLock = createParam<TL1105>(millimetersToPixelsVec(85.322, 34.547),
+													   module, Marmora::PARAM_X_SUPER_LOCK);
 		buttonXSuperLock->momentary = false;
 		buttonXSuperLock->latch = true;
 		addParam(buttonXSuperLock);
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(96.545, 37.199), module, Marmora::INPUT_X_CLOCK));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(96.545, 37.199), module,
+											Marmora::INPUT_X_CLOCK));
 
-		addParam(createParam<Sanguine3PSRed>(millimetersToPixelsVec(108.356, 32.449), module, Marmora::PARAM_X_SPREAD));
+		addParam(createParam<Sanguine3PSRed>(millimetersToPixelsVec(108.356, 32.449), module,
+											 Marmora::PARAM_X_SPREAD));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(129.681, 37.199), module, Marmora::INPUT_X_SPREAD));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(129.681, 37.199), module,
+											Marmora::INPUT_X_SPREAD));
 
-		addParam(createParam<Sanguine1PSPurple>(millimetersToPixelsVec(64.430, 41.416), module, Marmora::PARAM_DEJA_VU_LENGTH));
+		addParam(createParam<Sanguine1PSPurple>(millimetersToPixelsVec(64.430, 41.416), module,
+												Marmora::PARAM_DEJA_VU_LENGTH));
 
-		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(4.981, 52.644), module, Marmora::PARAM_T_BIAS));
+		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(4.981, 52.644), module,
+											   Marmora::PARAM_T_BIAS));
 
-		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(31.886, 52.644), module, Marmora::PARAM_T_JITTER));
+		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(31.886, 52.644), module,
+											   Marmora::PARAM_T_JITTER));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<RedGreenBlueLight>>>(millimetersToPixelsVec(97.545, 55.875),
-			module, Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE, Marmora::LIGHT_INTERNAL_X_CLOCK_SOURCE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<RedGreenBlueLight>>>(
+			millimetersToPixelsVec(97.545, 55.875), module, Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE,
+			Marmora::LIGHT_INTERNAL_X_CLOCK_SOURCE));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(114.106, 55.875),
-			module, Marmora::PARAM_SCALE, Marmora::LIGHT_SCALE));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(114.106, 55.875), module, Marmora::PARAM_SCALE,
+			Marmora::LIGHT_SCALE));
 
-		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(130.681, 55.875),
-			module, Marmora::PARAM_EXTERNAL, Marmora::LIGHT_EXTERNAL));
+		addParam(createLightParam<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(130.681, 55.875), module, Marmora::PARAM_EXTERNAL,
+			Marmora::LIGHT_EXTERNAL));
 
-		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(52.078, 63.529), module, Marmora::PARAM_Y_RATE));
+		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(52.078, 63.529), module,
+											  Marmora::PARAM_Y_RATE));
 
-		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(76.782, 63.529), module, Marmora::PARAM_Y_STEPS));
+		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(76.782, 63.529), module,
+											  Marmora::PARAM_Y_STEPS));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(7.671, 71.519), module, Marmora::INPUT_T_BIAS));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(7.671, 71.519), module,
+											Marmora::INPUT_T_BIAS));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(34.576, 71.519), module, Marmora::INPUT_T_JITTER));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(34.576, 71.519), module,
+											Marmora::INPUT_T_JITTER));
 
-		addParam(createParam<Sanguine1PSRed>(millimetersToPixelsVec(96.961, 69.879), module, Marmora::PARAM_X_STEPS));
+		addParam(createParam<Sanguine1PSRed>(millimetersToPixelsVec(96.961, 69.879), module,
+											 Marmora::PARAM_X_STEPS));
 
-		addParam(createParam<Sanguine1PSRed>(millimetersToPixelsVec(123.872, 69.879), module, Marmora::PARAM_X_BIAS));
+		addParam(createParam<Sanguine1PSRed>(millimetersToPixelsVec(123.872, 69.879), module,
+											 Marmora::PARAM_X_BIAS));
 
-		addInput(createInput<BananutBlack>(millimetersToPixelsVec(21.123, 77.916), module, Marmora::INPUT_T_RESET));
+		addInput(createInput<BananutBlack>(millimetersToPixelsVec(21.123, 77.916), module,
+										   Marmora::INPUT_T_RESET));
 
-		addInput(createInput<BananutBlack>(millimetersToPixelsVec(113.106, 77.916), module, Marmora::INPUT_X_RESET));
+		addInput(createInput<BananutBlack>(millimetersToPixelsVec(113.106, 77.916), module,
+										   Marmora::INPUT_X_RESET));
 
-		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(4.981, 84.313), module, Marmora::PARAM_GATE_BIAS));
+		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(4.981, 84.313), module,
+											   Marmora::PARAM_GATE_BIAS));
 
-		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(31.886, 84.313), module, Marmora::PARAM_GATE_JITTER));
+		addParam(createParam<Sanguine1PSGreen>(millimetersToPixelsVec(31.886, 84.313), module,
+											   Marmora::PARAM_GATE_JITTER));
 
-		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(52.078, 84.313), module, Marmora::PARAM_Y_SPREAD));
+		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(52.078, 84.313), module,
+											  Marmora::PARAM_Y_SPREAD));
 
-		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(76.782, 84.313), module, Marmora::PARAM_Y_BIAS));
+		addParam(createParam<Sanguine1PSBlue>(millimetersToPixelsVec(76.782, 84.313), module,
+											  Marmora::PARAM_Y_BIAS));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(99.651, 88.803), module, Marmora::INPUT_X_STEPS));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(99.651, 88.803), module,
+											Marmora::INPUT_X_STEPS));
 
-		addInput(createInput<BananutPurple>(millimetersToPixelsVec(126.562, 88.803), module, Marmora::INPUT_X_BIAS));
+		addInput(createInput<BananutPurple>(millimetersToPixelsVec(126.562, 88.803), module,
+											Marmora::INPUT_X_BIAS));
 
-		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(5.701, 105.889), module, Marmora::LIGHT_T1));
+		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(5.701, 105.889),
+													  module, Marmora::LIGHT_T1));
 
-		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(18.123, 105.889), module, Marmora::LIGHT_T2));
+		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(18.123, 105.889),
+													  module, Marmora::LIGHT_T2));
 
-		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(30.545, 105.889), module, Marmora::LIGHT_T3));
+		addChild(createLight<MediumLight<GreenLight>>(millimetersToPixelsVec(30.545, 105.889),
+													  module, Marmora::LIGHT_T3));
 
-		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(69.582, 105.889), module, Marmora::LIGHT_Y));
+		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(69.582, 105.889),
+														 module, Marmora::LIGHT_Y));
 
-		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(108.599, 105.889), module, Marmora::LIGHT_X1));
+		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(108.599, 105.889),
+														 module, Marmora::LIGHT_X1));
 
-		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(121.013, 105.889), module, Marmora::LIGHT_X2));
+		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(121.013, 105.889),
+														 module, Marmora::LIGHT_X2));
 
-		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(133.427, 105.889), module, Marmora::LIGHT_X3));
+		addChild(createLight<MediumLight<GreenRedLight>>(millimetersToPixelsVec(133.427, 105.889),
+														 module, Marmora::LIGHT_X3));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(3.240, 110.250), module, Marmora::OUTPUT_T1));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(3.240, 110.250), module,
+										   Marmora::OUTPUT_T1));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(15.662, 110.250), module, Marmora::OUTPUT_T2));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(15.662, 110.250), module,
+										   Marmora::OUTPUT_T2));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(28.084, 110.250), module, Marmora::OUTPUT_T3));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(28.084, 110.250), module,
+										   Marmora::OUTPUT_T3));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(67.120, 110.250), module, Marmora::OUTPUT_Y));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(67.120, 110.250), module,
+										   Marmora::OUTPUT_Y));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(106.137, 110.250), module, Marmora::OUTPUT_X1));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(106.137, 110.250), module,
+										   Marmora::OUTPUT_X1));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(118.551, 110.250), module, Marmora::OUTPUT_X2));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(118.551, 110.250), module,
+										   Marmora::OUTPUT_X2));
 
-		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(130.965, 110.250), module, Marmora::OUTPUT_X3));
+		addOutput(createOutput<BananutRed>(millimetersToPixelsVec(130.965, 110.250), module,
+										   Marmora::OUTPUT_X3));
 
 #ifndef METAMODULE
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 41.957, 114.855);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 94.378, 113.441);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 94.378, 113.441);
 		addChild(mutantsLogo);
 #endif
 	}
@@ -1067,94 +1144,80 @@ struct MarmoraWidget : SanguineModuleWidget {
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("t generator", "",
-			[=](Menu* menu) {
-				menu->addChild(createIndexSubmenuItem("Mode", marmora::tModeLabels,
-					[=]() {return module->params[Marmora::PARAM_T_MODE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_T_MODE].setValue(i); }
-					));
+		menu->addChild(createSubmenuItem("t generator", "", [=](Menu* menu) {
+			menu->addChild(createIndexSubmenuItem(
+				"Mode", marmora::tModeLabels,
+				[=]() { return module->params[Marmora::PARAM_T_MODE].getValue(); },
+				[=](int i) { module->params[Marmora::PARAM_T_MODE].setValue(i); }));
 
-				menu->addChild(createIndexSubmenuItem("Range", marmora::tRangeLabels,
-					[=]() {return module->params[Marmora::PARAM_T_RANGE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_T_RANGE].setValue(i); }
-				));
+			menu->addChild(createIndexSubmenuItem(
+				"Range", marmora::tRangeLabels,
+				[=]() { return module->params[Marmora::PARAM_T_RANGE].getValue(); },
+				[=](int i) { module->params[Marmora::PARAM_T_RANGE].setValue(i); }));
 
-				menu->addChild(createMenuItem("Reset/reseed", "", [=]() {
-					module->bWantMenuTReset = true;
-					}));
-
-			}
-		));
+			menu->addChild(
+				createMenuItem("Reset/reseed", "", [=]() { module->bWantMenuTReset = true; }));
+		}));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("X generator", "",
-			[=](Menu* menu) {
-				menu->addChild(createIndexSubmenuItem("Mode", marmora::xModeLabels,
-					[=]() {return module->params[Marmora::PARAM_X_MODE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_X_MODE].setValue(i); }
-					));
+		menu->addChild(createSubmenuItem("X generator", "", [=](Menu* menu) {
+			menu->addChild(createIndexSubmenuItem(
+				"Mode", marmora::xModeLabels,
+				[=]() { return module->params[Marmora::PARAM_X_MODE].getValue(); },
+				[=](int i) { module->params[Marmora::PARAM_X_MODE].setValue(i); }));
 
-				menu->addChild(createIndexSubmenuItem("Range", marmora::xRangeLabels,
-					[=]() {return module->params[Marmora::PARAM_X_RANGE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_X_RANGE].setValue(i); }
-				));
+			menu->addChild(createIndexSubmenuItem(
+				"Range", marmora::xRangeLabels,
+				[=]() { return module->params[Marmora::PARAM_X_RANGE].getValue(); },
+				[=](int i) { module->params[Marmora::PARAM_X_RANGE].setValue(i); }));
 
-				menu->addChild(createIndexSubmenuItem("Internal clock source", marmora::internalClockLabels,
-					[=]() {return module->params[Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE].setValue(i); }
-				));
+			menu->addChild(createIndexSubmenuItem(
+				"Internal clock source", marmora::internalClockLabels,
+				[=]() { return module->params[Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE].getValue(); },
+				[=](int i) {
+					module->params[Marmora::PARAM_INTERNAL_X_CLOCK_SOURCE].setValue(i);
+				}));
 
-				menu->addChild(createMenuItem("Reset", "", [=]() {
-					module->bWantMenuXReset = true;
-					}));
-			}
-		));
+			menu->addChild(createMenuItem("Reset", "", [=]() { module->bWantMenuXReset = true; }));
+		}));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Module seed", "",
-			[=](Menu* menu) {
-				menu->addChild(createMenuItem("Reseed rng", "", [=]() {
-					module->randomGenerator.GetWord();
-					}));
+		menu->addChild(createSubmenuItem("Module seed", "", [=](Menu* menu) {
+			menu->addChild(
+				createMenuItem("Reseed rng", "", [=]() { module->randomGenerator.GetWord(); }));
 
-				menu->addChild(new MenuSeparator);
+			menu->addChild(new MenuSeparator);
 
-				menu->addChild(createBoolPtrMenuItem("Random seed on patch load", "", &module->bSeedOnLoad));
+			menu->addChild(
+				createBoolPtrMenuItem("Random seed on patch load", "", &module->bSeedOnLoad));
 
-				menu->addChild(new MenuSeparator);
+			menu->addChild(new MenuSeparator);
 
-				menu->addChild(createMenuLabel("Min: 1, Max: 4294967295, ENTER to set"));
+			menu->addChild(createMenuLabel("Min: 1, Max: 4294967295, ENTER to set"));
 
-				menu->addChild(createSubmenuItem("User", "",
-					[=](Menu* menu) {
-						menu->addChild(new TextFieldMenuItem(module->userSeed, module));
-					}
-				));
-			}
-		));
+			menu->addChild(createSubmenuItem("User", "", [=](Menu* menu) {
+				menu->addChild(new TextFieldMenuItem(module->userSeed, module));
+			}));
+		}));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Scales", "",
-			[=](Menu* menu) {
-				menu->addChild(createIndexSubmenuItem("Select active", marmora::scaleLabels,
-					[=]() {return module->params[Marmora::PARAM_SCALE].getValue(); },
-					[=](int i) {module->params[Marmora::PARAM_SCALE].setValue(i); }
-					));
+		menu->addChild(createSubmenuItem("Scales", "", [=](Menu* menu) {
+			menu->addChild(createIndexSubmenuItem(
+				"Select active", marmora::scaleLabels,
+				[=]() { return module->params[Marmora::PARAM_SCALE].getValue(); },
+				[=](int i) { module->params[Marmora::PARAM_SCALE].setValue(i); }));
 
-				menu->addChild(new MenuSeparator);
+			menu->addChild(new MenuSeparator);
 
-				menu->addChild(createCheckMenuItem("Edit current", "",
-					[=]() {return module->bScaleEditMode; },
-					[=]() {module->toggleScaleEdit(); }));
+			menu->addChild(createCheckMenuItem(
+				"Edit current", "", [=]() { return module->bScaleEditMode; },
+				[=]() { module->toggleScaleEdit(); }));
 
-				menu->addChild(createMenuItem("Reset current", "",
-					[=]() {module->resetScale(); }
-				));
-			}
-		));
+			menu->addChild(createMenuItem("Reset current", "", [=]() { module->resetScale(); }));
+		}));
 	}
 };
 
