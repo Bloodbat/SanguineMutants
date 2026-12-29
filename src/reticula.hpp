@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace reticula {
 enum ClockOutputSources {
 	CLOCK_SOURCE_FIRST_BEAT,
