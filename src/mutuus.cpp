@@ -1,9 +1,9 @@
 #include "plugin.hpp"
 
+#include "array"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
-#include "array"
 
 #include "mutuus/dsp/mutuus_modulator.h"
 
@@ -90,7 +90,9 @@ struct Mutuus : SanguineModule {
 
 		configParam(PARAM_TIMBRE, 0.f, 1.f, 0.5f, "Timbre", "%", 0.f, 100.f);
 
-		configParam(PARAM_LEVEL_1, 0.f, 1.f, 0.65f, "External oscillator amplitude / internal oscillator frequency", "%", 0.f, 100.f);
+		configParam(PARAM_LEVEL_1, 0.f, 1.f, 0.65f,
+					"External oscillator amplitude / internal oscillator frequency", "%", 0.f,
+					100.f);
 		configParam(PARAM_LEVEL_2, 0.f, 1.f, 0.65f, "Modulator amplitude", "%", 0.f, 100.f);
 
 		configInput(INPUT_LEVEL_1, "Level 1");
@@ -119,10 +121,11 @@ struct Mutuus : SanguineModule {
 	void process(const ProcessArgs& args) override {
 		using simd::float_4;
 
-		std::array <mutuus::FeatureMode, PORT_MAX_CHANNELS> channelFeatureModes;
+		std::array<mutuus::FeatureMode, PORT_MAX_CHANNELS> channelFeatureModes;
 
-		int channelCount = std::max(std::max(inputs[INPUT_CARRIER].getChannels(),
-			inputs[INPUT_MODULATOR].getChannels()), 1);
+		int channelCount = std::max(
+			std::max(inputs[INPUT_CARRIER].getChannels(), inputs[INPUT_MODULATOR].getChannels()),
+			1);
 
 		outputs[OUTPUT_MODULATOR].setChannels(channelCount);
 		outputs[OUTPUT_AUX].setChannels(channelCount);
@@ -140,7 +143,8 @@ struct Mutuus : SanguineModule {
 
 		bool bWantStereo = static_cast<bool>(params[PARAM_STEREO].getValue());
 
-		// TODO: FIX ME!!! Mode selection snapping to the wrong value when switching back to mode selection after first time.
+		// TODO: FIX ME!!! Mode selection snapping to the wrong value when switching back to mode
+		// selection after first time.
 		if (btModeSwitch.process(params[PARAM_MODE_SWITCH].getValue())) {
 			bModeSwitchEnabled = !bModeSwitchEnabled;
 
@@ -176,9 +180,12 @@ struct Mutuus : SanguineModule {
 				modeVoltages = simd::clamp(modeVoltages, 0.f, 8.f);
 
 				channelFeatureModes[channel] = static_cast<mutuus::FeatureMode>(modeVoltages[0]);
-				channelFeatureModes[channel + 1] = static_cast<mutuus::FeatureMode>(modeVoltages[1]);
-				channelFeatureModes[channel + 2] = static_cast<mutuus::FeatureMode>(modeVoltages[2]);
-				channelFeatureModes[channel + 3] = static_cast<mutuus::FeatureMode>(modeVoltages[3]);
+				channelFeatureModes[channel + 1] =
+					static_cast<mutuus::FeatureMode>(modeVoltages[1]);
+				channelFeatureModes[channel + 2] =
+					static_cast<mutuus::FeatureMode>(modeVoltages[2]);
+				channelFeatureModes[channel + 3] =
+					static_cast<mutuus::FeatureMode>(modeVoltages[3]);
 			}
 		}
 
@@ -193,13 +200,12 @@ struct Mutuus : SanguineModule {
 			if (++frames[channel] >= warpiescommon::kBlockSize) {
 				frames[channel] = 0;
 
-				// LEVEL1 and LEVEL2 normalized values from cv_scaler.cc and a PR by Brian Head to AI's repository.
-				float_4 inVoltages = {
-					inputs[INPUT_LEVEL_1].getNormalPolyVoltage(5.f, channel),
-					inputs[INPUT_LEVEL_2].getNormalPolyVoltage(5.f, channel),
-					inputs[INPUT_ALGORITHM].getPolyVoltage(channel),
-					inputs[INPUT_TIMBRE].getPolyVoltage(channel)
-				};
+				// LEVEL1 and LEVEL2 normalized values from cv_scaler.cc and a PR by Brian Head to
+				// AI's repository.
+				float_4 inVoltages = {inputs[INPUT_LEVEL_1].getNormalPolyVoltage(5.f, channel),
+									  inputs[INPUT_LEVEL_2].getNormalPolyVoltage(5.f, channel),
+									  inputs[INPUT_ALGORITHM].getPolyVoltage(channel),
+									  inputs[INPUT_TIMBRE].getPolyVoltage(channel)};
 
 				inVoltages /= 5.f;
 
@@ -238,12 +244,14 @@ struct Mutuus : SanguineModule {
 					parameters[channel]->raw_algorithm = parameters[channel]->modulation_algorithm;
 				}
 
-				parameters[channel]->note = 60.f * knobLevel1 + 12.f *
-					inputs[INPUT_LEVEL_1].getNormalPolyVoltage(2.f, channel) + 12.f;
-				parameters[channel]->note += log2f(mutuus::kInternalOscillatorSampleRate *
-					args.sampleTime) * 12.f;
+				parameters[channel]->note =
+					60.f * knobLevel1 +
+					12.f * inputs[INPUT_LEVEL_1].getNormalPolyVoltage(2.f, channel) + 12.f;
+				parameters[channel]->note +=
+					log2f(mutuus::kInternalOscillatorSampleRate * args.sampleTime) * 12.f;
 
-				modulators[channel].Process(inputFrames[channel], outputFrames[channel], warpiescommon::kBlockSize);
+				modulators[channel].Process(inputFrames[channel], outputFrames[channel],
+											warpiescommon::kBlockSize);
 			}
 
 			inputFrames[channel][frames[channel]].l = static_cast<int>(voltagesCarrier[channel]);
@@ -287,14 +295,17 @@ struct Mutuus : SanguineModule {
 		if (lightsDivider.process()) {
 			const float sampleTime = jitteredLightsFrequency * args.sampleTime;
 
-			lights[LIGHT_CARRIER].setBrightness(((parameters[0]->carrier_shape == 1) |
-				(parameters[0]->carrier_shape == 2)) * kSanguineButtonLightValue);
-			lights[LIGHT_CARRIER + 1].setBrightness(((parameters[0]->carrier_shape == 2) |
-				(parameters[0]->carrier_shape == 3)) * kSanguineButtonLightValue);
+			lights[LIGHT_CARRIER].setBrightness(
+				((parameters[0]->carrier_shape == 1) | (parameters[0]->carrier_shape == 2)) *
+				kSanguineButtonLightValue);
+			lights[LIGHT_CARRIER + 1].setBrightness(
+				((parameters[0]->carrier_shape == 2) | (parameters[0]->carrier_shape == 3)) *
+				kSanguineButtonLightValue);
 
 			lights[LIGHT_MODE_SWITCH].setBrightness(bModeSwitchEnabled);
 
-			lights[LIGHT_STEREO].setBrightness(modulators[0].alt_feature_mode() * kSanguineButtonLightValue);
+			lights[LIGHT_STEREO].setBrightness(modulators[0].alt_feature_mode() *
+											   kSanguineButtonLightValue);
 
 			for (int mode = 0; mode < warpiescommon::kModeCount; ++mode) {
 				lights[LIGHT_MODE + mode].setBrightnessSmooth(featureMode == mode, sampleTime);
@@ -302,8 +313,9 @@ struct Mutuus : SanguineModule {
 
 			if (!bModeSwitchEnabled) {
 				float zone;
-				const uint8_t(*palette)[3] = featureMode != mutuus::FEATURE_MODE_META ?
-					warpiespals::paletteFreqsShift : warpiespals::paletteDefault;
+				const uint8_t (*palette)[3] = featureMode != mutuus::FEATURE_MODE_META
+												? warpiespals::paletteFreqsShift
+												: warpiespals::paletteDefault;
 
 				zone = 8.f * parameters[0]->modulation_algorithm;
 				MAKE_INTEGRAL_FRACTIONAL(zone);
@@ -318,9 +330,14 @@ struct Mutuus : SanguineModule {
 				int aBlue = palette[zone_integral][2];
 				int bBlue = palette[zone_integral + 1][2];
 
-				float redValue = static_cast<float>(aRed + ((bRed - aRed) * integerZoneFractional >> 8)) / 255.f;
-				float greenValue = static_cast<float>(aGreen + ((bGreen - aGreen) * integerZoneFractional >> 8)) / 255.f;
-				float blueValue = static_cast<float>(aBlue + ((bBlue - aBlue) * integerZoneFractional >> 8)) / 255.f;
+				float redValue =
+					static_cast<float>(aRed + ((bRed - aRed) * integerZoneFractional >> 8)) / 255.f;
+				float greenValue =
+					static_cast<float>(aGreen + ((bGreen - aGreen) * integerZoneFractional >> 8)) /
+					255.f;
+				float blueValue =
+					static_cast<float>(aBlue + ((bBlue - aBlue) * integerZoneFractional >> 8)) /
+					255.f;
 
 				lights[LIGHT_ALGORITHM].setBrightness(redValue);
 				lights[LIGHT_ALGORITHM + 1].setBrightness(greenValue);
@@ -334,12 +351,15 @@ struct Mutuus : SanguineModule {
 				int8_t ramp = systemTimeMs & 127;
 				uint8_t tri = (systemTimeMs & 255) < 128 ? 127 + ramp : 255 - ramp;
 
-				lights[LIGHT_ALGORITHM].setBrightnessSmooth((
-					(warpiespals::paletteParasiteFeatureMode[featureMode][0] * tri) >> 8) / 255.f, sampleTime);
-				lights[LIGHT_ALGORITHM + 1].setBrightnessSmooth((
-					(warpiespals::paletteParasiteFeatureMode[featureMode][1] * tri) >> 8) / 255.f, sampleTime);
-				lights[LIGHT_ALGORITHM + 2].setBrightnessSmooth((
-					(warpiespals::paletteParasiteFeatureMode[featureMode][2] * tri) >> 8) / 255.f, sampleTime);
+				lights[LIGHT_ALGORITHM].setBrightnessSmooth(
+					((warpiespals::paletteParasiteFeatureMode[featureMode][0] * tri) >> 8) / 255.f,
+					sampleTime);
+				lights[LIGHT_ALGORITHM + 1].setBrightnessSmooth(
+					((warpiespals::paletteParasiteFeatureMode[featureMode][1] * tri) >> 8) / 255.f,
+					sampleTime);
+				lights[LIGHT_ALGORITHM + 2].setBrightnessSmooth(
+					((warpiespals::paletteParasiteFeatureMode[featureMode][2] * tri) >> 8) / 255.f,
+					sampleTime);
 			}
 
 			for (int channel = 0; channel < channelCount; ++channel) {
@@ -348,11 +368,13 @@ struct Mutuus : SanguineModule {
 				mutuus::FeatureMode lightFeatureMode = modulators[channel].feature_mode();
 
 				float_4 rawFeatureMode = {
-					static_cast<float>(warpiespals::paletteParasiteFeatureMode[lightFeatureMode][0]),
-					static_cast<float>(warpiespals::paletteParasiteFeatureMode[lightFeatureMode][1]),
-					static_cast<float>(warpiespals::paletteParasiteFeatureMode[lightFeatureMode][2]),
-					0.f
-				};
+					static_cast<float>(
+						warpiespals::paletteParasiteFeatureMode[lightFeatureMode][0]),
+					static_cast<float>(
+						warpiespals::paletteParasiteFeatureMode[lightFeatureMode][1]),
+					static_cast<float>(
+						warpiespals::paletteParasiteFeatureMode[lightFeatureMode][2]),
+					0.f};
 
 				rawFeatureMode /= 255.f;
 
@@ -371,7 +393,8 @@ struct Mutuus : SanguineModule {
 	}
 
 	void onAdd(const AddEvent& e) override {
-		jitteredLightsFrequency = warpiescommon::kLightsFrequency + (getId() % warpiescommon::kLightsFrequency);
+		jitteredLightsFrequency =
+			warpiescommon::kLightsFrequency + (getId() % warpiescommon::kLightsFrequency);
 		lightsDivider.setDivision(jitteredLightsFrequency);
 	}
 
@@ -404,15 +427,8 @@ struct Mutuus : SanguineModule {
 };
 
 static const std::vector<std::string> mutuusModelLabels = {
-	"Dual state variable filter",
-	"Ensemble FX",
-	"Reverbs",
-	"Frequency shifter",
-	"Bit crusher",
-	"Chebyschev wave shaper",
-	"Doppler panner",
-	"Delay",
-	"Meta mode",
+	"Dual state variable filter", "Ensemble FX",    "Reverbs", "Frequency shifter", "Bit crusher",
+	"Chebyschev wave shaper",     "Doppler panner", "Delay",   "Meta mode",
 };
 
 struct MutuusWidget : SanguineModuleWidget {
@@ -427,77 +443,103 @@ struct MutuusWidget : SanguineModuleWidget {
 
 		addScrews(SCREW_ALL);
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<YellowLight>>>(millimetersToPixelsVec(4.836, 16.119),
-			module, Mutuus::PARAM_STEREO, Mutuus::LIGHT_STEREO));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<YellowLight>>>(
+			millimetersToPixelsVec(4.836, 16.119), module, Mutuus::PARAM_STEREO,
+			Mutuus::LIGHT_STEREO));
 
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(45.963, 16.119),
-			module, Mutuus::PARAM_MODE_SWITCH, Mutuus::LIGHT_MODE_SWITCH));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(45.963, 16.119), module, Mutuus::PARAM_MODE_SWITCH,
+			Mutuus::LIGHT_MODE_SWITCH));
 
-		addParam(createParamCentered<Rogan6PSWhite>(millimetersToPixelsVec(25.4, 37.486), module, Mutuus::PARAM_ALGORITHM));
-		addChild(createLightCentered<Rogan6PSLight<RedGreenBlueLight>>(millimetersToPixelsVec(25.4, 37.486), module, Mutuus::LIGHT_ALGORITHM));
+		addParam(createParamCentered<Rogan6PSWhite>(millimetersToPixelsVec(25.4, 37.486), module,
+													Mutuus::PARAM_ALGORITHM));
+		addChild(createLightCentered<Rogan6PSLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(25.4, 37.486), module, Mutuus::LIGHT_ALGORITHM));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(8.412, 63.862), module, Mutuus::INPUT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(8.412, 63.862),
+													   module, Mutuus::INPUT_MODE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(25.4, 63.862),
-			module, Mutuus::PARAM_CARRIER, Mutuus::LIGHT_CARRIER));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(25.4, 63.862), module, Mutuus::PARAM_CARRIER,
+			Mutuus::LIGHT_CARRIER));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.388, 63.862), module, Mutuus::INPUT_ALGORITHM));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.388, 63.862),
+														module, Mutuus::INPUT_ALGORITHM));
 
-		addParam(createParamCentered<Sanguine1PYellow>(millimetersToPixelsVec(8.412, 79.451), module, Mutuus::PARAM_LEVEL_1));
-		addParam(createParamCentered<Sanguine1PBlue>(millimetersToPixelsVec(25.4, 79.451), module, Mutuus::PARAM_LEVEL_2));
-		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(42.388, 79.669), module, Mutuus::PARAM_TIMBRE));
+		addParam(createParamCentered<Sanguine1PYellow>(millimetersToPixelsVec(8.412, 79.451),
+													   module, Mutuus::PARAM_LEVEL_1));
+		addParam(createParamCentered<Sanguine1PBlue>(millimetersToPixelsVec(25.4, 79.451), module,
+													 Mutuus::PARAM_LEVEL_2));
+		addParam(createParamCentered<Rogan1PWhite>(millimetersToPixelsVec(42.388, 79.669), module,
+												   Mutuus::PARAM_TIMBRE));
 
-		addInput(createInputCentered<BananutYellowPoly>(millimetersToPixelsVec(8.412, 96.146), module, Mutuus::INPUT_LEVEL_1));
-		addInput(createInputCentered<BananutBluePoly>(millimetersToPixelsVec(25.4, 96.146), module, Mutuus::INPUT_LEVEL_2));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.388, 96.146), module, Mutuus::INPUT_TIMBRE));
+		addInput(createInputCentered<BananutYellowPoly>(millimetersToPixelsVec(8.412, 96.146),
+														module, Mutuus::INPUT_LEVEL_1));
+		addInput(createInputCentered<BananutBluePoly>(millimetersToPixelsVec(25.4, 96.146), module,
+													  Mutuus::INPUT_LEVEL_2));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(42.388, 96.146),
+														module, Mutuus::INPUT_TIMBRE));
 
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(7.925, 112.172), module, Mutuus::INPUT_CARRIER));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.777, 112.172), module, Mutuus::INPUT_MODULATOR));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(32.044, 112.172), module, Mutuus::OUTPUT_MODULATOR));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(42.896, 112.172), module, Mutuus::OUTPUT_AUX));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(7.925, 112.172),
+													   module, Mutuus::INPUT_CARRIER));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.777, 112.172),
+													   module, Mutuus::INPUT_MODULATOR));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(32.044, 112.172),
+													   module, Mutuus::OUTPUT_MODULATOR));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(42.896, 112.172),
+													   module, Mutuus::OUTPUT_AUX));
 
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(13.849, 58.44), module, Mutuus::LIGHT_MODE));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(3.776, 47.107), module, Mutuus::LIGHT_MODE + 1));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(2.716, 31.98), module, Mutuus::LIGHT_MODE + 2));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(11.122, 19.359), module, Mutuus::LIGHT_MODE + 3));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(25.482, 14.496), module, Mutuus::LIGHT_MODE + 4));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(39.824, 19.413), module, Mutuus::LIGHT_MODE + 5));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(48.183, 32.064), module, Mutuus::LIGHT_MODE + 6));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(47.067, 47.187), module, Mutuus::LIGHT_MODE + 7));
-		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(36.952, 58.483), module, Mutuus::LIGHT_MODE + 8));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(13.849, 58.44),
+														  module, Mutuus::LIGHT_MODE));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(3.776, 47.107),
+														  module, Mutuus::LIGHT_MODE + 1));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(2.716, 31.98),
+														  module, Mutuus::LIGHT_MODE + 2));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(11.122, 19.359),
+														  module, Mutuus::LIGHT_MODE + 3));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(25.482, 14.496),
+														  module, Mutuus::LIGHT_MODE + 4));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(39.824, 19.413),
+														  module, Mutuus::LIGHT_MODE + 5));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(48.183, 32.064),
+														  module, Mutuus::LIGHT_MODE + 6));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(47.067, 47.187),
+														  module, Mutuus::LIGHT_MODE + 7));
+		addChild(createLightCentered<TinyLight<RedLight>>(millimetersToPixelsVec(36.952, 58.483),
+														  module, Mutuus::LIGHT_MODE + 8));
 
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(14.281, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(16.398, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 1 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(18.516, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 2 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(20.633, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 3 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(30.148, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 4 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(32.265, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 5 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(34.382, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 6 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(36.5, 62.532), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 7 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(14.281, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 8 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(16.398, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 9 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(18.516, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 10 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(20.633, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 11 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(30.148, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 12 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(32.265, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 13 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(34.382, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 14 * 3));
-		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(millimetersToPixelsVec(36.5, 65.191), module,
-			Mutuus::LIGHT_CHANNEL_MODE + 15 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(14.281, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(16.398, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 1 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(18.516, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 2 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(20.633, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 3 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(30.148, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 4 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(32.265, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 5 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(34.382, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 6 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(36.5, 62.532), module, Mutuus::LIGHT_CHANNEL_MODE + 7 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(14.281, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 8 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(16.398, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 9 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(18.516, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 10 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(20.633, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 11 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(30.148, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 12 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(32.265, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 13 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(34.382, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 14 * 3));
+		addChild(createLightCentered<TinyLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(36.5, 65.191), module, Mutuus::LIGHT_CHANNEL_MODE + 15 * 3));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -507,14 +549,14 @@ struct MutuusWidget : SanguineModuleWidget {
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Mode", mutuusModelLabels,
-			[=]() {return module->featureMode; },
-			[=](int i) {module->setFeatureMode(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Mode", mutuusModelLabels, [=]() { return module->featureMode; },
+			[=](int i) { module->setFeatureMode(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createBoolPtrMenuItem("C4-G#4 direct mode selection", "", &module->bNotesModeSelection));
+		menu->addChild(createBoolPtrMenuItem("C4-G#4 direct mode selection", "",
+											 &module->bNotesModeSelection));
 	}
 };
 
