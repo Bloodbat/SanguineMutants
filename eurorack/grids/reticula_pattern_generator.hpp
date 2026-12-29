@@ -26,6 +26,7 @@
 
 #pragma GCC diagnostic ignored "-Wunused-variable"
 
+#include "pcg_random.hpp"
 #include "reticula_resources.hpp"
 
 namespace reticula {
@@ -118,6 +119,9 @@ class PatternGenerator {
 	uint8_t readDrumMap(uint8_t step, uint8_t instrument, uint8_t x, uint8_t y);
 	uint8_t state;
 	uint8_t controlState;
+
+	pcg32 pcgRandom;
+
 	bool firstBeat;
 	bool beat;
 

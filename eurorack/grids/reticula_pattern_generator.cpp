@@ -18,7 +18,9 @@
 
 #include "reticula_pattern_generator.hpp"
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
+#include <ctime>
 
 namespace reticula {
 uint8_t U8U8MulShift8(uint8_t a, uint8_t b) {
@@ -39,6 +41,8 @@ PatternGenerator::PatternGenerator() {
 	}
 	state = 0;
 	controlState = 0;
+
+	pcgRandom = pcg32(time(NULL));
 }
 
 void PatternGenerator::tick(uint8_t numPulses) {
@@ -181,7 +185,7 @@ void PatternGenerator::evaluateDrums() {
 	// At the beginning of a pattern, decide on perturbation levels.
 	if (step == 0) {
 		for (uint8_t i = 0; i < kNumParts; ++i) {
-			uint8_t randomNum = static_cast<uint8_t>(rand() % 256);
+			uint8_t randomNum = static_cast<uint8_t>(pcgRandom(256));
 			uint8_t randomness = settings.swing ? 0 : settings.randomness >> 2;
 			partPerturbations[i] = U8U8MulShift8(randomNum, randomness);
 		}

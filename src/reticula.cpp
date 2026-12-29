@@ -223,8 +223,6 @@ struct Reticula : SanguineModule {
 		metronome.setUndividedClockTap(true);
 		tickCount = reticula::ticksGranularities[2];
 
-		srand(time(NULL));
-
 		for (int i = 0; i < 6; ++i) {
 			gateStates[i] = false;
 		}
