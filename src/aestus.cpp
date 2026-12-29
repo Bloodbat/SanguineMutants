@@ -2,16 +2,16 @@
 
 #include <array>
 
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
-#include "sanguinechannels.hpp"
 
 #include "tides/generator.h"
 #include "tides/plotter.h"
 
-#include "aestuscommon.hpp"
 #include "aestus.hpp"
+#include "aestuscommon.hpp"
 
 using namespace sanguineCommonCode;
 
@@ -94,9 +94,11 @@ struct Aestus : SanguineModule {
 		std::string getDisplayValueString() override {
 			Aestus* moduleAestus = static_cast<Aestus*>(module);
 			if (!moduleAestus->channelIsSheep[moduleAestus->displayChannel]) {
-				return aestusCommon::modeMenuLabels[moduleAestus->generators[moduleAestus->displayChannel].mode()];
+				return aestusCommon::modeMenuLabels
+					[moduleAestus->generators[moduleAestus->displayChannel].mode()];
 			} else {
-				return aestusCommon::sheepMenuLabels[moduleAestus->generators[moduleAestus->displayChannel].mode()];
+				return aestusCommon::sheepMenuLabels
+					[moduleAestus->generators[moduleAestus->displayChannel].mode()];
 			}
 		}
 	};
@@ -105,7 +107,8 @@ struct Aestus : SanguineModule {
 		std::string getDisplayValueString() override {
 			Aestus* moduleAestus = static_cast<Aestus*>(module);
 			if (!moduleAestus->bUseExternalSync) {
-				return aestusCommon::rangeMenuLabels[moduleAestus->generators[moduleAestus->displayChannel].range()];
+				return aestusCommon::rangeMenuLabels
+					[moduleAestus->generators[moduleAestus->displayChannel].range()];
 			} else {
 				return aestusCommon::rangeMenuLabels[3];
 			}
@@ -189,29 +192,31 @@ struct Aestus : SanguineModule {
 			memset(&generators[channel], 0, sizeof(sanguinetides::Generator));
 			generators[channel].Init();
 			plotters[channel].Init(sanguinetides::plotInstructions,
-				sizeof(sanguinetides::plotInstructions) / sizeof(sanguinetides::PlotInstruction));
+								   sizeof(sanguinetides::plotInstructions) /
+									   sizeof(sanguinetides::PlotInstruction));
 		}
 		std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-			static_cast<float>(sanguinetides::GENERATOR_MODE_LOOPING));
+				  static_cast<float>(sanguinetides::GENERATOR_MODE_LOOPING));
 		std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-			static_cast<float>(sanguinetides::GENERATOR_RANGE_MEDIUM));
+				  static_cast<float>(sanguinetides::GENERATOR_RANGE_MEDIUM));
 
 		init();
 	}
 
 	void process(const ProcessArgs& args) override {
-		channelCount = std::max(std::max(inputs[INPUT_PITCH].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
+		channelCount = std::max(
+			std::max(inputs[INPUT_PITCH].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
 
 		bModelConnected = inputs[INPUT_MODEL].isConnected();
 		bRangeConnected = inputs[INPUT_RANGE].isConnected();
 		if (!bRangeConnected) {
 			std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedRange));
+					  static_cast<float>(selectedRange));
 		}
 		bModeConnected = inputs[INPUT_MODE].isConnected();
 		if (!bModeConnected) {
 			std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedMode));
+					  static_cast<float>(selectedMode));
 		}
 		bClockConnected = inputs[INPUT_CLOCK].isConnected();
 
@@ -223,7 +228,8 @@ struct Aestus : SanguineModule {
 
 			bSheepSelected = params[PARAM_MODEL].getValue() > 0.f;
 
-			bUseExternalSync = ((!bSheepSelected) & (bClockConnected)) | (static_cast<int>(params[PARAM_SYNC].getValue()));
+			bUseExternalSync = ((!bSheepSelected) & (bClockConnected)) |
+							   (static_cast<int>(params[PARAM_SYNC].getValue()));
 
 			knobFrequency = params[PARAM_FREQUENCY].getValue();
 			knobFm = params[PARAM_FM].getValue();
@@ -253,30 +259,30 @@ struct Aestus : SanguineModule {
 				// Buffer loop.
 				if (generators[channel].writable_block()) {
 					// Sync.
-					// This takes a moment to catch up if sync is on and patches or presets have just been loaded!
+					// This takes a moment to catch up if sync is on and patches or presets have
+					// just been loaded!
 					if (bUseExternalSync != lastExternalSyncs[channel]) {
 						generators[channel].set_sync(bUseExternalSync);
 						lastExternalSyncs[channel] = bUseExternalSync;
 					}
 
-					float_4 inputVoltages = {
-						inputs[INPUT_FM].getNormalPolyVoltage(0.1f, channel),
-						inputs[INPUT_SHAPE].getPolyVoltage(channel),
-						inputs[INPUT_SLOPE].getPolyVoltage(channel),
-						inputs[INPUT_SMOOTHNESS].getPolyVoltage(channel)
-					};
+					float_4 inputVoltages = {inputs[INPUT_FM].getNormalPolyVoltage(0.1f, channel),
+											 inputs[INPUT_SHAPE].getPolyVoltage(channel),
+											 inputs[INPUT_SLOPE].getPolyVoltage(channel),
+											 inputs[INPUT_SMOOTHNESS].getPolyVoltage(channel)};
 
 					inputVoltages /= 5.f;
 
 					// Pitch.
 					float pitch = knobFrequency;
 					pitch += 12.f * (inputs[INPUT_PITCH].getPolyVoltage(channel) +
-						aestusCommon::calibrationOffsets[bUseCalibrationOffset]);
+									 aestusCommon::calibrationOffsets[bUseCalibrationOffset]);
 					pitch += knobFm * inputVoltages[0];
 					pitch += 60.f;
 					// Scale to the global sample rate.
 					pitch += log2SampleRate;
-					generators[channel].set_pitch(clamp(static_cast<int>(pitch) * 128, -32768, 32767));
+					generators[channel].set_pitch(
+						clamp(static_cast<int>(pitch) * 128, -32768, 32767));
 
 					// Shape, slope, smoothness.
 					inputVoltages += knobValues;
@@ -301,13 +307,16 @@ struct Aestus : SanguineModule {
 				if (inputs[INPUT_CLOCK].getPolyVoltage(channel) >= 0.7f) {
 					gate |= sanguinetides::CONTROL_CLOCK;
 				}
-				if (!(lastGates[channel] & sanguinetides::CONTROL_CLOCK) && (gate & sanguinetides::CONTROL_CLOCK)) {
+				if (!(lastGates[channel] & sanguinetides::CONTROL_CLOCK) &&
+					(gate & sanguinetides::CONTROL_CLOCK)) {
 					gate |= sanguinetides::CONTROL_CLOCK_RISING;
 				}
-				if (!(lastGates[channel] & sanguinetides::CONTROL_GATE) && (gate & sanguinetides::CONTROL_GATE)) {
+				if (!(lastGates[channel] & sanguinetides::CONTROL_GATE) &&
+					(gate & sanguinetides::CONTROL_GATE)) {
 					gate |= sanguinetides::CONTROL_GATE_RISING;
 				}
-				if ((lastGates[channel] & sanguinetides::CONTROL_GATE) && !(gate & sanguinetides::CONTROL_GATE)) {
+				if ((lastGates[channel] & sanguinetides::CONTROL_GATE) &&
+					!(gate & sanguinetides::CONTROL_GATE)) {
 					gate |= sanguinetides::CONTROL_GATE_FALLING;
 				}
 				lastGates[channel] = gate;
@@ -317,8 +326,10 @@ struct Aestus : SanguineModule {
 				int32_t bi = samples[channel].bipolar;
 
 				// Level.
-				uint16_t level = static_cast<uint16_t>(
-					clamp(inputs[INPUT_LEVEL].getNormalPolyVoltage(8.f, channel) / 8.f, 0.f, 1.f)) * 65535;
+				uint16_t level =
+					static_cast<uint16_t>(clamp(
+						inputs[INPUT_LEVEL].getNormalPolyVoltage(8.f, channel) / 8.f, 0.f, 1.f)) *
+					65535;
 				if (level < 32) {
 					level = 0;
 				}
@@ -328,10 +339,12 @@ struct Aestus : SanguineModule {
 				unipolarFlags[channel] = static_cast<float>(uni) / 65535.f;
 				float bipolarFlag = static_cast<float>(bi) / 32768.f;
 
-				outputs[OUTPUT_HIGH].setVoltage((samples[channel].flags & sanguinetides::FLAG_END_OF_ATTACK) ?
-					5.f : 0.f, channel);
-				outputs[OUTPUT_LOW].setVoltage((samples[channel].flags & sanguinetides::FLAG_END_OF_RELEASE) ?
-					5.f : 0.f, channel);
+				outputs[OUTPUT_HIGH].setVoltage(
+					(samples[channel].flags & sanguinetides::FLAG_END_OF_ATTACK) ? 5.f : 0.f,
+					channel);
+				outputs[OUTPUT_LOW].setVoltage(
+					(samples[channel].flags & sanguinetides::FLAG_END_OF_RELEASE) ? 5.f : 0.f,
+					channel);
 				outputs[OUTPUT_UNI].setVoltage(unipolarFlags[channel] * 8.f, channel);
 				outputs[OUTPUT_BI].setVoltage(bipolarFlag * 5.f, channel);
 			}
@@ -340,13 +353,18 @@ struct Aestus : SanguineModule {
 				const float sampleTime = jitteredLightsFrequency * args.sampleTime;
 
 				if (stMode.process(params[PARAM_MODE].getValue()) && !bModeConnected) {
-					selectedMode = static_cast<sanguinetides::GeneratorMode>((static_cast<int>(selectedMode) + 1) % 3);
-					std::fill(&channelModes[0], &channelModes[channelCount], static_cast<float>(selectedMode));
+					selectedMode = static_cast<sanguinetides::GeneratorMode>(
+						(static_cast<int>(selectedMode) + 1) % 3);
+					std::fill(&channelModes[0], &channelModes[channelCount],
+							  static_cast<float>(selectedMode));
 				}
 
-				if (stRange.process(params[PARAM_RANGE].getValue()) && !bRangeConnected && !bUseExternalSync) {
-					selectedRange = static_cast<sanguinetides::GeneratorRange>((static_cast<int>(selectedRange) - 1 + 3) % 3);
-					std::fill(&channelRanges[0], &channelRanges[channelCount], static_cast<float>(selectedRange));
+				if (stRange.process(params[PARAM_RANGE].getValue()) && !bRangeConnected &&
+					!bUseExternalSync) {
+					selectedRange = static_cast<sanguinetides::GeneratorRange>(
+						(static_cast<int>(selectedRange) - 1 + 3) % 3);
+					std::fill(&channelRanges[0], &channelRanges[channelCount],
+							  static_cast<float>(selectedRange));
 				}
 
 				float_4 selectorVoltages;
@@ -371,7 +389,8 @@ struct Aestus : SanguineModule {
 				}
 
 				for (int channel = 0; channel < channelCount; ++channel) {
-					channelIsSheep[channel] = (!bModelConnected && bSheepSelected) ||
+					channelIsSheep[channel] =
+						(!bModelConnected && bSheepSelected) ||
 						(bModelConnected && inputs[INPUT_MODEL].getPolyVoltage(channel) >= 1.f);
 
 					if (lastSheepFirmwares[channel] != channelIsSheep[channel]) {
@@ -383,8 +402,10 @@ struct Aestus : SanguineModule {
 					int currentLight = LIGHT_CHANNEL_1 + channel * 3;
 
 					lights[currentLight].setBrightnessSmooth(0.f, sampleTime);
-					lights[currentLight + 1].setBrightnessSmooth((!channelIsSheep[channel]), sampleTime);
-					lights[currentLight + 2].setBrightnessSmooth((channelIsSheep[channel]), sampleTime);
+					lights[currentLight + 1].setBrightnessSmooth((!channelIsSheep[channel]),
+																 sampleTime);
+					lights[currentLight + 2].setBrightnessSmooth((channelIsSheep[channel]),
+																 sampleTime);
 				}
 
 				for (int channel = channelCount; channel < PORT_MAX_CHANNELS; ++channel) {
@@ -402,28 +423,39 @@ struct Aestus : SanguineModule {
 				sanguinetides::GeneratorMode displayMode = generators[displayChannel].mode();
 				sanguinetides::GeneratorRange displayRange = generators[displayChannel].range();
 
-				lights[LIGHT_MODE].setBrightnessSmooth((displayMode == sanguinetides::GENERATOR_MODE_AD) *
-					kSanguineButtonLightValue, sampleTime);
-				lights[LIGHT_MODE + 1].setBrightnessSmooth((displayMode == sanguinetides::GENERATOR_MODE_AR) *
-					kSanguineButtonLightValue, sampleTime);
+				lights[LIGHT_MODE].setBrightnessSmooth(
+					(displayMode == sanguinetides::GENERATOR_MODE_AD) * kSanguineButtonLightValue,
+					sampleTime);
+				lights[LIGHT_MODE + 1].setBrightnessSmooth(
+					(displayMode == sanguinetides::GENERATOR_MODE_AR) * kSanguineButtonLightValue,
+					sampleTime);
 
 				bool bIsSystemTime = !(getSystemTimeMs() & 128);
 
-				lights[LIGHT_RANGE].setBrightnessSmooth((((displayRange == sanguinetides::GENERATOR_RANGE_LOW) &
-					(!bUseExternalSync)) | ((bUseExternalSync) & (bIsSystemTime))) * kSanguineButtonLightValue, sampleTime);
-				lights[LIGHT_RANGE + 1].setBrightnessSmooth((((displayRange == sanguinetides::GENERATOR_RANGE_HIGH) &
-					(!bUseExternalSync)) | ((bUseExternalSync) & (bIsSystemTime))) * kSanguineButtonLightValue, sampleTime);
+				lights[LIGHT_RANGE].setBrightnessSmooth(
+					(((displayRange == sanguinetides::GENERATOR_RANGE_LOW) & (!bUseExternalSync)) |
+					 ((bUseExternalSync) & (bIsSystemTime))) *
+						kSanguineButtonLightValue,
+					sampleTime);
+				lights[LIGHT_RANGE + 1].setBrightnessSmooth(
+					(((displayRange == sanguinetides::GENERATOR_RANGE_HIGH) & (!bUseExternalSync)) |
+					 ((bUseExternalSync) & (bIsSystemTime))) *
+						kSanguineButtonLightValue,
+					sampleTime);
 
 				if (samples[displayChannel].flags & sanguinetides::FLAG_END_OF_ATTACK) {
 					unipolarFlags[displayChannel] = -unipolarFlags[displayChannel];
 				}
-				lights[LIGHT_PHASE].setBrightnessSmooth(fmaxf(0.f, unipolarFlags[displayChannel]), sampleTime);
-				lights[LIGHT_PHASE + 1].setBrightnessSmooth(fmaxf(0.f, -unipolarFlags[displayChannel]), sampleTime);
+				lights[LIGHT_PHASE].setBrightnessSmooth(fmaxf(0.f, unipolarFlags[displayChannel]),
+														sampleTime);
+				lights[LIGHT_PHASE + 1].setBrightnessSmooth(
+					fmaxf(0.f, -unipolarFlags[displayChannel]), sampleTime);
 
-				lights[LIGHT_SYNC].setBrightnessSmooth(static_cast<int>(bUseExternalSync) *
-					kSanguineButtonLightValue, sampleTime);
+				lights[LIGHT_SYNC].setBrightnessSmooth(
+					static_cast<int>(bUseExternalSync) * kSanguineButtonLightValue, sampleTime);
 
-				displayModel = aestus::displayModels[static_cast<int>(channelIsSheep[displayChannel])];
+				displayModel =
+					aestus::displayModels[static_cast<int>(channelIsSheep[displayChannel])];
 
 				if (!channelIsSheep[displayChannel]) {
 					paramQuantities[PARAM_MODE]->name = aestusCommon::modelModeHeaders[0];
@@ -436,10 +468,13 @@ struct Aestus : SanguineModule {
 				if (++frames[channel] >= sanguinetides::kBlockSize) {
 					frames[channel] = 0;
 					plotters[channel].Run();
-					outputs[OUTPUT_UNI].setVoltage(rescale(
-						static_cast<float>(plotters[channel].x()), 0.f, UINT16_MAX, -8.f, 8.f), channel);
-					outputs[OUTPUT_BI].setVoltage(rescale(
-						static_cast<float>(plotters[channel].y()), 0.f, UINT16_MAX, 8.f, -8.f), channel);
+					outputs[OUTPUT_UNI].setVoltage(
+						rescale(static_cast<float>(plotters[channel].x()), 0.f, UINT16_MAX, -8.f,
+								8.f),
+						channel);
+					outputs[OUTPUT_BI].setVoltage(rescale(static_cast<float>(plotters[channel].y()),
+														  0.f, UINT16_MAX, 8.f, -8.f),
+												  channel);
 				}
 			}
 
@@ -503,8 +538,8 @@ struct Aestus : SanguineModule {
 	}
 
 	void onAdd(const AddEvent& e) override {
-		jitteredLightsFrequency = aestusCommon::kLightsFrequency +
-			(getId() % aestusCommon::kLightsFrequency);
+		jitteredLightsFrequency =
+			aestusCommon::kLightsFrequency + (getId() % aestusCommon::kLightsFrequency);
 		lightsDivider.setDivision(jitteredLightsFrequency);
 	}
 
@@ -528,13 +563,13 @@ struct Aestus : SanguineModule {
 		if (getJsonInt(rootJ, "mode", intValue)) {
 			selectedMode = static_cast<sanguinetides::GeneratorMode>(intValue);
 			std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedMode));
+					  static_cast<float>(selectedMode));
 		}
 
 		if (getJsonInt(rootJ, "range", intValue)) {
 			selectedRange = static_cast<sanguinetides::GeneratorRange>(intValue);
 			std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedRange));
+					  static_cast<float>(selectedRange));
 		}
 
 		getJsonBoolean(rootJ, "useCalibrationOffset", bUseCalibrationOffset);
@@ -578,11 +613,14 @@ struct AestusWidget : SanguineModuleWidget {
 		FramebufferWidget* aestusFrameBuffer = new FramebufferWidget();
 		addChild(aestusFrameBuffer);
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 17.302), module, Aestus::INPUT_MODEL));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 17.302),
+													   module, Aestus::INPUT_MODEL));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(16.25, 17.302), module, Aestus::PARAM_MODEL));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(16.25, 17.302), module,
+											  Aestus::PARAM_MODEL));
 
-		SanguineTinyNumericDisplay* displayModel = new SanguineTinyNumericDisplay(1, module, 27.524, 17.302);
+		SanguineTinyNumericDisplay* displayModel =
+			new SanguineTinyNumericDisplay(1, module, 27.524, 17.302);
 		displayModel->displayType = DISPLAY_STRING;
 		aestusFrameBuffer->addChild(displayModel);
 		displayModel->fallbackString = aestus::displayModels[0];
@@ -604,49 +642,74 @@ struct AestusWidget : SanguineModuleWidget {
 		const int kLightOffset = 8;
 
 		for (int light = 0; light < kLightOffset; ++light) {
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, kFirstRowY),
-				module, Aestus::LIGHT_CHANNEL_1 + light * 3));
-			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, kSecondRowY),
-				module, Aestus::LIGHT_CHANNEL_1 + (light + kLightOffset) * 3));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, kFirstRowY), module,
+				Aestus::LIGHT_CHANNEL_1 + light * 3));
+			addChild(createLightCentered<SmallSimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, kSecondRowY), module,
+				Aestus::LIGHT_CHANNEL_1 + (light + kLightOffset) * 3));
 			currentX += kDeltaX;
 		}
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 29.512), module, Aestus::INPUT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(20.888, 29.512),
-			module, Aestus::PARAM_MODE, Aestus::LIGHT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 29.512),
+													   module, Aestus::INPUT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(20.888, 29.512), module, Aestus::PARAM_MODE,
+			Aestus::LIGHT_MODE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(10.671, 38.54), module,
-			Aestus::PARAM_SYNC, Aestus::LIGHT_SYNC));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(10.671, 38.54), module, Aestus::PARAM_SYNC, Aestus::LIGHT_SYNC));
 
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(20.888, 38.54), module, Aestus::LIGHT_PHASE));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(20.888, 38.54), module, Aestus::LIGHT_PHASE));
 
-		addParam(createParamCentered<Sanguine3PSRed>(millimetersToPixelsVec(35.56, 38.54), module, Aestus::PARAM_FREQUENCY));
+		addParam(createParamCentered<Sanguine3PSRed>(millimetersToPixelsVec(35.56, 38.54), module,
+													 Aestus::PARAM_FREQUENCY));
 
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(59.142, 38.54), module, Aestus::PARAM_FM));
+		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(59.142, 38.54), module,
+													 Aestus::PARAM_FM));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 47.569), module, Aestus::INPUT_RANGE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(20.888, 47.569),
-			module, Aestus::PARAM_RANGE, Aestus::LIGHT_RANGE));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 47.569),
+													   module, Aestus::INPUT_RANGE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(20.888, 47.569), module, Aestus::PARAM_RANGE,
+			Aestus::LIGHT_RANGE));
 
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(11.966, 65.455), module, Aestus::PARAM_SHAPE));
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(35.56, 65.455), module, Aestus::PARAM_SLOPE));
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(59.142, 65.455), module, Aestus::PARAM_SMOOTHNESS));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(11.966, 65.455),
+														module, Aestus::PARAM_SHAPE));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(35.56, 65.455),
+														module, Aestus::PARAM_SLOPE));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(59.142, 65.455),
+														module, Aestus::PARAM_SMOOTHNESS));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(11.966, 81.595), module, Aestus::INPUT_SHAPE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.56, 81.595), module, Aestus::INPUT_SLOPE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(59.142, 81.595), module, Aestus::INPUT_SMOOTHNESS));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(11.966, 81.595),
+														module, Aestus::INPUT_SHAPE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.56, 81.595),
+														module, Aestus::INPUT_SLOPE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(59.142, 81.595),
+														module, Aestus::INPUT_SMOOTHNESS));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 98.26), module, Aestus::INPUT_TRIGGER));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(21.11, 98.26), module, Aestus::INPUT_FREEZE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.554, 98.26), module, Aestus::INPUT_PITCH));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(49.998, 98.26), module, Aestus::INPUT_FM));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(64.442, 98.26), module, Aestus::INPUT_LEVEL));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 98.26),
+														module, Aestus::INPUT_TRIGGER));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(21.11, 98.26),
+														module, Aestus::INPUT_FREEZE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.554, 98.26),
+														module, Aestus::INPUT_PITCH));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(49.998, 98.26),
+														module, Aestus::INPUT_FM));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(64.442, 98.26),
+														module, Aestus::INPUT_LEVEL));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 111.643), module, Aestus::INPUT_CLOCK));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(21.11, 111.643), module, Aestus::OUTPUT_HIGH));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(35.554, 111.643), module, Aestus::OUTPUT_LOW));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(49.998, 111.643), module, Aestus::OUTPUT_UNI));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(64.442, 111.643), module, Aestus::OUTPUT_BI));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 111.643),
+														module, Aestus::INPUT_CLOCK));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(21.11, 111.643),
+													   module, Aestus::OUTPUT_HIGH));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(35.554, 111.643),
+													   module, Aestus::OUTPUT_LOW));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(49.998, 111.643),
+													   module, Aestus::OUTPUT_UNI));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(64.442, 111.643),
+													   module, Aestus::OUTPUT_BI));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -658,50 +721,43 @@ struct AestusWidget : SanguineModuleWidget {
 
 			menu->addChild(new MenuSeparator);
 
-			menu->addChild(createIndexSubmenuItem("Model", aestus::menuLabels,
+			menu->addChild(createIndexSubmenuItem(
+				"Model", aestus::menuLabels,
 				[=]() { return module->params[Aestus::PARAM_MODEL].getValue(); },
-				[=](int i) { module->setModel(i); }
-			));
+				[=](int i) { module->setModel(i); }));
 
 			if (!module->bSheepSelected) {
-				menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[0], aestusCommon::modeMenuLabels,
-					[=]() { return module->selectedMode; },
-					[=](int i) { module->setMode(i); }
-				));
+				menu->addChild(createIndexSubmenuItem(
+					aestusCommon::modelModeHeaders[0], aestusCommon::modeMenuLabels,
+					[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			} else {
-				menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[1], aestusCommon::sheepMenuLabels,
-					[=]() { return module->selectedMode; },
-					[=](int i) { module->setMode(i); }
-				));
+				menu->addChild(createIndexSubmenuItem(
+					aestusCommon::modelModeHeaders[1], aestusCommon::sheepMenuLabels,
+					[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			}
 
-			menu->addChild(createIndexSubmenuItem("Range", aestusCommon::rangeMenuLabels,
-				[=]() { return module->selectedRange; },
-				[=](int i) { module->setRange(i); }
-			));
+			menu->addChild(createIndexSubmenuItem(
+				"Range", aestusCommon::rangeMenuLabels, [=]() { return module->selectedRange; },
+				[=](int i) { module->setRange(i); }));
 
 			menu->addChild(new MenuSeparator);
 
-			menu->addChild(createSubmenuItem("Options", "",
-				[=](Menu* menu) {
-					std::vector<std::string> availableChannels;
-					for (int i = 0; i < module->channelCount; ++i) {
-						availableChannels.push_back(channelNumbers[i]);
-					}
-					menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-						[=]() {return module->displayChannel; },
-						[=](int i) {module->displayChannel = i; }
-					));
+			menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+				std::vector<std::string> availableChannels;
+				for (int i = 0; i < module->channelCount; ++i) {
+					availableChannels.push_back(channelNumbers[i]);
 				}
-			));
+				menu->addChild(createIndexSubmenuItem(
+					"Display channel", availableChannels, [=]() { return module->displayChannel; },
+					[=](int i) { module->displayChannel = i; }));
+			}));
 
 			menu->addChild(new MenuSeparator);
 
-			menu->addChild(createSubmenuItem("Compatibility options", "",
-				[=](Menu* menu) {
-					menu->addChild(createBoolPtrMenuItem("Frequency knob center is C4", "", &module->bUseCalibrationOffset));
-				}
-			));
+			menu->addChild(createSubmenuItem("Compatibility options", "", [=](Menu* menu) {
+				menu->addChild(createBoolPtrMenuItem("Frequency knob center is C4", "",
+													 &module->bUseCalibrationOffset));
+			}));
 		}
 
 		menu->addChild(new MenuSeparator);

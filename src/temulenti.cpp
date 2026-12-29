@@ -2,13 +2,13 @@
 
 #include <array>
 
+#include "sanguinechannels.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
 #include "sanguinejson.hpp"
-#include "sanguinechannels.hpp"
 
-#include "bumps/bumps_generator.h"
 #include "bumps/bumps_cv_scaler.h"
+#include "bumps/bumps_generator.h"
 
 #include "aestuscommon.hpp"
 #include "temulenti.hpp"
@@ -101,16 +101,20 @@ struct Temulenti : SanguineModule {
 			Temulenti* moduleTemulenti = static_cast<Temulenti*>(module);
 			switch (moduleTemulenti->generators[moduleTemulenti->displayChannel].feature_mode_) {
 			case bumps::Generator::FEAT_MODE_RANDOM:
-				return temulenti::drunksModeLabels[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
+				return temulenti::drunksModeLabels
+					[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
 				break;
 			case bumps::Generator::FEAT_MODE_HARMONIC:
-				return temulenti::bumpsModeLabels[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
+				return temulenti::bumpsModeLabels
+					[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
 				break;
 			case bumps::Generator::FEAT_MODE_SHEEP:
-				return aestusCommon::sheepMenuLabels[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
+				return aestusCommon::sheepMenuLabels
+					[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
 				break;
 			default:
-				return aestusCommon::modeMenuLabels[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
+				return aestusCommon::modeMenuLabels
+					[moduleTemulenti->generators[moduleTemulenti->displayChannel].mode()];
 				break;
 			}
 		}
@@ -120,7 +124,8 @@ struct Temulenti : SanguineModule {
 		std::string getDisplayValueString() override {
 			Temulenti* moduleTemulenti = static_cast<Temulenti*>(module);
 			if (!moduleTemulenti->bUseExternalSync) {
-				return aestusCommon::rangeMenuLabels[moduleTemulenti->generators[moduleTemulenti->displayChannel].range()];
+				return aestusCommon::rangeMenuLabels
+					[moduleTemulenti->generators[moduleTemulenti->displayChannel].range()];
 			} else {
 				return aestusCommon::rangeMenuLabels[3];
 			}
@@ -210,30 +215,31 @@ struct Temulenti : SanguineModule {
 		}
 
 		std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-			static_cast<float>(bumps::GENERATOR_MODE_LOOPING));
+				  static_cast<float>(bumps::GENERATOR_MODE_LOOPING));
 		std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-			static_cast<float>(bumps::GENERATOR_RANGE_MEDIUM));
+				  static_cast<float>(bumps::GENERATOR_RANGE_MEDIUM));
 
 		init();
 	}
 
 	void process(const ProcessArgs& args) override {
-		channelCount = std::max(std::max(inputs[INPUT_PITCH].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
+		channelCount = std::max(
+			std::max(inputs[INPUT_PITCH].getChannels(), inputs[INPUT_TRIGGER].getChannels()), 1);
 
 		bModelConnected = inputs[INPUT_MODEL].isConnected();
 		if (!bModelConnected) {
 			std::fill(&channelModels[0], &channelModels[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedFeatureMode));
+					  static_cast<float>(selectedFeatureMode));
 		}
 		bRangeConnected = inputs[INPUT_RANGE].isConnected();
 		if (!bRangeConnected) {
 			std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedRange));
+					  static_cast<float>(selectedRange));
 		}
 		bModeConnected = inputs[INPUT_MODE].isConnected();
 		if (!bModeConnected) {
 			std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedMode));
+					  static_cast<float>(selectedMode));
 		}
 		bQuantizerConnected = inputs[INPUT_QUANTIZER].isConnected();
 		if (!bQuantizerConnected) {
@@ -258,7 +264,7 @@ struct Temulenti : SanguineModule {
 
 		if (!bModelConnected) {
 			std::fill(&channelModels[0], &channelModels[channelCount],
-				static_cast<float>(selectedFeatureMode));
+					  static_cast<float>(selectedFeatureMode));
 		}
 
 		if (!bQuantizerConnected) {
@@ -280,32 +286,35 @@ struct Temulenti : SanguineModule {
 				lastRanges[channel] = newRange;
 			}
 
-			//Buffer loop.
+			// Buffer loop.
 			if (generators[channel].writable_block()) {
 				// Sync.
-				// This takes a moment to catch up if sync is on and patches or presets have just been loaded!
+				// This takes a moment to catch up if sync is on and patches or presets have just
+				// been loaded!
 				if (bUseExternalSync != lastExternalSyncs[channel]) {
 					generators[channel].set_sync(bUseExternalSync);
 					lastExternalSyncs[channel] = bUseExternalSync;
 				}
 
-				float_4 inputVoltages = {
-					inputs[INPUT_FM].getNormalPolyVoltage(0.1f, channel),
-					inputs[INPUT_SHAPE].getPolyVoltage(channel),
-					inputs[INPUT_SLOPE].getPolyVoltage(channel),
-					inputs[INPUT_SMOOTHNESS].getPolyVoltage(channel)
-				};
+				float_4 inputVoltages = {inputs[INPUT_FM].getNormalPolyVoltage(0.1f, channel),
+										 inputs[INPUT_SHAPE].getPolyVoltage(channel),
+										 inputs[INPUT_SLOPE].getPolyVoltage(channel),
+										 inputs[INPUT_SMOOTHNESS].getPolyVoltage(channel)};
 
 				inputVoltages /= 5.f;
 
 				// Pitch.
-				float pitchParam = knobFrequency + (inputs[INPUT_PITCH].getPolyVoltage(channel) +
-					aestusCommon::calibrationOffsets[bUseCalibrationOffset]) * 12.f;
+				float pitchParam =
+					knobFrequency + (inputs[INPUT_PITCH].getPolyVoltage(channel) +
+									 aestusCommon::calibrationOffsets[bUseCalibrationOffset]) *
+										12.f;
 				float fm = clamp(inputVoltages[0] * knobFm / 12.f, -1.f, 1.f) * 1536.f;
 
 				pitchParam += 60.f;
-				// This is probably not original but seems useful to keep the same frequency as in normal mode.
-				if (generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC && !bUseCalibrationOffset) {
+				// This is probably not original but seems useful to keep the same frequency as in
+				// normal mode.
+				if (generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC &&
+					!bUseCalibrationOffset) {
 					pitchParam -= 12.f;
 				}
 
@@ -316,7 +325,8 @@ struct Temulenti : SanguineModule {
 					uint16_t semi = pitch >> 7;
 					uint16_t octaves = semi / 12;
 					semi -= octaves * 12;
-					pitch = octaves * bumps::kOctave + bumps::quantize_lut[quantizers[channel] - 1][semi];
+					pitch = octaves * bumps::kOctave +
+							bumps::quantize_lut[quantizers[channel] - 1][semi];
 				}
 
 				// Scale to the global sample rate.
@@ -329,7 +339,8 @@ struct Temulenti : SanguineModule {
 				}
 
 				if (generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_RANDOM) {
-					generators[channel].set_pulse_width(clamp(1.f - -knobFm / 12.f, 0.f, 2.f) * 32767);
+					generators[channel].set_pulse_width(clamp(1.f - -knobFm / 12.f, 0.f, 2.f) *
+														32767);
 				}
 
 				// Shape, slope, smoothness.
@@ -374,8 +385,10 @@ struct Temulenti : SanguineModule {
 			int32_t bi = samples[channel].bipolar;
 
 			// Level.
-			uint16_t level = static_cast<uint16_t>(
-				clamp(inputs[INPUT_LEVEL].getNormalPolyVoltage(8.f, channel) / 8.f, 0.f, 1.f)) * 65535;
+			uint16_t level =
+				static_cast<uint16_t>(
+					clamp(inputs[INPUT_LEVEL].getNormalPolyVoltage(8.f, channel) / 8.f, 0.f, 1.f)) *
+				65535;
 			if (level < 32) {
 				level = 0;
 			}
@@ -385,10 +398,10 @@ struct Temulenti : SanguineModule {
 			unipolarFlags[channel] = static_cast<float>(uni) / 65535.f;
 			float bipolarFlag = static_cast<float>(bi) / 32768.f;
 
-			outputs[OUTPUT_HIGH].setVoltage((samples[channel].flags & bumps::FLAG_END_OF_ATTACK) ?
-				5.f : 0.f, channel);
-			outputs[OUTPUT_LOW].setVoltage((samples[channel].flags & bumps::FLAG_END_OF_RELEASE) ?
-				5.f : 0.f, channel);
+			outputs[OUTPUT_HIGH].setVoltage(
+				(samples[channel].flags & bumps::FLAG_END_OF_ATTACK) ? 5.f : 0.f, channel);
+			outputs[OUTPUT_LOW].setVoltage(
+				(samples[channel].flags & bumps::FLAG_END_OF_RELEASE) ? 5.f : 0.f, channel);
 			outputs[OUTPUT_UNI].setVoltage(unipolarFlags[channel] * 8.f, channel);
 			outputs[OUTPUT_BI].setVoltage(bipolarFlag * 5.f, channel);
 		}
@@ -402,13 +415,18 @@ struct Temulenti : SanguineModule {
 			const float sampleTime = jitteredLightsFrequency * args.sampleTime;
 
 			if (stMode.process(params[PARAM_MODE].getValue()) && !bModeConnected) {
-				selectedMode = static_cast<bumps::GeneratorMode>((static_cast<int>(selectedMode) + 1) % 3);
-				std::fill(&channelModes[0], &channelModes[channelCount], static_cast<float>(selectedMode));
+				selectedMode =
+					static_cast<bumps::GeneratorMode>((static_cast<int>(selectedMode) + 1) % 3);
+				std::fill(&channelModes[0], &channelModes[channelCount],
+						  static_cast<float>(selectedMode));
 			}
 
-			if (stRange.process(params[PARAM_RANGE].getValue()) && !bRangeConnected && !bUseExternalSync) {
-				selectedRange = static_cast<bumps::GeneratorRange>((static_cast<int>(selectedRange) - 1 + 3) % 3);
-				std::fill(&channelRanges[0], &channelRanges[channelCount], static_cast<float>(selectedRange));
+			if (stRange.process(params[PARAM_RANGE].getValue()) && !bRangeConnected &&
+				!bUseExternalSync) {
+				selectedRange = static_cast<bumps::GeneratorRange>(
+					(static_cast<int>(selectedRange) - 1 + 3) % 3);
+				std::fill(&channelRanges[0], &channelRanges[channelCount],
+						  static_cast<float>(selectedRange));
 			}
 
 			float_4 selectorVoltages;
@@ -467,12 +485,15 @@ struct Temulenti : SanguineModule {
 
 				lights[currentLight].setBrightnessSmooth(
 					((generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_RANDOM) |
-						(generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC)), sampleTime);
+					 (generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC)),
+					sampleTime);
 				lights[currentLight + 1].setBrightnessSmooth(
 					((generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_FUNCTION) |
-						(generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC)), sampleTime);
+					 (generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_HARMONIC)),
+					sampleTime);
 				lights[currentLight + 2].setBrightnessSmooth(
-					(generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_SHEEP), sampleTime);
+					(generators[channel].feature_mode_ == bumps::Generator::FEAT_MODE_SHEEP),
+					sampleTime);
 			}
 
 			for (int channel = channelCount; channel < PORT_MAX_CHANNELS; ++channel) {
@@ -487,35 +508,47 @@ struct Temulenti : SanguineModule {
 				displayChannel = channelCount - 1;
 			}
 
-			bumps::Generator::FeatureMode displayFeatureMode = generators[displayChannel].feature_mode_;
+			bumps::Generator::FeatureMode displayFeatureMode =
+				generators[displayChannel].feature_mode_;
 			bumps::GeneratorMode displayMode = generators[displayChannel].mode();
 			bumps::GeneratorRange displayRange = generators[displayChannel].range();
 
 
-			lights[LIGHT_MODE].setBrightnessSmooth((displayMode == bumps::GENERATOR_MODE_AD) *
-				kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_MODE + 1].setBrightnessSmooth((displayMode == bumps::GENERATOR_MODE_AR) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_MODE].setBrightnessSmooth(
+				(displayMode == bumps::GENERATOR_MODE_AD) * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_MODE + 1].setBrightnessSmooth(
+				(displayMode == bumps::GENERATOR_MODE_AR) * kSanguineButtonLightValue, sampleTime);
 
 			bool bIsSystemTime = !(getSystemTimeMs() & 128);
 
-			lights[LIGHT_RANGE].setBrightnessSmooth((((displayRange == bumps::GENERATOR_RANGE_LOW) &
-				(!bUseExternalSync)) | ((bUseExternalSync) & (bIsSystemTime))) * kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_RANGE + 1].setBrightnessSmooth((((displayRange == bumps::GENERATOR_RANGE_HIGH) &
-				(!bUseExternalSync)) | ((bUseExternalSync) & (bIsSystemTime))) * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_RANGE].setBrightnessSmooth(
+				(((displayRange == bumps::GENERATOR_RANGE_LOW) & (!bUseExternalSync)) |
+				 ((bUseExternalSync) & (bIsSystemTime))) *
+					kSanguineButtonLightValue,
+				sampleTime);
+			lights[LIGHT_RANGE + 1].setBrightnessSmooth(
+				(((displayRange == bumps::GENERATOR_RANGE_HIGH) & (!bUseExternalSync)) |
+				 ((bUseExternalSync) & (bIsSystemTime))) *
+					kSanguineButtonLightValue,
+				sampleTime);
 
 			if (samples[displayChannel].flags & bumps::FLAG_END_OF_ATTACK) {
 				unipolarFlags[displayChannel] = -unipolarFlags[displayChannel];
 			}
-			lights[LIGHT_PHASE].setBrightnessSmooth(fmaxf(0.f, unipolarFlags[displayChannel]), sampleTime);
-			lights[LIGHT_PHASE + 1].setBrightnessSmooth(fmaxf(0.f, -unipolarFlags[displayChannel]), sampleTime);
+			lights[LIGHT_PHASE].setBrightnessSmooth(fmaxf(0.f, unipolarFlags[displayChannel]),
+													sampleTime);
+			lights[LIGHT_PHASE + 1].setBrightnessSmooth(fmaxf(0.f, -unipolarFlags[displayChannel]),
+														sampleTime);
 
-			lights[LIGHT_SYNC].setBrightnessSmooth(static_cast<int>(bUseExternalSync) *
-				kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_SYNC].setBrightnessSmooth(
+				static_cast<int>(bUseExternalSync) * kSanguineButtonLightValue, sampleTime);
 
-			lights[LIGHT_QUANTIZER1].setBrightnessSmooth(quantizers[displayChannel] & 1, sampleTime);
-			lights[LIGHT_QUANTIZER2].setBrightnessSmooth(quantizers[displayChannel] & 2, sampleTime);
-			lights[LIGHT_QUANTIZER3].setBrightnessSmooth(quantizers[displayChannel] & 4, sampleTime);
+			lights[LIGHT_QUANTIZER1].setBrightnessSmooth(quantizers[displayChannel] & 1,
+														 sampleTime);
+			lights[LIGHT_QUANTIZER2].setBrightnessSmooth(quantizers[displayChannel] & 2,
+														 sampleTime);
+			lights[LIGHT_QUANTIZER3].setBrightnessSmooth(quantizers[displayChannel] & 4,
+														 sampleTime);
 
 			displayModel = temulenti::displayModels[displayFeatureMode];
 
@@ -582,13 +615,13 @@ struct Temulenti : SanguineModule {
 		if (getJsonInt(rootJ, "mode", intValue)) {
 			selectedMode = static_cast<bumps::GeneratorMode>(intValue);
 			std::fill(&channelModes[0], &channelModes[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedMode));
+					  static_cast<float>(selectedMode));
 		}
 
 		if (getJsonInt(rootJ, "range", intValue)) {
 			selectedRange = static_cast<bumps::GeneratorRange>(intValue);
 			std::fill(&channelRanges[0], &channelRanges[PORT_MAX_CHANNELS],
-				static_cast<float>(selectedRange));
+					  static_cast<float>(selectedRange));
 		}
 
 		getJsonBoolean(rootJ, "useCalibrationOffset", bUseCalibrationOffset);
@@ -604,8 +637,8 @@ struct Temulenti : SanguineModule {
 	}
 
 	void onAdd(const AddEvent& e) override {
-		jitteredLightsFrequency = aestusCommon::kLightsFrequency +
-			(getId() % aestusCommon::kLightsFrequency);
+		jitteredLightsFrequency =
+			aestusCommon::kLightsFrequency + (getId() % aestusCommon::kLightsFrequency);
 		lightsDivider.setDivision(jitteredLightsFrequency);
 	}
 
@@ -642,11 +675,14 @@ struct TemulentiWidget : SanguineModuleWidget {
 
 		addChild(temulentiFrameBuffer);
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 17.302), module, Temulenti::INPUT_MODEL));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 17.302),
+													   module, Temulenti::INPUT_MODEL));
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(16.25, 17.302), module, Temulenti::PARAM_MODEL));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(16.25, 17.302), module,
+											  Temulenti::PARAM_MODEL));
 
-		SanguineTinyNumericDisplay* displayModel = new SanguineTinyNumericDisplay(1, module, 27.524, 17.302);
+		SanguineTinyNumericDisplay* displayModel =
+			new SanguineTinyNumericDisplay(1, module, 27.524, 17.302);
 		displayModel->displayType = DISPLAY_STRING;
 		temulentiFrameBuffer->addChild(displayModel);
 		displayModel->fallbackString = temulenti::displayModels[0];
@@ -668,56 +704,87 @@ struct TemulentiWidget : SanguineModuleWidget {
 		const int kLightOffset = 8;
 
 		for (int light = 0; light < kLightOffset; ++light) {
-			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, kFirstRowY),
-				module, Temulenti::LIGHT_CHANNEL_1 + light * 3));
-			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(millimetersToPixelsVec(currentX, kSecondRowY),
-				module, Temulenti::LIGHT_CHANNEL_1 + (light + kLightOffset) * 3));
+			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, kFirstRowY), module,
+				Temulenti::LIGHT_CHANNEL_1 + light * 3));
+			addChild(createLightCentered<TinySimpleLight<RedGreenBlueLight>>(
+				millimetersToPixelsVec(currentX, kSecondRowY), module,
+				Temulenti::LIGHT_CHANNEL_1 + (light + kLightOffset) * 3));
 			currentX += kDeltaX;
 		}
 
-		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(54.875, 17.302), module, Temulenti::PARAM_QUANTIZER));
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(65.946, 17.302), module, Temulenti::INPUT_QUANTIZER));
+		addParam(createParamCentered<Trimpot>(millimetersToPixelsVec(54.875, 17.302), module,
+											  Temulenti::PARAM_QUANTIZER));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(65.946, 17.302),
+													   module, Temulenti::INPUT_QUANTIZER));
 
-		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(52.477, 21.731), module, Temulenti::LIGHT_QUANTIZER1));
-		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(54.875, 21.731), module, Temulenti::LIGHT_QUANTIZER2));
-		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(57.264, 21.731), module, Temulenti::LIGHT_QUANTIZER3));
+		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(52.477, 21.731),
+															module, Temulenti::LIGHT_QUANTIZER1));
+		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(54.875, 21.731),
+															module, Temulenti::LIGHT_QUANTIZER2));
+		addChild(createLightCentered<TinyLight<GreenLight>>(millimetersToPixelsVec(57.264, 21.731),
+															module, Temulenti::LIGHT_QUANTIZER3));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 29.512), module, Temulenti::INPUT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(20.888, 29.512), module,
-			Temulenti::PARAM_MODE, Temulenti::LIGHT_MODE));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 29.512),
+													   module, Temulenti::INPUT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(20.888, 29.512), module, Temulenti::PARAM_MODE,
+			Temulenti::LIGHT_MODE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(10.671, 38.54), module,
-			Temulenti::PARAM_SYNC, Temulenti::LIGHT_SYNC));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(10.671, 38.54), module, Temulenti::PARAM_SYNC,
+			Temulenti::LIGHT_SYNC));
 
-		addChild(createLightCentered<MediumLight<GreenRedLight>>(millimetersToPixelsVec(20.888, 38.54), module, Temulenti::LIGHT_PHASE));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(
+			millimetersToPixelsVec(20.888, 38.54), module, Temulenti::LIGHT_PHASE));
 
-		addParam(createParamCentered<Sanguine3PSRed>(millimetersToPixelsVec(35.56, 38.54), module, Temulenti::PARAM_FREQUENCY));
+		addParam(createParamCentered<Sanguine3PSRed>(millimetersToPixelsVec(35.56, 38.54), module,
+													 Temulenti::PARAM_FREQUENCY));
 
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(59.142, 38.54), module, Temulenti::PARAM_FM));
+		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(59.142, 38.54), module,
+													 Temulenti::PARAM_FM));
 
-		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 47.569), module, Temulenti::INPUT_RANGE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(20.888, 47.569),
-			module, Temulenti::PARAM_RANGE, Temulenti::LIGHT_RANGE));
+		addInput(createInputCentered<BananutBlackPoly>(millimetersToPixelsVec(5.171, 47.569),
+													   module, Temulenti::INPUT_RANGE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(20.888, 47.569), module, Temulenti::PARAM_RANGE,
+			Temulenti::LIGHT_RANGE));
 
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(11.966, 65.455), module, Temulenti::PARAM_SHAPE));
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(35.56, 65.455), module, Temulenti::PARAM_SLOPE));
-		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(59.142, 65.455), module, Temulenti::PARAM_SMOOTHNESS));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(11.966, 65.455),
+														module, Temulenti::PARAM_SHAPE));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(35.56, 65.455),
+														module, Temulenti::PARAM_SLOPE));
+		addParam(createParamCentered<Sanguine1PSPurple>(millimetersToPixelsVec(59.142, 65.455),
+														module, Temulenti::PARAM_SMOOTHNESS));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(11.966, 81.595), module, Temulenti::INPUT_SHAPE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.56, 81.595), module, Temulenti::INPUT_SLOPE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(59.142, 81.595), module, Temulenti::INPUT_SMOOTHNESS));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(11.966, 81.595),
+														module, Temulenti::INPUT_SHAPE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.56, 81.595),
+														module, Temulenti::INPUT_SLOPE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(59.142, 81.595),
+														module, Temulenti::INPUT_SMOOTHNESS));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 98.26), module, Temulenti::INPUT_TRIGGER));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(21.11, 98.26), module, Temulenti::INPUT_FREEZE));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.554, 98.26), module, Temulenti::INPUT_PITCH));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(49.998, 98.26), module, Temulenti::INPUT_FM));
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(64.442, 98.26), module, Temulenti::INPUT_LEVEL));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 98.26),
+														module, Temulenti::INPUT_TRIGGER));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(21.11, 98.26),
+														module, Temulenti::INPUT_FREEZE));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(35.554, 98.26),
+														module, Temulenti::INPUT_PITCH));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(49.998, 98.26),
+														module, Temulenti::INPUT_FM));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(64.442, 98.26),
+														module, Temulenti::INPUT_LEVEL));
 
-		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 111.643), module, Temulenti::INPUT_CLOCK));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(21.11, 111.643), module, Temulenti::OUTPUT_HIGH));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(35.554, 111.643), module, Temulenti::OUTPUT_LOW));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(49.998, 111.643), module, Temulenti::OUTPUT_UNI));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(64.442, 111.643), module, Temulenti::OUTPUT_BI));
+		addInput(createInputCentered<BananutPurplePoly>(millimetersToPixelsVec(6.665, 111.643),
+														module, Temulenti::INPUT_CLOCK));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(21.11, 111.643),
+													   module, Temulenti::OUTPUT_HIGH));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(35.554, 111.643),
+													   module, Temulenti::OUTPUT_LOW));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(49.998, 111.643),
+													   module, Temulenti::OUTPUT_UNI));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(64.442, 111.643),
+													   module, Temulenti::OUTPUT_BI));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -728,76 +795,66 @@ struct TemulentiWidget : SanguineModuleWidget {
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Model", temulenti::menuLabels,
+		menu->addChild(createIndexSubmenuItem(
+			"Model", temulenti::menuLabels,
 			[=]() { return module->params[Temulenti::PARAM_MODEL].getValue(); },
-			[=](int i) { module->setModel(i); }
-		));
+			[=](int i) { module->setModel(i); }));
 
 		std::string rangeLabel;
-		switch (module->selectedFeatureMode)
-		{
+		switch (module->selectedFeatureMode) {
 		case bumps::Generator::FEAT_MODE_RANDOM:
-			menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[0], temulenti::drunksModeLabels,
-				[=]() { return module->selectedMode; },
-				[=](int i) { module->setMode(i); }
-			));
+			menu->addChild(createIndexSubmenuItem(
+				aestusCommon::modelModeHeaders[0], temulenti::drunksModeLabels,
+				[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			rangeLabel = temulenti::modelRangeHeaders[0];
 			break;
 		case bumps::Generator::FEAT_MODE_HARMONIC:
-			menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[2], temulenti::bumpsModeLabels,
-				[=]() { return module->selectedMode; },
-				[=](int i) { module->setMode(i); }
-			));
+			menu->addChild(createIndexSubmenuItem(
+				aestusCommon::modelModeHeaders[2], temulenti::bumpsModeLabels,
+				[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			rangeLabel = temulenti::modelRangeHeaders[1];
 			break;
 		case bumps::Generator::FEAT_MODE_SHEEP:
-			menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[1], aestusCommon::sheepMenuLabels,
-				[=]() { return module->selectedMode; },
-				[=](int i) { module->setMode(i); }
-			));
+			menu->addChild(createIndexSubmenuItem(
+				aestusCommon::modelModeHeaders[1], aestusCommon::sheepMenuLabels,
+				[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			rangeLabel = temulenti::modelRangeHeaders[0];
 			break;
 		default:
-			menu->addChild(createIndexSubmenuItem(aestusCommon::modelModeHeaders[0], aestusCommon::modeMenuLabels,
-				[=]() { return module->selectedMode; },
-				[=](int i) { module->setMode(i); }
-			));
+			menu->addChild(createIndexSubmenuItem(
+				aestusCommon::modelModeHeaders[0], aestusCommon::modeMenuLabels,
+				[=]() { return module->selectedMode; }, [=](int i) { module->setMode(i); }));
 			rangeLabel = temulenti::modelRangeHeaders[0];
 			break;
 		}
 
-		menu->addChild(createIndexSubmenuItem(rangeLabel, aestusCommon::rangeMenuLabels,
-			[=]() { return module->selectedRange; },
-			[=](int i) { module->setRange(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			rangeLabel, aestusCommon::rangeMenuLabels, [=]() { return module->selectedRange; },
+			[=](int i) { module->setRange(i); }));
 
-		menu->addChild(createIndexSubmenuItem("Quantizer scale", temulenti::quantizerLabels,
+		menu->addChild(createIndexSubmenuItem(
+			"Quantizer scale", temulenti::quantizerLabels,
 			[=]() { return module->params[Temulenti::PARAM_QUANTIZER].getValue(); },
-			[=](int i) { module->setQuantizer(i); }
-		));
+			[=](int i) { module->setQuantizer(i); }));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Options", "",
-			[=](Menu* menu) {
-				std::vector<std::string> availableChannels;
-				for (int i = 0; i < module->channelCount; ++i) {
-					availableChannels.push_back(channelNumbers[i]);
-				}
-				menu->addChild(createIndexSubmenuItem("Display channel", availableChannels,
-					[=]() {return module->displayChannel; },
-					[=](int i) {module->displayChannel = i; }
-				));
+		menu->addChild(createSubmenuItem("Options", "", [=](Menu* menu) {
+			std::vector<std::string> availableChannels;
+			for (int i = 0; i < module->channelCount; ++i) {
+				availableChannels.push_back(channelNumbers[i]);
 			}
-		));
+			menu->addChild(createIndexSubmenuItem(
+				"Display channel", availableChannels, [=]() { return module->displayChannel; },
+				[=](int i) { module->displayChannel = i; }));
+		}));
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createSubmenuItem("Compatibility options", "",
-			[=](Menu* menu) {
-				menu->addChild(createBoolPtrMenuItem("Frequency knob center is C4", "", &module->bUseCalibrationOffset));
-			}
-		));
+		menu->addChild(createSubmenuItem("Compatibility options", "", [=](Menu* menu) {
+			menu->addChild(createBoolPtrMenuItem("Frequency knob center is C4", "",
+												 &module->bUseCalibrationOffset));
+		}));
 	}
 };
 
