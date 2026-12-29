@@ -92,7 +92,7 @@ struct Incurvationes : SanguineModule {
 		configBypass(INPUT_MODULATOR, OUTPUT_MODULATOR);
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&modulators[channel], 0, sizeof(sanguinewarps::Modulator));
+			memset(static_cast<void*>(&modulators[channel]), 0, sizeof(sanguinewarps::Modulator));
 			modulators[channel].Init(sanguinewarps::kInternalOscillatorSampleRate);
 			parameters[channel] = modulators[channel].mutable_parameters();
 		}

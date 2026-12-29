@@ -103,7 +103,8 @@ struct Distortiones : SanguineModule {
 		configBypass(INPUT_MODULATOR, OUTPUT_MODULATOR);
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&modulators[channel], 0, sizeof(distortiones::DistortionesModulator));
+			memset(static_cast<void*>(&modulators[channel]), 0,
+				   sizeof(distortiones::DistortionesModulator));
 			modulators[channel].Init(distortiones::kInternalOscillatorSampleRate);
 			parameters[channel] = modulators[channel].mutable_parameters();
 		}

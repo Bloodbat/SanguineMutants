@@ -112,7 +112,7 @@ struct Mutuus : SanguineModule {
 		configBypass(INPUT_MODULATOR, OUTPUT_MODULATOR);
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&modulators[channel], 0, sizeof(mutuus::MutuusModulator));
+			memset(static_cast<void*>(&modulators[channel]), 0, sizeof(mutuus::MutuusModulator));
 			modulators[channel].Init(mutuus::kInternalOscillatorSampleRate, reverbBuffers[channel]);
 			parameters[channel] = modulators[channel].mutable_parameters();
 		}
