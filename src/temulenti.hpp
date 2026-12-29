@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace temulenti {
 static const std::vector<std::string> displayModels = {
 	"T",

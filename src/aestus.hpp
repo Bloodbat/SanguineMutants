@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace aestus {
 static const std::vector<std::string> displayModels = {
 	"T",

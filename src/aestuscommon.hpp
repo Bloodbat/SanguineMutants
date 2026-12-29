@@ -1,6 +1,7 @@
 #pragma once
 
-using namespace sanguineCommonCode;
+#include <string>
+#include <vector>
 
 namespace aestusCommon {
 static const std::vector<std::string> modeMenuLabels = {
