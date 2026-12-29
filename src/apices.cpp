@@ -61,8 +61,10 @@ struct Apices : SanguineModule {
 
 	apicesCommon::EditModes editMode = apicesCommon::EDIT_MODE_TWIN;
 	apicesCommon::EditModes lastEditMode = apicesCommon::EDIT_MODE_LAST;
-	apices::ProcessorFunctions processorFunctions[apicesCommon::kChannelCount] = { apices::FUNCTION_ENVELOPE, apices::FUNCTION_ENVELOPE };
-	apices::ProcessorFunctions lastProcessorFunctions[apicesCommon::kChannelCount] = { apices::FUNCTION_LAST, apices::FUNCTION_LAST };
+	apices::ProcessorFunctions processorFunctions[apicesCommon::kChannelCount] = {
+		apices::FUNCTION_ENVELOPE, apices::FUNCTION_ENVELOPE};
+	apices::ProcessorFunctions lastProcessorFunctions[apicesCommon::kChannelCount] = {
+		apices::FUNCTION_LAST, apices::FUNCTION_LAST};
 	apicesCommon::Settings settings = {};
 
 	uint8_t potValues[apicesCommon::kPotCount] = {};
@@ -125,25 +127,34 @@ struct Apices : SanguineModule {
 	std::string oledText4 = "";
 #endif
 
-	const sanguinepeaks::ProcessorFunction processorFunctionTable[apices::FUNCTION_LAST][apicesCommon::kChannelCount] = {
-		{ sanguinepeaks::PROCESSOR_FUNCTION_ENVELOPE, sanguinepeaks::PROCESSOR_FUNCTION_ENVELOPE },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_LFO, sanguinepeaks::PROCESSOR_FUNCTION_LFO },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_TAP_LFO, sanguinepeaks::PROCESSOR_FUNCTION_TAP_LFO },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_BASS_DRUM, sanguinepeaks::PROCESSOR_FUNCTION_SNARE_DRUM },
+	const sanguinepeaks::ProcessorFunction
+		processorFunctionTable[apices::FUNCTION_LAST][apicesCommon::kChannelCount] = {
+			{sanguinepeaks::PROCESSOR_FUNCTION_ENVELOPE,
+			 sanguinepeaks::PROCESSOR_FUNCTION_ENVELOPE                                                   },
+			{sanguinepeaks::PROCESSOR_FUNCTION_LFO,              sanguinepeaks::PROCESSOR_FUNCTION_LFO    },
+			{sanguinepeaks::PROCESSOR_FUNCTION_TAP_LFO,          sanguinepeaks::PROCESSOR_FUNCTION_TAP_LFO},
+			{sanguinepeaks::PROCESSOR_FUNCTION_BASS_DRUM,
+			 sanguinepeaks::PROCESSOR_FUNCTION_SNARE_DRUM                                                 },
 
-		{ sanguinepeaks::PROCESSOR_FUNCTION_MINI_SEQUENCER, sanguinepeaks::PROCESSOR_FUNCTION_MINI_SEQUENCER },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_PULSE_SHAPER, sanguinepeaks::PROCESSOR_FUNCTION_PULSE_SHAPER },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER, sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM, sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM },
+			{sanguinepeaks::PROCESSOR_FUNCTION_MINI_SEQUENCER,
+			 sanguinepeaks::PROCESSOR_FUNCTION_MINI_SEQUENCER                                             },
+			{sanguinepeaks::PROCESSOR_FUNCTION_PULSE_SHAPER,
+			 sanguinepeaks::PROCESSOR_FUNCTION_PULSE_SHAPER                                               },
+			{sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER,
+			 sanguinepeaks::PROCESSOR_FUNCTION_PULSE_RANDOMIZER                                           },
+			{sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM,          sanguinepeaks::PROCESSOR_FUNCTION_FM_DRUM},
 
-		{ sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION, sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION },
-		{ sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL, sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL }
-	};
+			{sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION,
+			 sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION                                             },
+			{sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL,
+			 sanguinepeaks::PROCESSOR_FUNCTION_BOUNCING_BALL                                              }
+    };
 
 	Apices() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
 
-		configSwitch(PARAM_MODE, 0.f, apices::FUNCTION_LAST - 1, 0.f, "Mode", apices::modeKnobLabels);
+		configSwitch(
+			PARAM_MODE, 0.f, apices::FUNCTION_LAST - 1, 0.f, "Mode", apices::modeKnobLabels);
 
 		configParam(PARAM_KNOB_1, 0.f, 65535.f, 32678.f, "Knob 1", "%", 0.f, (1.f / 65535.f) * 100);
 		configParam(PARAM_KNOB_2, 0.f, 65535.f, 32678.f, "Knob 2", "%", 0.f, (1.f / 65535.f) * 100);
@@ -187,13 +198,15 @@ struct Apices : SanguineModule {
 			updateOleds();
 
 #ifndef METAMODULE
-			lights[LIGHT_EXPANDER].setBrightnessSmooth(bExpanderAvailable * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_EXPANDER].setBrightnessSmooth(
+				bExpanderAvailable * kSanguineButtonLightValue, sampleTime);
 #endif
 		}
 
 		apices::ProcessorFunctions currentFunction = getProcessorFunction();
 		if (params[PARAM_MODE].getValue() != currentFunction) {
-			currentFunction = static_cast<apices::ProcessorFunctions>(params[PARAM_MODE].getValue());
+			currentFunction =
+				static_cast<apices::ProcessorFunctions>(params[PARAM_MODE].getValue());
 			setFunction(editMode - apicesCommon::EDIT_MODE_FIRST, currentFunction);
 			saveState();
 		}
@@ -208,15 +221,13 @@ struct Apices : SanguineModule {
 					nixExpander->getInput(Nix::INPUT_PARAM_CV_1).getVoltage(),
 					nixExpander->getInput(Nix::INPUT_PARAM_CV_2).getVoltage(),
 					nixExpander->getInput(Nix::INPUT_PARAM_CV_3).getVoltage(),
-					nixExpander->getInput(Nix::INPUT_PARAM_CV_4).getVoltage()
-				};
+					nixExpander->getInput(Nix::INPUT_PARAM_CV_4).getVoltage()};
 
 				simd::float_4 expanderKnobValues1 = {
 					nixExpander->getParam(Nix::PARAM_PARAM_CV_1).getValue(),
 					nixExpander->getParam(Nix::PARAM_PARAM_CV_2).getValue(),
 					nixExpander->getParam(Nix::PARAM_PARAM_CV_3).getValue(),
-					nixExpander->getParam(Nix::PARAM_PARAM_CV_4).getValue()
-				};
+					nixExpander->getParam(Nix::PARAM_PARAM_CV_4).getValue()};
 
 				expanderCVValues1 /= 5.f;
 				expanderCVValues1 = clamp(expanderCVValues1, -1.f, 1.f);
@@ -224,7 +235,8 @@ struct Apices : SanguineModule {
 
 				expanderCVValues1 *= expanderKnobValues1;
 
-				simd::int32_4 moduleKnobValues1 = { potValues[0], potValues[1],potValues[2], potValues[3] };
+				simd::int32_4 moduleKnobValues1 = {
+					potValues[0], potValues[1], potValues[2], potValues[3]};
 				simd::int32_4 expanderModulatedValues1 = expanderCVValues1;
 
 				expanderModulatedValues1 += moduleKnobValues1;
@@ -241,15 +253,13 @@ struct Apices : SanguineModule {
 						nixExpander->getInput(Nix::INPUT_PARAM_CV_CHANNEL_2_1).getVoltage(),
 						nixExpander->getInput(Nix::INPUT_PARAM_CV_CHANNEL_2_2).getVoltage(),
 						nixExpander->getInput(Nix::INPUT_PARAM_CV_CHANNEL_2_3).getVoltage(),
-						nixExpander->getInput(Nix::INPUT_PARAM_CV_CHANNEL_2_4).getVoltage()
-					};
+						nixExpander->getInput(Nix::INPUT_PARAM_CV_CHANNEL_2_4).getVoltage()};
 
 					simd::float_4 expanderKnobValues2 = {
 						nixExpander->getParam(Nix::PARAM_PARAM_CV_CHANNEL_2_1).getValue(),
 						nixExpander->getParam(Nix::PARAM_PARAM_CV_CHANNEL_2_2).getValue(),
 						nixExpander->getParam(Nix::PARAM_PARAM_CV_CHANNEL_2_3).getValue(),
-						nixExpander->getParam(Nix::PARAM_PARAM_CV_CHANNEL_2_4).getValue()
-					};
+						nixExpander->getParam(Nix::PARAM_PARAM_CV_CHANNEL_2_4).getValue()};
 
 					expanderCVValues2 /= 5.f;
 					expanderCVValues2 = clamp(expanderCVValues2, -1.f, 1.f);
@@ -257,7 +267,8 @@ struct Apices : SanguineModule {
 
 					expanderCVValues2 *= expanderKnobValues2;
 
-					simd::int32_4 moduleKnobValues2 = { potValues[4], potValues[5],potValues[6], potValues[7] };
+					simd::int32_4 moduleKnobValues2 = {
+						potValues[4], potValues[5], potValues[6], potValues[7]};
 
 					expanderModulatedValues2 = expanderCVValues2;
 
@@ -281,23 +292,24 @@ struct Apices : SanguineModule {
 						processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					if (bIsLightsTurn) {
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(0.f, sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 
 						for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 							lightParamRed = Nix::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							nixExpander->getLight(lightParamRed).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							nixExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							nixExpander->getLight(currentLightBlue).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							nixExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							nixExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(false, sampleTime);
@@ -313,22 +325,24 @@ struct Apices : SanguineModule {
 					}
 
 					if (bIsLightsTurn) {
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(0.f, sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(0.f, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(0.f, sampleTime);
 
 						for (size_t knob = 0; knob < 2; ++knob) {
 							lightParamRed = Nix::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							nixExpander->getLight(lightParamRed).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							nixExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							nixExpander->getLight(currentLightBlue).setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							nixExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(0.f, sampleTime);
 						}
 
 						for (size_t knob = 2; knob < apicesCommon::kKnobCount; ++knob) {
@@ -336,9 +350,12 @@ struct Apices : SanguineModule {
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							nixExpander->getLight(lightParamRed).setBrightnessSmooth(0.f, sampleTime);
-							nixExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							nixExpander->getLight(currentLightBlue).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							nixExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(false, sampleTime);
@@ -353,22 +370,24 @@ struct Apices : SanguineModule {
 					}
 
 					if (bIsLightsTurn) {
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(0.f, sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						nixExpander->
-							getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(0.f, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(0.f, sampleTime);
 
 						for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 							lightParamRed = Nix::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							nixExpander->getLight(lightParamRed).setBrightnessSmooth(0.f, sampleTime);
-							nixExpander->getLight(currentLightGreen).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							nixExpander->getLight(currentLightBlue).setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(0.f, sampleTime);
+							nixExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							nixExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(0.f, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(true, sampleTime);
@@ -407,9 +426,11 @@ struct Apices : SanguineModule {
 				Slice slice = NextSlice(1);
 
 				for (size_t channel = 0; channel < apicesCommon::kChannelCount; ++channel) {
-					gateFlags[channel] = sanguinepeaks::ExtractGateFlags(gateFlags[channel], gateInputs & (1 << channel));
+					gateFlags[channel] = sanguinepeaks::ExtractGateFlags(
+						gateFlags[channel], gateInputs & (1 << channel));
 
-					frame[blockNum].samples[channel] = slice.block->output[channel][slice.frame_index];
+					frame[blockNum].samples[channel] =
+						slice.block->output[channel][slice.frame_index];
 				}
 
 				/* A hack to make channel 1 aware of what's going on in channel 2. Used to
@@ -417,8 +438,8 @@ struct Apices : SanguineModule {
 				slice.block->input[0][slice.frame_index] = gateFlags[0] | (gateFlags[1] << 4) |
 					(buttons & 8 ? sanguinepeaks::GATE_FLAG_FROM_BUTTON : 0);
 
-				slice.block->input[1][slice.frame_index] = gateFlags[1] |
-					(buttons & 2 ? sanguinepeaks::GATE_FLAG_FROM_BUTTON : 0);
+				slice.block->input[1][slice.frame_index] =
+					gateFlags[1] | (buttons & 2 ? sanguinepeaks::GATE_FLAG_FROM_BUTTON : 0);
 			}
 
 			srcOutput.process(frame, &inLen, drbOutputBuffer.endData(), &outLen);
@@ -430,8 +451,10 @@ struct Apices : SanguineModule {
 			dsp::Frame<apicesCommon::kChannelCount> frame = drbOutputBuffer.shift();
 
 			// Peaks manual says output spec is 0..8V for envelopes and 10Vpp for audio/CV.
-			outputs[OUTPUT_OUT_1].setVoltage(rescale(static_cast<float>(frame.samples[0]), 0.f, 65535.f, -8.f, 8.f));
-			outputs[OUTPUT_OUT_2].setVoltage(rescale(static_cast<float>(frame.samples[1]), 0.f, 65535.f, -8.f, 8.f));
+			outputs[OUTPUT_OUT_1].setVoltage(
+				rescale(static_cast<float>(frame.samples[0]), 0.f, 65535.f, -8.f, 8.f));
+			outputs[OUTPUT_OUT_2].setVoltage(
+				rescale(static_cast<float>(frame.samples[1]), 0.f, 65535.f, -8.f, 8.f));
 		}
 	}
 
@@ -476,14 +499,16 @@ struct Apices : SanguineModule {
 		switch (switchId) {
 		case apicesCommon::SWITCH_TWIN_MODE:
 			if (editMode <= apicesCommon::EDIT_MODE_SPLIT) {
-				editMode = static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SPLIT - editMode);
+				editMode =
+					static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SPLIT - editMode);
 			}
 			changeControlMode();
 			saveState();
 			break;
 
 		case apicesCommon::SWITCH_EXPERT:
-			editMode = static_cast<apicesCommon::EditModes>((editMode + apicesCommon::EDIT_MODE_FIRST) % apicesCommon::EDIT_MODE_LAST);
+			editMode = static_cast<apicesCommon::EditModes>(
+				(editMode + apicesCommon::EDIT_MODE_FIRST) % apicesCommon::EDIT_MODE_LAST);
 			processorFunctions[0] = processorFunctions[1];
 			processors[0].set_function(processorFunctionTable[processorFunctions[0]][0]);
 			processors[1].set_function(processorFunctionTable[processorFunctions[0]][1]);
@@ -494,7 +519,8 @@ struct Apices : SanguineModule {
 
 		case apicesCommon::SWITCH_CHANNEL_SELECT:
 			if (editMode >= apicesCommon::EDIT_MODE_FIRST) {
-				editMode = static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SECOND - (editMode & 1));
+				editMode = static_cast<apicesCommon::EditModes>(
+					apicesCommon::EDIT_MODE_SECOND - (editMode & 1));
 
 				switch (editMode) {
 				case apicesCommon::EDIT_MODE_FIRST:
@@ -516,17 +542,20 @@ struct Apices : SanguineModule {
 	}
 
 	void lockPots() {
-		std::fill(&adcThreshold[0],
-			&adcThreshold[apicesCommon::kAdcChannelCount], apicesCommon::kAdcThresholdLocked);
+		std::fill(&adcThreshold[0], &adcThreshold[apicesCommon::kAdcChannelCount],
+			apicesCommon::kAdcThresholdLocked);
 		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 	}
 
 	void pollPots() {
 		for (uint8_t knob = 0; knob < apicesCommon::kAdcChannelCount; ++knob) {
-			adcLp[knob] = (static_cast<int32_t>(params[PARAM_KNOB_1 + knob].getValue()) + adcLp[knob] * 7) >> 3;
+			adcLp[knob] =
+				(static_cast<int32_t>(params[PARAM_KNOB_1 + knob].getValue()) + adcLp[knob] * 7) >>
+				3;
 			int32_t value = adcLp[knob];
 			int32_t current_value = adcValue[knob];
-			if (value >= current_value + adcThreshold[knob] || value <= current_value - adcThreshold[knob] || !adcThreshold[knob]) {
+			if (value >= current_value + adcThreshold[knob] ||
+				value <= current_value - adcThreshold[knob] || !adcThreshold[knob]) {
 				onPotChanged(knob, value);
 				adcValue[knob] = value;
 				adcThreshold[knob] = apicesCommon::kAdcThresholdUnlocked;
@@ -618,7 +647,8 @@ struct Apices : SanguineModule {
 			lights[LIGHT_CHANNEL_1].setBrightnessSmooth(0.f, sampleTime);
 			lights[LIGHT_CHANNEL_2].setBrightnessSmooth(flash == 1 || flash == 3, sampleTime);
 			lights[LIGHT_CHANNEL_SELECT].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_CHANNEL_SELECT + 1].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_CHANNEL_SELECT + 1].setBrightnessSmooth(
+				kSanguineButtonLightValue, sampleTime);
 			for (size_t knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 				currentLight = LIGHT_KNOBS_MODE + knob * 3;
 				lights[currentLight].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
@@ -660,10 +690,10 @@ struct Apices : SanguineModule {
 			break;
 		}
 
-		lights[LIGHT_SPLIT_MODE].setBrightnessSmooth((editMode == apicesCommon::EDIT_MODE_SPLIT) *
-			kSanguineButtonLightValue, sampleTime);
-		lights[LIGHT_EXPERT_MODE].setBrightnessSmooth((editMode & apicesCommon::EDIT_MODE_FIRST) *
-			kSanguineButtonLightValue, sampleTime);
+		lights[LIGHT_SPLIT_MODE].setBrightnessSmooth(
+			(editMode == apicesCommon::EDIT_MODE_SPLIT) * kSanguineButtonLightValue, sampleTime);
+		lights[LIGHT_EXPERT_MODE].setBrightnessSmooth(
+			(editMode & apicesCommon::EDIT_MODE_FIRST) * kSanguineButtonLightValue, sampleTime);
 
 		apices::ProcessorFunctions currentProcessorFunction = getProcessorFunction();
 		for (size_t light = 0; light < apicesCommon::kFunctionLightCount; ++light) {
@@ -689,7 +719,8 @@ struct Apices : SanguineModule {
 			case apices::FUNCTION_DRUM_GENERATOR:
 			case apices::FUNCTION_FM_DRUM_GENERATOR:
 				buttonsBrightness[channel] = abs(lightsBrightness[channel]) >> 8;
-				buttonsBrightness[channel] = buttonsBrightness[channel] > 255 ? 255 : buttonsBrightness[channel];
+				buttonsBrightness[channel] =
+					buttonsBrightness[channel] > 255 ? 255 : buttonsBrightness[channel];
 				break;
 			case apices::FUNCTION_LFO:
 			case apices::FUNCTION_TAP_LFO:
@@ -707,11 +738,14 @@ struct Apices : SanguineModule {
 			}
 		}
 
-		bool bIsChannel1Station = processors[0].function() == sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION;
-		bool bIsChannel2Station = processors[1].function() == sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION;
+		bool bIsChannel1Station =
+			processors[0].function() == sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION;
+		bool bIsChannel2Station =
+			processors[1].function() == sanguinepeaks::PROCESSOR_FUNCTION_NUMBER_STATION;
 		if (bIsChannel1Station || bIsChannel2Station) {
 			if (editMode < apicesCommon::EDIT_MODE_FIRST) {
-				uint8_t pattern = processors[0].number_station().digit() ^ processors[1].number_station().digit();
+				uint8_t pattern =
+					processors[0].number_station().digit() ^ processors[1].number_station().digit();
 				for (size_t light = 0; light < apicesCommon::kFunctionLightCount; ++light) {
 					lights[LIGHT_FUNCTION_1 + light].setBrightness(pattern & 1);
 					pattern = pattern >> 1;
@@ -739,10 +773,14 @@ struct Apices : SanguineModule {
 			}
 		}
 
-		lights[LIGHT_TRIGGER_1].setBrightnessSmooth(rescale(static_cast<float>(buttonsBrightness[0]),
-			0.f, 255.f, 0.f, kSanguineButtonLightValue), sampleTime);
-		lights[LIGHT_TRIGGER_2].setBrightnessSmooth(rescale(static_cast<float>(buttonsBrightness[1]),
-			0.f, 255.f, 0.f, kSanguineButtonLightValue), sampleTime);
+		lights[LIGHT_TRIGGER_1].setBrightnessSmooth(
+			rescale(static_cast<float>(buttonsBrightness[0]), 0.f, 255.f, 0.f,
+				kSanguineButtonLightValue),
+			sampleTime);
+		lights[LIGHT_TRIGGER_2].setBrightnessSmooth(
+			rescale(static_cast<float>(buttonsBrightness[1]), 0.f, 255.f, 0.f,
+				kSanguineButtonLightValue),
+			sampleTime);
 	}
 
 	void onReset(const ResetEvent& e) override {
@@ -763,16 +801,19 @@ struct Apices : SanguineModule {
 		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 
 		editMode = static_cast<apicesCommon::EditModes>(settings.editMode);
-		processorFunctions[0] = static_cast<apices::ProcessorFunctions>(settings.processorFunctions[0]);
-		processorFunctions[1] = static_cast<apices::ProcessorFunctions>(settings.processorFunctions[1]);
-		std::copy(&settings.potValues[0], &settings.potValues[apicesCommon::kPotCount], &potValues[0]);
+		processorFunctions[0] =
+			static_cast<apices::ProcessorFunctions>(settings.processorFunctions[0]);
+		processorFunctions[1] =
+			static_cast<apices::ProcessorFunctions>(settings.processorFunctions[1]);
+		std::copy(
+			&settings.potValues[0], &settings.potValues[apicesCommon::kPotCount], &potValues[0]);
 
 		if (editMode >= apicesCommon::EDIT_MODE_FIRST) {
 			lockPots();
 			for (uint8_t knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 				processors[0].set_parameter(knob, static_cast<uint16_t>(potValues[knob]) << 8);
-				processors[1].set_parameter(knob,
-					static_cast<uint16_t>(potValues[knob + apicesCommon::kKnobCount]) << 8);
+				processors[1].set_parameter(
+					knob, static_cast<uint16_t>(potValues[knob + apicesCommon::kKnobCount]) << 8);
 			}
 		}
 
@@ -787,10 +828,14 @@ struct Apices : SanguineModule {
 		if (lastEditMode != editMode || lastProcessorFunctions[0] != processorFunctions[0] ||
 			lastProcessorFunctions[1] != processorFunctions[1]) {
 			if (editMode == apicesCommon::EDIT_MODE_SPLIT) {
-				paramQuantities[PARAM_KNOB_1]->name = apices::knobLabelsSplitMode[processorFunctions[0]].knob1;
-				paramQuantities[PARAM_KNOB_2]->name = apices::knobLabelsSplitMode[processorFunctions[0]].knob2;
-				paramQuantities[PARAM_KNOB_3]->name = apices::knobLabelsSplitMode[processorFunctions[0]].knob3;
-				paramQuantities[PARAM_KNOB_4]->name = apices::knobLabelsSplitMode[processorFunctions[0]].knob4;
+				paramQuantities[PARAM_KNOB_1]->name =
+					apices::knobLabelsSplitMode[processorFunctions[0]].knob1;
+				paramQuantities[PARAM_KNOB_2]->name =
+					apices::knobLabelsSplitMode[processorFunctions[0]].knob2;
+				paramQuantities[PARAM_KNOB_3]->name =
+					apices::knobLabelsSplitMode[processorFunctions[0]].knob3;
+				paramQuantities[PARAM_KNOB_4]->name =
+					apices::knobLabelsSplitMode[processorFunctions[0]].knob4;
 
 #ifndef METAMODULE
 				oledText1 = apices::displayLabelsSplitMode[processorFunctions[0]].knob1;
@@ -801,13 +846,17 @@ struct Apices : SanguineModule {
 
 				if (bExpanderConnected) {
 					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_1]->name =
-						apices::knobLabelsSplitMode[processorFunctions[0]].knob1 + apicesCommon::kSuffixCV;
+						apices::knobLabelsSplitMode[processorFunctions[0]].knob1 +
+						apicesCommon::kSuffixCV;
 					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_2]->name =
-						apices::knobLabelsSplitMode[processorFunctions[0]].knob2 + apicesCommon::kSuffixCV;
+						apices::knobLabelsSplitMode[processorFunctions[0]].knob2 +
+						apicesCommon::kSuffixCV;
 					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_3]->name =
-						apices::knobLabelsSplitMode[processorFunctions[0]].knob3 + apicesCommon::kSuffixCV;
+						apices::knobLabelsSplitMode[processorFunctions[0]].knob3 +
+						apicesCommon::kSuffixCV;
 					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_4]->name =
-						apices::knobLabelsSplitMode[processorFunctions[0]].knob4 + apicesCommon::kSuffixCV;
+						apices::knobLabelsSplitMode[processorFunctions[0]].knob4 +
+						apicesCommon::kSuffixCV;
 
 					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_1]->name =
 						apices::knobLabelsSplitMode[processorFunctions[0]].knob1;
@@ -818,15 +867,23 @@ struct Apices : SanguineModule {
 					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_4]->name =
 						apices::knobLabelsSplitMode[processorFunctions[0]].knob4;
 
-					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+						apicesCommon::kLabelInactive;
 
-					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+						apicesCommon::kLabelInactive;
+					nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+						apicesCommon::kLabelInactive;
 				}
 			} else {
 				int currentFunction = -1;
@@ -841,31 +898,47 @@ struct Apices : SanguineModule {
 					if (bExpanderConnected) {
 						std::string toolTipText;
 
-						toolTipText = channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob1;
+						toolTipText =
+							channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob1;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_1]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob2;
+						toolTipText =
+							channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob2;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_2]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob3;
+						toolTipText =
+							channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob3;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_3]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob4;
+						toolTipText =
+							channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob4;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_4]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+							apicesCommon::kLabelInactive;
 
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+							apicesCommon::kLabelInactive;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+							apicesCommon::kLabelInactive;
 					}
 				}
 				// If expert, pick the active set of labels.
@@ -875,65 +948,92 @@ struct Apices : SanguineModule {
 
 					currentFunction = processorFunctions[functionOffset];
 					channelTextDisplay = string::f("%d. ", calculatedChannel);
-					channelTextKnob = string::f(apicesCommon::kPrefixChannelExpert, calculatedChannel);
+					channelTextKnob =
+						string::f(apicesCommon::kPrefixChannelExpert, calculatedChannel);
 
 					if (bExpanderConnected) {
 						int processor1Function = processorFunctions[0];
 						int processor2Function = processorFunctions[1];
 
-						const std::string channel1TextKnob = string::f(apicesCommon::kPrefixChannelExpert, 1);
-						const std::string channel2TextKnob = string::f(apicesCommon::kPrefixChannelExpert, 2);
+						const std::string channel1TextKnob =
+							string::f(apicesCommon::kPrefixChannelExpert, 1);
+						const std::string channel2TextKnob =
+							string::f(apicesCommon::kPrefixChannelExpert, 2);
 
 						std::string toolTipText;
 
-						toolTipText = channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob1;
+						toolTipText =
+							channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob1;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_1]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob2;
+						toolTipText =
+							channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob2;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_2]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob3;
+						toolTipText =
+							channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob3;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_3]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob4;
+						toolTipText =
+							channel1TextKnob + apices::knobLabelsTwinMode[processor1Function].knob4;
 						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_4]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob1;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText =
+							channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob1;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+							toolTipText;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob2;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText =
+							channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob2;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+							toolTipText;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob3;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText =
+							channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob3;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+							toolTipText;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob4;
-						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name = toolTipText;
-						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText =
+							channel2TextKnob + apices::knobLabelsTwinMode[processor2Function].knob4;
+						nixExpander->inputInfos[Nix::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+							toolTipText;
+						nixExpander->paramQuantities[Nix::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 					}
 				}
 
-				paramQuantities[PARAM_KNOB_1]->name = channelTextKnob +
-					apices::knobLabelsTwinMode[currentFunction].knob1;
-				paramQuantities[PARAM_KNOB_2]->name = channelTextKnob +
-					apices::knobLabelsTwinMode[currentFunction].knob2;
-				paramQuantities[PARAM_KNOB_3]->name = channelTextKnob +
-					apices::knobLabelsTwinMode[currentFunction].knob3;
-				paramQuantities[PARAM_KNOB_4]->name = channelTextKnob +
-					apices::knobLabelsTwinMode[currentFunction].knob4;
+				paramQuantities[PARAM_KNOB_1]->name =
+					channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob1;
+				paramQuantities[PARAM_KNOB_2]->name =
+					channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob2;
+				paramQuantities[PARAM_KNOB_3]->name =
+					channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob3;
+				paramQuantities[PARAM_KNOB_4]->name =
+					channelTextKnob + apices::knobLabelsTwinMode[currentFunction].knob4;
 
 #ifndef METAMODULE
-				oledText1 = channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob1;
-				oledText2 = channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob2;
-				oledText3 = channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob3;
-				oledText4 = channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob4;
+				oledText1 =
+					channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob1;
+				oledText2 =
+					channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob2;
+				oledText3 =
+					channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob3;
+				oledText4 =
+					channelTextDisplay + apices::displayLabelsTwinMode[currentFunction].knob4;
 #endif
 			}
 			lastEditMode = editMode;
@@ -978,8 +1078,10 @@ struct Apices : SanguineModule {
 
 		for (size_t function = 0; function < apicesCommon::kKnobCount; ++function) {
 			Light& currentLightRed = nixExpander->getLight(Nix::LIGHT_PARAM_1 + function * 3);
-			Light& currentLightGreen = nixExpander->getLight((Nix::LIGHT_PARAM_1 + function * 3) + 1);
-			Light& currentLightBlue = nixExpander->getLight((Nix::LIGHT_PARAM_1 + function * 3) + 2);
+			Light& currentLightGreen =
+				nixExpander->getLight((Nix::LIGHT_PARAM_1 + function * 3) + 1);
+			Light& currentLightBlue =
+				nixExpander->getLight((Nix::LIGHT_PARAM_1 + function * 3) + 2);
 
 			switch (editMode) {
 			case apicesCommon::EDIT_MODE_TWIN:
@@ -1013,8 +1115,8 @@ struct Apices : SanguineModule {
 	}
 
 	void setExpanderChannel2Lights(bool lightIsOn) {
-		nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_2).setBrightness((lightIsOn) *
-			(kSanguineButtonLightValue));
+		nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_2)
+			.setBrightness((lightIsOn) * (kSanguineButtonLightValue));
 
 		for (size_t light = 0; light < apicesCommon::kKnobCount; ++light) {
 			nixExpander->getLight(Nix::LIGHT_PARAM_CHANNEL_2_1 + light).setBrightness(lightIsOn);
@@ -1022,10 +1124,12 @@ struct Apices : SanguineModule {
 	}
 
 	void switchExpanderChannel2Lights(bool lightIsOn, const float& sampleTime) {
-		nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_2).setBrightnessSmooth((lightIsOn) * (kSanguineButtonLightValue), sampleTime);
+		nixExpander->getLight(Nix::LIGHT_SPLIT_CHANNEL_2)
+			.setBrightnessSmooth((lightIsOn) * (kSanguineButtonLightValue), sampleTime);
 
 		for (size_t light = 0; light < apicesCommon::kKnobCount; ++light) {
-			nixExpander->getLight(Nix::LIGHT_PARAM_CHANNEL_2_1 + light).setBrightnessSmooth(lightIsOn, sampleTime);
+			nixExpander->getLight(Nix::LIGHT_PARAM_CHANNEL_2_1 + light)
+				.setBrightnessSmooth(lightIsOn, sampleTime);
 		}
 	}
 #endif
@@ -1115,7 +1219,8 @@ struct Apices : SanguineModule {
 	}
 
 	inline apices::ProcessorFunctions getProcessorFunction() const {
-		return editMode == apicesCommon::EDIT_MODE_SECOND ? processorFunctions[1] : processorFunctions[0];
+		return editMode == apicesCommon::EDIT_MODE_SECOND ? processorFunctions[1]
+														  : processorFunctions[0];
 	}
 
 	inline void setLedBrightness(int channel, int16_t value) {
@@ -1146,7 +1251,8 @@ struct Apices : SanguineModule {
 
 	void onUnBypass(const UnBypassEvent& e) override {
 		if (bExpanderConnected) {
-			nixExpander->getLight(Nix::LIGHT_MASTER_MODULE).setBrightness(kSanguineButtonLightValue);
+			nixExpander->getLight(Nix::LIGHT_MASTER_MODULE)
+				.setBrightness(kSanguineButtonLightValue);
 			setExpanderChannel1Lights(true);
 		}
 		Module::onUnBypass(e);
@@ -1181,7 +1287,8 @@ struct Apices : SanguineModule {
 					case apicesCommon::EDIT_MODE_FIRST:
 					case apicesCommon::EDIT_MODE_SECOND:
 						processors[0].set_parameter(knob, potValues[knob] << 8);
-						processors[1].set_parameter(knob, potValues[knob + apicesCommon::kChannel2Offset] << 8);
+						processors[1].set_parameter(
+							knob, potValues[knob + apicesCommon::kChannel2Offset] << 8);
 						break;
 					default:
 						break;
@@ -1211,74 +1318,108 @@ struct ApicesWidget : SanguineModuleWidget {
 		addChild(apicesFramebuffer);
 
 #ifndef METAMODULE
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(109.052, 5.573), module, Apices::LIGHT_EXPANDER));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(109.052, 5.573), module, Apices::LIGHT_EXPANDER));
 #endif
 
-		SanguineMatrixDisplay* displayChannel1 = new SanguineMatrixDisplay(12, module, 52.833, 27.965);
+		SanguineMatrixDisplay* displayChannel1 =
+			new SanguineMatrixDisplay(12, module, 52.833, 27.965);
 		apicesFramebuffer->addChild(displayChannel1);
 		displayChannel1->fallbackString = apices::modeDisplayLabels[0];
 
-		SanguineMatrixDisplay* displayChannel2 = new SanguineMatrixDisplay(12, module, 52.833, 40.557);
+		SanguineMatrixDisplay* displayChannel2 =
+			new SanguineMatrixDisplay(12, module, 52.833, 40.557);
 		apicesFramebuffer->addChild(displayChannel2);
 		displayChannel2->fallbackString = apices::modeDisplayLabels[0];
 
-		addParam(createParamCentered<Rogan2SGray>(millimetersToPixelsVec(99.527, 34.261), module, Apices::PARAM_MODE));
+		addParam(createParamCentered<Rogan2SGray>(
+			millimetersToPixelsVec(99.527, 34.261), module, Apices::PARAM_MODE));
 
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(56.011, 79.582),
-			module, Apices::PARAM_EDIT_MODE, Apices::LIGHT_SPLIT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<BlueLight>>>(millimetersToPixelsVec(10.375, 50.212),
-			module, Apices::PARAM_EXPERT_MODE, Apices::LIGHT_EXPERT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(10.375, 34.272),
-			module, Apices::PARAM_CHANNEL_SELECT, Apices::LIGHT_CHANNEL_SELECT));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(56.011, 79.582), module, Apices::PARAM_EDIT_MODE,
+			Apices::LIGHT_SPLIT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<BlueLight>>>(
+			millimetersToPixelsVec(10.375, 50.212), module, Apices::PARAM_EXPERT_MODE,
+			Apices::LIGHT_EXPERT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(10.375, 34.272), module, Apices::PARAM_CHANNEL_SELECT,
+			Apices::LIGHT_CHANNEL_SELECT));
 
-		addParam(createParamCentered<CKD6>(millimetersToPixelsVec(10.375, 69.669), module, Apices::PARAM_TRIGGER_1));
-		addParam(createParamCentered<CKD6>(millimetersToPixelsVec(10.375, 115.9), module, Apices::PARAM_TRIGGER_2));
+		addParam(createParamCentered<CKD6>(
+			millimetersToPixelsVec(10.375, 69.669), module, Apices::PARAM_TRIGGER_1));
+		addParam(createParamCentered<CKD6>(
+			millimetersToPixelsVec(10.375, 115.9), module, Apices::PARAM_TRIGGER_2));
 
-		addChild(createLightCentered<CKD6Light<RedLight>>(millimetersToPixelsVec(10.375, 69.669), module, Apices::LIGHT_TRIGGER_1));
-		addChild(createLightCentered<CKD6Light<BlueLight>>(millimetersToPixelsVec(10.375, 115.9), module, Apices::LIGHT_TRIGGER_2));
+		addChild(createLightCentered<CKD6Light<RedLight>>(
+			millimetersToPixelsVec(10.375, 69.669), module, Apices::LIGHT_TRIGGER_1));
+		addChild(createLightCentered<CKD6Light<BlueLight>>(
+			millimetersToPixelsVec(10.375, 115.9), module, Apices::LIGHT_TRIGGER_2));
 
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(91.652, 25.986), module, Apices::LIGHT_FUNCTION_1));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(107.402, 25.986), module, Apices::LIGHT_FUNCTION_2));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(91.652, 42.136), module, Apices::LIGHT_FUNCTION_3));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(107.402, 42.136), module, Apices::LIGHT_FUNCTION_4));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(91.652, 25.986), module, Apices::LIGHT_FUNCTION_1));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(107.402, 25.986), module, Apices::LIGHT_FUNCTION_2));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(91.652, 42.136), module, Apices::LIGHT_FUNCTION_3));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(107.402, 42.136), module, Apices::LIGHT_FUNCTION_4));
 
-		addChild(createLightCentered<MediumLight<RedLight>>(millimetersToPixelsVec(16.113, 27.965), module, Apices::LIGHT_CHANNEL_1));
-		addChild(createLightCentered<MediumLight<RedLight>>(millimetersToPixelsVec(16.113, 40.557), module, Apices::LIGHT_CHANNEL_2));
+		addChild(createLightCentered<MediumLight<RedLight>>(
+			millimetersToPixelsVec(16.113, 27.965), module, Apices::LIGHT_CHANNEL_1));
+		addChild(createLightCentered<MediumLight<RedLight>>(
+			millimetersToPixelsVec(16.113, 40.557), module, Apices::LIGHT_CHANNEL_2));
 
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(30.264, 62.728), module, Apices::PARAM_KNOB_1));
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(81.759, 62.728), module, Apices::PARAM_KNOB_2));
-		addParam(createParamCentered<Sanguine2PSBlue>(millimetersToPixelsVec(30.264, 96.558), module, Apices::PARAM_KNOB_3));
-		addParam(createParamCentered<Sanguine2PSBlue>(millimetersToPixelsVec(81.759, 96.558), module, Apices::PARAM_KNOB_4));
+		addParam(createParamCentered<Sanguine2PSRed>(
+			millimetersToPixelsVec(30.264, 62.728), module, Apices::PARAM_KNOB_1));
+		addParam(createParamCentered<Sanguine2PSRed>(
+			millimetersToPixelsVec(81.759, 62.728), module, Apices::PARAM_KNOB_2));
+		addParam(createParamCentered<Sanguine2PSBlue>(
+			millimetersToPixelsVec(30.264, 96.558), module, Apices::PARAM_KNOB_3));
+		addParam(createParamCentered<Sanguine2PSBlue>(
+			millimetersToPixelsVec(81.759, 96.558), module, Apices::PARAM_KNOB_4));
 
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(41.987, 62.728), module, Apices::LIGHT_KNOBS_MODE));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(69.978, 62.728), module, Apices::LIGHT_KNOBS_MODE + 1 * 3));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(41.987, 96.558), module, Apices::LIGHT_KNOBS_MODE + 2 * 3));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(69.978, 96.558), module, Apices::LIGHT_KNOBS_MODE + 3 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(41.987, 62.728), module, Apices::LIGHT_KNOBS_MODE));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(69.978, 62.728), module, Apices::LIGHT_KNOBS_MODE + 1 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(41.987, 96.558), module, Apices::LIGHT_KNOBS_MODE + 2 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(69.978, 96.558), module, Apices::LIGHT_KNOBS_MODE + 3 * 3));
 
-		addInput(createInputCentered<BananutGreen>(millimetersToPixelsVec(10.375, 84.976), module, Apices::INPUT_GATE_1));
-		addInput(createInputCentered<BananutGreen>(millimetersToPixelsVec(10.375, 100.593), module, Apices::INPUT_GATE_2));
+		addInput(createInputCentered<BananutGreen>(
+			millimetersToPixelsVec(10.375, 84.976), module, Apices::INPUT_GATE_1));
+		addInput(createInputCentered<BananutGreen>(
+			millimetersToPixelsVec(10.375, 100.593), module, Apices::INPUT_GATE_2));
 
-		addOutput(createOutputCentered<BananutRed>(millimetersToPixelsVec(101.388, 100.846), module, Apices::OUTPUT_OUT_1));
-		addOutput(createOutputCentered<BananutRed>(millimetersToPixelsVec(101.388, 116.989), module, Apices::OUTPUT_OUT_2));
+		addOutput(createOutputCentered<BananutRed>(
+			millimetersToPixelsVec(101.388, 100.846), module, Apices::OUTPUT_OUT_1));
+		addOutput(createOutputCentered<BananutRed>(
+			millimetersToPixelsVec(101.388, 116.989), module, Apices::OUTPUT_OUT_2));
 
 #ifndef METAMODULE
-		Sanguine96x32OLEDDisplay* oledDisplay1 = new Sanguine96x32OLEDDisplay(module, 30.264, 74.91);
+		Sanguine96x32OLEDDisplay* oledDisplay1 =
+			new Sanguine96x32OLEDDisplay(module, 30.264, 74.91);
 		apicesFramebuffer->addChild(oledDisplay1);
 		oledDisplay1->fallbackString = apices::displayLabelsTwinMode[0].knob1;
 
-		Sanguine96x32OLEDDisplay* oledDisplay2 = new Sanguine96x32OLEDDisplay(module, 81.759, 74.91);
+		Sanguine96x32OLEDDisplay* oledDisplay2 =
+			new Sanguine96x32OLEDDisplay(module, 81.759, 74.91);
 		apicesFramebuffer->addChild(oledDisplay2);
 		oledDisplay2->fallbackString = apices::displayLabelsTwinMode[0].knob2;
 
-		Sanguine96x32OLEDDisplay* oledDisplay3 = new Sanguine96x32OLEDDisplay(module, 30.264, 84.057);
+		Sanguine96x32OLEDDisplay* oledDisplay3 =
+			new Sanguine96x32OLEDDisplay(module, 30.264, 84.057);
 		apicesFramebuffer->addChild(oledDisplay3);
 		oledDisplay3->fallbackString = apices::displayLabelsTwinMode[0].knob3;
 
-		Sanguine96x32OLEDDisplay* oledDisplay4 = new Sanguine96x32OLEDDisplay(module, 81.759, 84.057);
+		Sanguine96x32OLEDDisplay* oledDisplay4 =
+			new Sanguine96x32OLEDDisplay(module, 81.759, 84.057);
 		apicesFramebuffer->addChild(oledDisplay4);
 		oledDisplay4->fallbackString = apices::displayLabelsTwinMode[0].knob4;
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 59.118, 117.108);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 59.118, 117.108);
 		addChild(mutantsLogo);
 
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 46.116, 110.175);
@@ -1314,9 +1455,8 @@ struct ApicesWidget : SanguineModuleWidget {
 		if (apices->bExpanderConnected) {
 			menu->addChild(createMenuLabel("Nix expander already connected"));
 		} else {
-			menu->addChild(createMenuItem("Add Nix expander", "", [=]() {
-				apices->addExpander(modelNix, this);
-				}));
+			menu->addChild(createMenuItem(
+				"Add Nix expander", "", [=]() { apices->addExpander(modelNix, this); }));
 		}
 #endif
 	}

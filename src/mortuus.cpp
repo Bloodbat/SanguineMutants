@@ -60,8 +60,10 @@ struct Mortuus : SanguineModule {
 
 	apicesCommon::EditModes editMode = apicesCommon::EDIT_MODE_TWIN;
 	apicesCommon::EditModes lastEditMode = apicesCommon::EDIT_MODE_LAST;
-	mortuus::ProcessorFunctions processorFunctions[apicesCommon::kChannelCount] = { mortuus::FUNCTION_ENVELOPE, mortuus::FUNCTION_ENVELOPE };
-	mortuus::ProcessorFunctions lastProcessorFunctions[apicesCommon::kChannelCount] = { mortuus::FUNCTION_LAST,mortuus::FUNCTION_LAST };
+	mortuus::ProcessorFunctions processorFunctions[apicesCommon::kChannelCount] = {
+		mortuus::FUNCTION_ENVELOPE, mortuus::FUNCTION_ENVELOPE};
+	mortuus::ProcessorFunctions lastProcessorFunctions[apicesCommon::kChannelCount] = {
+		mortuus::FUNCTION_LAST, mortuus::FUNCTION_LAST};
 	apicesCommon::Settings settings = {};
 
 	uint8_t potValues[apicesCommon::kPotCount] = {};
@@ -125,38 +127,49 @@ struct Mortuus : SanguineModule {
 	std::string oledText4 = "";
 #endif
 
-	const deadman::ProcessorFunction processorFunctionTable[mortuus::FUNCTION_LAST][apicesCommon::kChannelCount] = {
-		{ deadman::PROCESSOR_FUNCTION_ENVELOPE, deadman::PROCESSOR_FUNCTION_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_LFO, deadman::PROCESSOR_FUNCTION_LFO },
-		{ deadman::PROCESSOR_FUNCTION_TAP_LFO, deadman::PROCESSOR_FUNCTION_TAP_LFO },
-		{ deadman::PROCESSOR_FUNCTION_BASS_DRUM, deadman::PROCESSOR_FUNCTION_SNARE_DRUM },
-		{ deadman::PROCESSOR_FUNCTION_DUAL_ATTACK_ENVELOPE, deadman::PROCESSOR_FUNCTION_DUAL_ATTACK_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE, deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE, deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE, deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE },
-		{ deadman::PROCESSOR_FUNCTION_BOUNCING_BALL, deadman::PROCESSOR_FUNCTION_BOUNCING_BALL },
-		{ deadman::PROCESSOR_FUNCTION_FMLFO, deadman::PROCESSOR_FUNCTION_FMLFO },
-		{ deadman::PROCESSOR_FUNCTION_RFMLFO, deadman::PROCESSOR_FUNCTION_RFMLFO },
-		{ deadman::PROCESSOR_FUNCTION_WSMLFO, deadman::PROCESSOR_FUNCTION_WSMLFO },
-		{ deadman::PROCESSOR_FUNCTION_RWSMLFO, deadman::PROCESSOR_FUNCTION_RWSMLFO },
-		{ deadman::PROCESSOR_FUNCTION_PLO, deadman::PROCESSOR_FUNCTION_PLO },
-		{ deadman::PROCESSOR_FUNCTION_MINI_SEQUENCER, deadman::PROCESSOR_FUNCTION_MINI_SEQUENCER },
-		{ deadman::PROCESSOR_FUNCTION_MOD_SEQUENCER, deadman::PROCESSOR_FUNCTION_MOD_SEQUENCER },
-		{ deadman::PROCESSOR_FUNCTION_PULSE_SHAPER, deadman::PROCESSOR_FUNCTION_PULSE_SHAPER },
-		{ deadman::PROCESSOR_FUNCTION_PULSE_RANDOMIZER, deadman::PROCESSOR_FUNCTION_PULSE_RANDOMIZER },
-		{ deadman::PROCESSOR_FUNCTION_TURING_MACHINE, deadman::PROCESSOR_FUNCTION_TURING_MACHINE },
-		{ deadman::PROCESSOR_FUNCTION_BYTEBEATS, deadman::PROCESSOR_FUNCTION_BYTEBEATS },
-		{ deadman::PROCESSOR_FUNCTION_FM_DRUM, deadman::PROCESSOR_FUNCTION_FM_DRUM },
-		{ deadman::PROCESSOR_FUNCTION_CYMBAL, deadman::PROCESSOR_FUNCTION_CYMBAL },
-		{ deadman::PROCESSOR_FUNCTION_RANDOMISED_BASS_DRUM, deadman::PROCESSOR_FUNCTION_RANDOMISED_SNARE_DRUM },
-		{ deadman::PROCESSOR_FUNCTION_HIGH_HAT, deadman::PROCESSOR_FUNCTION_HIGH_HAT },
-		{ deadman::PROCESSOR_FUNCTION_NUMBER_STATION, deadman::PROCESSOR_FUNCTION_NUMBER_STATION }
-	};
+	const deadman::ProcessorFunction
+		processorFunctionTable[mortuus::FUNCTION_LAST][apicesCommon::kChannelCount] = {
+			{deadman::PROCESSOR_FUNCTION_ENVELOPE,                  deadman::PROCESSOR_FUNCTION_ENVELOPE     },
+			{deadman::PROCESSOR_FUNCTION_LFO,                       deadman::PROCESSOR_FUNCTION_LFO          },
+			{deadman::PROCESSOR_FUNCTION_TAP_LFO,                   deadman::PROCESSOR_FUNCTION_TAP_LFO      },
+			{deadman::PROCESSOR_FUNCTION_BASS_DRUM,                 deadman::PROCESSOR_FUNCTION_SNARE_DRUM   },
+			{deadman::PROCESSOR_FUNCTION_DUAL_ATTACK_ENVELOPE,
+			 deadman::PROCESSOR_FUNCTION_DUAL_ATTACK_ENVELOPE                                                },
+			{deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE,
+			 deadman::PROCESSOR_FUNCTION_REPEATING_ATTACK_ENVELOPE                                           },
+			{deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE,
+			 deadman::PROCESSOR_FUNCTION_LOOPING_ENVELOPE                                                    },
+			{deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE,
+			 deadman::PROCESSOR_FUNCTION_RANDOMISED_ENVELOPE                                                 },
+			{deadman::PROCESSOR_FUNCTION_BOUNCING_BALL,             deadman::PROCESSOR_FUNCTION_BOUNCING_BALL},
+			{deadman::PROCESSOR_FUNCTION_FMLFO,                     deadman::PROCESSOR_FUNCTION_FMLFO        },
+			{deadman::PROCESSOR_FUNCTION_RFMLFO,                    deadman::PROCESSOR_FUNCTION_RFMLFO       },
+			{deadman::PROCESSOR_FUNCTION_WSMLFO,                    deadman::PROCESSOR_FUNCTION_WSMLFO       },
+			{deadman::PROCESSOR_FUNCTION_RWSMLFO,                   deadman::PROCESSOR_FUNCTION_RWSMLFO      },
+			{deadman::PROCESSOR_FUNCTION_PLO,                       deadman::PROCESSOR_FUNCTION_PLO          },
+			{deadman::PROCESSOR_FUNCTION_MINI_SEQUENCER,
+			 deadman::PROCESSOR_FUNCTION_MINI_SEQUENCER                                                      },
+			{deadman::PROCESSOR_FUNCTION_MOD_SEQUENCER,             deadman::PROCESSOR_FUNCTION_MOD_SEQUENCER},
+			{deadman::PROCESSOR_FUNCTION_PULSE_SHAPER,              deadman::PROCESSOR_FUNCTION_PULSE_SHAPER },
+			{deadman::PROCESSOR_FUNCTION_PULSE_RANDOMIZER,
+			 deadman::PROCESSOR_FUNCTION_PULSE_RANDOMIZER                                                    },
+			{deadman::PROCESSOR_FUNCTION_TURING_MACHINE,
+			 deadman::PROCESSOR_FUNCTION_TURING_MACHINE                                                      },
+			{deadman::PROCESSOR_FUNCTION_BYTEBEATS,                 deadman::PROCESSOR_FUNCTION_BYTEBEATS    },
+			{deadman::PROCESSOR_FUNCTION_FM_DRUM,                   deadman::PROCESSOR_FUNCTION_FM_DRUM      },
+			{deadman::PROCESSOR_FUNCTION_CYMBAL,                    deadman::PROCESSOR_FUNCTION_CYMBAL       },
+			{deadman::PROCESSOR_FUNCTION_RANDOMISED_BASS_DRUM,
+			 deadman::PROCESSOR_FUNCTION_RANDOMISED_SNARE_DRUM                                               },
+			{deadman::PROCESSOR_FUNCTION_HIGH_HAT,                  deadman::PROCESSOR_FUNCTION_HIGH_HAT     },
+			{deadman::PROCESSOR_FUNCTION_NUMBER_STATION,
+			 deadman::PROCESSOR_FUNCTION_NUMBER_STATION                                                      }
+    };
 
 	Mortuus() {
 		config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);
 
-		configSwitch(PARAM_MODE, 0.f, mortuus::FUNCTION_LAST - 1, 0.f, "Mode", mortuus::modeKnobLabels);
+		configSwitch(
+			PARAM_MODE, 0.f, mortuus::FUNCTION_LAST - 1, 0.f, "Mode", mortuus::modeKnobLabels);
 
 		configParam(PARAM_KNOB_1, 0.f, 65535.f, 32678.f, "Knob 1", "%", 0.f, (1.f / 65535.f) * 100);
 		configParam(PARAM_KNOB_2, 0.f, 65535.f, 32678.f, "Knob 2", "%", 0.f, (1.f / 65535.f) * 100);
@@ -200,13 +213,15 @@ struct Mortuus : SanguineModule {
 			updateOleds();
 
 #ifndef METAMODULE
-			lights[LIGHT_EXPANDER].setBrightnessSmooth(bExpanderAvailable * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_EXPANDER].setBrightnessSmooth(
+				bExpanderAvailable * kSanguineButtonLightValue, sampleTime);
 #endif
 		}
 
 		mortuus::ProcessorFunctions currentFunction = getProcessorFunction();
 		if (params[PARAM_MODE].getValue() != currentFunction) {
-			currentFunction = static_cast<mortuus::ProcessorFunctions>(params[PARAM_MODE].getValue());
+			currentFunction =
+				static_cast<mortuus::ProcessorFunctions>(params[PARAM_MODE].getValue());
 			setFunction(editMode - apicesCommon::EDIT_MODE_FIRST, currentFunction);
 			saveState();
 		}
@@ -221,15 +236,13 @@ struct Mortuus : SanguineModule {
 					ansaExpander->getInput(Ansa::INPUT_PARAM_CV_1).getVoltage(),
 					ansaExpander->getInput(Ansa::INPUT_PARAM_CV_2).getVoltage(),
 					ansaExpander->getInput(Ansa::INPUT_PARAM_CV_3).getVoltage(),
-					ansaExpander->getInput(Ansa::INPUT_PARAM_CV_4).getVoltage()
-				};
+					ansaExpander->getInput(Ansa::INPUT_PARAM_CV_4).getVoltage()};
 
 				simd::float_4 expanderKnobValues1 = {
 					ansaExpander->getParam(Ansa::PARAM_PARAM_CV_1).getValue(),
 					ansaExpander->getParam(Ansa::PARAM_PARAM_CV_2).getValue(),
 					ansaExpander->getParam(Ansa::PARAM_PARAM_CV_3).getValue(),
-					ansaExpander->getParam(Ansa::PARAM_PARAM_CV_4).getValue()
-				};
+					ansaExpander->getParam(Ansa::PARAM_PARAM_CV_4).getValue()};
 
 				expanderCVValues1 /= 5.f;
 				expanderCVValues1 = clamp(expanderCVValues1, -1.f, 1.f);
@@ -237,7 +250,8 @@ struct Mortuus : SanguineModule {
 
 				expanderCVValues1 *= expanderKnobValues1;
 
-				simd::int32_4 moduleKnobValues1 = { potValues[0], potValues[1],potValues[2], potValues[3] };
+				simd::int32_4 moduleKnobValues1 = {
+					potValues[0], potValues[1], potValues[2], potValues[3]};
 				simd::int32_4 expanderModulatedValues1 = expanderCVValues1;
 
 				expanderModulatedValues1 += moduleKnobValues1;
@@ -254,15 +268,13 @@ struct Mortuus : SanguineModule {
 						ansaExpander->getInput(Ansa::INPUT_PARAM_CV_CHANNEL_2_1).getVoltage(),
 						ansaExpander->getInput(Ansa::INPUT_PARAM_CV_CHANNEL_2_2).getVoltage(),
 						ansaExpander->getInput(Ansa::INPUT_PARAM_CV_CHANNEL_2_3).getVoltage(),
-						ansaExpander->getInput(Ansa::INPUT_PARAM_CV_CHANNEL_2_4).getVoltage()
-					};
+						ansaExpander->getInput(Ansa::INPUT_PARAM_CV_CHANNEL_2_4).getVoltage()};
 
 					simd::float_4 expanderKnobValues2 = {
 						ansaExpander->getParam(Ansa::PARAM_PARAM_CV_CHANNEL_2_1).getValue(),
 						ansaExpander->getParam(Ansa::PARAM_PARAM_CV_CHANNEL_2_2).getValue(),
 						ansaExpander->getParam(Ansa::PARAM_PARAM_CV_CHANNEL_2_3).getValue(),
-						ansaExpander->getParam(Ansa::PARAM_PARAM_CV_CHANNEL_2_4).getValue()
-					};
+						ansaExpander->getParam(Ansa::PARAM_PARAM_CV_CHANNEL_2_4).getValue()};
 
 					expanderCVValues2 /= 5.f;
 					expanderCVValues2 = clamp(expanderCVValues2, -1.f, 1.f);
@@ -270,7 +282,8 @@ struct Mortuus : SanguineModule {
 
 					expanderCVValues2 *= expanderKnobValues2;
 
-					simd::int32_4 moduleKnobValues2 = { potValues[4], potValues[5],potValues[6], potValues[7] };
+					simd::int32_4 moduleKnobValues2 = {
+						potValues[4], potValues[5], potValues[6], potValues[7]};
 
 					expanderModulatedValues2 = expanderCVValues2;
 
@@ -294,23 +307,24 @@ struct Mortuus : SanguineModule {
 						processors[1].set_parameter(knob, expanderModulatedValues1[knob]);
 					}
 					if (bIsLightsTurn) {
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(0.f, sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 
 						for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 							lightParamRed = Ansa::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							ansaExpander->getLight(lightParamRed).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							ansaExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							ansaExpander->getLight(currentLightBlue).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							ansaExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							ansaExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(false, sampleTime);
@@ -326,22 +340,24 @@ struct Mortuus : SanguineModule {
 					}
 
 					if (bIsLightsTurn) {
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(0.f, sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(0.f, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(0.f, sampleTime);
 
 						for (size_t knob = 0; knob < 2; ++knob) {
 							lightParamRed = Ansa::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							ansaExpander->getLight(lightParamRed).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							ansaExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							ansaExpander->getLight(currentLightBlue).setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							ansaExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(0.f, sampleTime);
 						}
 
 						for (size_t knob = 2; knob < apicesCommon::kKnobCount; ++knob) {
@@ -349,9 +365,12 @@ struct Mortuus : SanguineModule {
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							ansaExpander->getLight(lightParamRed).setBrightnessSmooth(0.f, sampleTime);
-							ansaExpander->getLight(currentLightGreen).setBrightnessSmooth(0.f, sampleTime);
-							ansaExpander->getLight(currentLightBlue).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							ansaExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(false, sampleTime);
@@ -366,22 +385,24 @@ struct Mortuus : SanguineModule {
 					}
 
 					if (bIsLightsTurn) {
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1).setBrightnessSmooth(0.f, sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1).setBrightnessSmooth(kSanguineButtonLightValue,
-								sampleTime);
-						ansaExpander->
-							getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2).setBrightnessSmooth(0.f, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1)
+							.setBrightnessSmooth(0.f, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 1)
+							.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+						ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_1 + 2)
+							.setBrightnessSmooth(0.f, sampleTime);
 
 						for (knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 							lightParamRed = Ansa::LIGHT_PARAM_1 + knob * 3;
 							currentLightGreen = lightParamRed + 1;
 							currentLightBlue = lightParamRed + 2;
 
-							ansaExpander->getLight(lightParamRed).setBrightnessSmooth(0.f, sampleTime);
-							ansaExpander->getLight(currentLightGreen).setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-							ansaExpander->getLight(currentLightBlue).setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(lightParamRed)
+								.setBrightnessSmooth(0.f, sampleTime);
+							ansaExpander->getLight(currentLightGreen)
+								.setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+							ansaExpander->getLight(currentLightBlue)
+								.setBrightnessSmooth(0.f, sampleTime);
 						}
 
 						switchExpanderChannel2Lights(true, sampleTime);
@@ -423,18 +444,20 @@ struct Mortuus : SanguineModule {
 				Slice slice = NextSlice(1);
 
 				for (size_t channel = 0; channel < apicesCommon::kChannelCount; ++channel) {
-					gateFlags[channel] = deadman::ExtractGateFlags(gateFlags[channel], gateInputs & (1 << channel));
+					gateFlags[channel] =
+						deadman::ExtractGateFlags(gateFlags[channel], gateInputs & (1 << channel));
 
-					frame[blockNum].samples[channel] = slice.block->output[channel][slice.frame_index];
+					frame[blockNum].samples[channel] =
+						slice.block->output[channel][slice.frame_index];
 				}
 
 				/* A hack to make channel 1 aware of what's going on in channel 2. Used to
 				  reset the sequencer. */
-				slice.block->input[0][slice.frame_index] = gateFlags[0] |
-					(gateFlags[1] << 4) | (buttons & 8 ? deadman::GATE_FLAG_FROM_BUTTON : 0);
+				slice.block->input[0][slice.frame_index] = gateFlags[0] | (gateFlags[1] << 4) |
+					(buttons & 8 ? deadman::GATE_FLAG_FROM_BUTTON : 0);
 
-				slice.block->input[1][slice.frame_index] = gateFlags[1] |
-					(buttons & 2 ? deadman::GATE_FLAG_FROM_BUTTON : 0);
+				slice.block->input[1][slice.frame_index] =
+					gateFlags[1] | (buttons & 2 ? deadman::GATE_FLAG_FROM_BUTTON : 0);
 			}
 
 			srcOutput.process(frame, &inLen, drbOutputBuffer.endData(), &outLen);
@@ -446,8 +469,10 @@ struct Mortuus : SanguineModule {
 			dsp::Frame<apicesCommon::kChannelCount> frame = drbOutputBuffer.shift();
 
 			// Peaks manual says output spec is 0..8V for envelopes and 10Vpp for audio/CV.
-			outputs[OUTPUT_OUT_1].setVoltage(rescale(static_cast<float>(frame.samples[0]), 0.f, 65535.f, -8.f, 8.f));
-			outputs[OUTPUT_OUT_2].setVoltage(rescale(static_cast<float>(frame.samples[1]), 0.f, 65535.f, -8.f, 8.f));
+			outputs[OUTPUT_OUT_1].setVoltage(
+				rescale(static_cast<float>(frame.samples[0]), 0.f, 65535.f, -8.f, 8.f));
+			outputs[OUTPUT_OUT_2].setVoltage(
+				rescale(static_cast<float>(frame.samples[1]), 0.f, 65535.f, -8.f, 8.f));
 		}
 	}
 
@@ -492,15 +517,16 @@ struct Mortuus : SanguineModule {
 		switch (switchId) {
 		case apicesCommon::SWITCH_TWIN_MODE:
 			if (editMode <= apicesCommon::EDIT_MODE_SPLIT) {
-				editMode = static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SPLIT - editMode);
+				editMode =
+					static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SPLIT - editMode);
 			}
 			changeControlMode();
 			saveState();
 			break;
 
 		case apicesCommon::SWITCH_EXPERT:
-			editMode =
-				static_cast<apicesCommon::EditModes>((editMode + apicesCommon::EDIT_MODE_FIRST) % apicesCommon::EDIT_MODE_LAST);
+			editMode = static_cast<apicesCommon::EditModes>(
+				(editMode + apicesCommon::EDIT_MODE_FIRST) % apicesCommon::EDIT_MODE_LAST);
 			processorFunctions[0] = processorFunctions[1];
 			processors[0].set_function(processorFunctionTable[processorFunctions[0]][0]);
 			processors[1].set_function(processorFunctionTable[processorFunctions[0]][1]);
@@ -511,7 +537,8 @@ struct Mortuus : SanguineModule {
 
 		case apicesCommon::SWITCH_CHANNEL_SELECT:
 			if (editMode >= apicesCommon::EDIT_MODE_FIRST) {
-				editMode = static_cast<apicesCommon::EditModes>(apicesCommon::EDIT_MODE_SECOND - (editMode & 1));
+				editMode = static_cast<apicesCommon::EditModes>(
+					apicesCommon::EDIT_MODE_SECOND - (editMode & 1));
 
 				switch (editMode) {
 				case apicesCommon::EDIT_MODE_FIRST:
@@ -533,17 +560,20 @@ struct Mortuus : SanguineModule {
 	}
 
 	void lockPots() {
-		std::fill(&adcThreshold[0],
-			&adcThreshold[apicesCommon::kAdcChannelCount], apicesCommon::kAdcThresholdLocked);
+		std::fill(&adcThreshold[0], &adcThreshold[apicesCommon::kAdcChannelCount],
+			apicesCommon::kAdcThresholdLocked);
 		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 	}
 
 	void pollPots() {
 		for (uint8_t knob = 0; knob < apicesCommon::kAdcChannelCount; ++knob) {
-			adcLp[knob] = (static_cast<int32_t>(params[PARAM_KNOB_1 + knob].getValue()) + adcLp[knob] * 7) >> 3;
+			adcLp[knob] =
+				(static_cast<int32_t>(params[PARAM_KNOB_1 + knob].getValue()) + adcLp[knob] * 7) >>
+				3;
 			int32_t value = adcLp[knob];
 			int32_t current_value = adcValue[knob];
-			if (value >= current_value + adcThreshold[knob] || value <= current_value - adcThreshold[knob] || !adcThreshold[knob]) {
+			if (value >= current_value + adcThreshold[knob] ||
+				value <= current_value - adcThreshold[knob] || !adcThreshold[knob]) {
 				onPotChanged(knob, value);
 				adcValue[knob] = value;
 				adcThreshold[knob] = apicesCommon::kAdcThresholdUnlocked;
@@ -635,7 +665,8 @@ struct Mortuus : SanguineModule {
 			lights[LIGHT_CHANNEL_1].setBrightnessSmooth(0.f, sampleTime);
 			lights[LIGHT_CHANNEL_2].setBrightnessSmooth(flash == 1 || flash == 3, sampleTime);
 			lights[LIGHT_CHANNEL_SELECT].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
-			lights[LIGHT_CHANNEL_SELECT + 1].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_CHANNEL_SELECT + 1].setBrightnessSmooth(
+				kSanguineButtonLightValue, sampleTime);
 			for (size_t knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 				currentLight = LIGHT_KNOBS_MODE + knob * 3;
 				lights[currentLight].setBrightnessSmooth(kSanguineButtonLightValue, sampleTime);
@@ -677,10 +708,10 @@ struct Mortuus : SanguineModule {
 			break;
 		}
 
-		lights[LIGHT_SPLIT_MODE].setBrightnessSmooth((editMode == apicesCommon::EDIT_MODE_SPLIT) *
-			kSanguineButtonLightValue, sampleTime);
-		lights[LIGHT_EXPERT_MODE].setBrightnessSmooth((editMode & apicesCommon::EDIT_MODE_FIRST) *
-			kSanguineButtonLightValue, sampleTime);
+		lights[LIGHT_SPLIT_MODE].setBrightnessSmooth(
+			(editMode == apicesCommon::EDIT_MODE_SPLIT) * kSanguineButtonLightValue, sampleTime);
+		lights[LIGHT_EXPERT_MODE].setBrightnessSmooth(
+			(editMode & apicesCommon::EDIT_MODE_FIRST) * kSanguineButtonLightValue, sampleTime);
 
 		mortuus::ProcessorFunctions currentProcessorFunction = getProcessorFunction();
 		for (size_t light = 0; light < apicesCommon::kFunctionLightCount; ++light) {
@@ -708,7 +739,8 @@ struct Mortuus : SanguineModule {
 			case mortuus::FUNCTION_RANDOMISED_DRUMS:
 			case mortuus::FUNCTION_RANDOM_HI_HAT:
 				buttonsBrightness[channel] = abs(lightsBrightness[channel]) >> 8;
-				buttonsBrightness[channel] = buttonsBrightness[channel] > 255 ? 255 : buttonsBrightness[channel];
+				buttonsBrightness[channel] =
+					buttonsBrightness[channel] > 255 ? 255 : buttonsBrightness[channel];
 				break;
 			case mortuus::FUNCTION_LFO:
 			case mortuus::FUNCTION_TAP_LFO:
@@ -735,11 +767,14 @@ struct Mortuus : SanguineModule {
 			}
 		}
 
-		bool bIsChannel1Station = processors[0].function() == deadman::PROCESSOR_FUNCTION_NUMBER_STATION;
-		bool bIsChannel2Station = processors[1].function() == deadman::PROCESSOR_FUNCTION_NUMBER_STATION;
+		bool bIsChannel1Station =
+			processors[0].function() == deadman::PROCESSOR_FUNCTION_NUMBER_STATION;
+		bool bIsChannel2Station =
+			processors[1].function() == deadman::PROCESSOR_FUNCTION_NUMBER_STATION;
 		if (bIsChannel1Station || bIsChannel2Station) {
 			if (editMode < apicesCommon::EDIT_MODE_FIRST) {
-				uint8_t pattern = processors[0].number_station().digit() ^ processors[1].number_station().digit();
+				uint8_t pattern =
+					processors[0].number_station().digit() ^ processors[1].number_station().digit();
 				for (size_t light = 0; light < apicesCommon::kFunctionLightCount; ++light) {
 					lights[LIGHT_FUNCTION_1 + light].setBrightness(pattern & 1);
 					pattern = pattern >> 1;
@@ -767,10 +802,14 @@ struct Mortuus : SanguineModule {
 			}
 		}
 
-		lights[LIGHT_TRIGGER_1].setBrightnessSmooth(rescale(static_cast<float>(buttonsBrightness[0]),
-			0.f, 255.f, 0.f, kSanguineButtonLightValue), sampleTime);
-		lights[LIGHT_TRIGGER_2].setBrightnessSmooth(rescale(static_cast<float>(buttonsBrightness[1]),
-			0.f, 255.f, 0.f, kSanguineButtonLightValue), sampleTime);
+		lights[LIGHT_TRIGGER_1].setBrightnessSmooth(
+			rescale(static_cast<float>(buttonsBrightness[0]), 0.f, 255.f, 0.f,
+				kSanguineButtonLightValue),
+			sampleTime);
+		lights[LIGHT_TRIGGER_2].setBrightnessSmooth(
+			rescale(static_cast<float>(buttonsBrightness[1]), 0.f, 255.f, 0.f,
+				kSanguineButtonLightValue),
+			sampleTime);
 	}
 
 	void onReset(const ResetEvent& e) override {
@@ -791,16 +830,19 @@ struct Mortuus : SanguineModule {
 		std::fill(&snapped[0], &snapped[apicesCommon::kAdcChannelCount], false);
 
 		editMode = static_cast<apicesCommon::EditModes>(settings.editMode);
-		processorFunctions[0] = static_cast<mortuus::ProcessorFunctions>(settings.processorFunctions[0]);
-		processorFunctions[1] = static_cast<mortuus::ProcessorFunctions>(settings.processorFunctions[1]);
-		std::copy(&settings.potValues[0], &settings.potValues[apicesCommon::kPotCount], &potValues[0]);
+		processorFunctions[0] =
+			static_cast<mortuus::ProcessorFunctions>(settings.processorFunctions[0]);
+		processorFunctions[1] =
+			static_cast<mortuus::ProcessorFunctions>(settings.processorFunctions[1]);
+		std::copy(
+			&settings.potValues[0], &settings.potValues[apicesCommon::kPotCount], &potValues[0]);
 
 		if (editMode >= apicesCommon::EDIT_MODE_FIRST) {
 			lockPots();
 			for (uint8_t knob = 0; knob < apicesCommon::kKnobCount; ++knob) {
 				processors[0].set_parameter(knob, static_cast<uint16_t>(potValues[knob]) << 8);
-				processors[1].set_parameter(knob,
-					static_cast<uint16_t>(potValues[knob + apicesCommon::kKnobCount]) << 8);
+				processors[1].set_parameter(
+					knob, static_cast<uint16_t>(potValues[knob + apicesCommon::kKnobCount]) << 8);
 			}
 		}
 
@@ -815,10 +857,14 @@ struct Mortuus : SanguineModule {
 		if (lastEditMode != editMode || lastProcessorFunctions[0] != processorFunctions[0] ||
 			lastProcessorFunctions[1] != processorFunctions[1]) {
 			if (editMode == apicesCommon::EDIT_MODE_SPLIT) {
-				paramQuantities[PARAM_KNOB_1]->name = mortuus::knobLabelsSplitMode[processorFunctions[0]].knob1;
-				paramQuantities[PARAM_KNOB_2]->name = mortuus::knobLabelsSplitMode[processorFunctions[0]].knob2;
-				paramQuantities[PARAM_KNOB_3]->name = mortuus::knobLabelsSplitMode[processorFunctions[0]].knob3;
-				paramQuantities[PARAM_KNOB_4]->name = mortuus::knobLabelsSplitMode[processorFunctions[0]].knob4;
+				paramQuantities[PARAM_KNOB_1]->name =
+					mortuus::knobLabelsSplitMode[processorFunctions[0]].knob1;
+				paramQuantities[PARAM_KNOB_2]->name =
+					mortuus::knobLabelsSplitMode[processorFunctions[0]].knob2;
+				paramQuantities[PARAM_KNOB_3]->name =
+					mortuus::knobLabelsSplitMode[processorFunctions[0]].knob3;
+				paramQuantities[PARAM_KNOB_4]->name =
+					mortuus::knobLabelsSplitMode[processorFunctions[0]].knob4;
 
 #ifndef METAMODULE
 				oledText1 = mortuus::displayLabelsSplitMode[processorFunctions[0]].knob1;
@@ -829,13 +875,17 @@ struct Mortuus : SanguineModule {
 
 				if (bExpanderConnected) {
 					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_1]->name =
-						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob1 + apicesCommon::kSuffixCV;
+						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob1 +
+						apicesCommon::kSuffixCV;
 					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_2]->name =
-						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob2 + apicesCommon::kSuffixCV;
+						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob2 +
+						apicesCommon::kSuffixCV;
 					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_3]->name =
-						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob3 + apicesCommon::kSuffixCV;
+						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob3 +
+						apicesCommon::kSuffixCV;
 					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_4]->name =
-						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob4 + apicesCommon::kSuffixCV;
+						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob4 +
+						apicesCommon::kSuffixCV;
 
 					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_1]->name =
 						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob1;
@@ -846,15 +896,23 @@ struct Mortuus : SanguineModule {
 					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_4]->name =
 						mortuus::knobLabelsSplitMode[processorFunctions[0]].knob4;
 
-					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+						apicesCommon::kLabelInactive;
 
-					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+						apicesCommon::kLabelInactive;
+					ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+						apicesCommon::kLabelInactive;
 				}
 			} else {
 				int currentFunction = -1;
@@ -869,31 +927,47 @@ struct Mortuus : SanguineModule {
 					if (bExpanderConnected) {
 						std::string toolTipText;
 
-						toolTipText = channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob1;
+						toolTipText =
+							channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob1;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_1]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob2;
+						toolTipText =
+							channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob2;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_2]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob3;
+						toolTipText =
+							channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob3;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_3]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob4;
+						toolTipText =
+							channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob4;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_4]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+							apicesCommon::kLabelInactive;
 
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name = apicesCommon::kLabelInactive;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name = apicesCommon::kLabelInactive;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name = apicesCommon::kLabelInactive;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name = apicesCommon::kLabelInactive;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+							apicesCommon::kLabelInactive;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+							apicesCommon::kLabelInactive;
 					}
 				}
 				// If expert, pick the active set of labels.
@@ -903,65 +977,92 @@ struct Mortuus : SanguineModule {
 
 					currentFunction = processorFunctions[functionOffset];
 					channelTextDisplay = string::f("%d. ", calculatedChannel);
-					channelTextKnob = string::f(apicesCommon::kPrefixChannelExpert, calculatedChannel);
+					channelTextKnob =
+						string::f(apicesCommon::kPrefixChannelExpert, calculatedChannel);
 
 					if (bExpanderConnected) {
 						int processor1Function = processorFunctions[0];
 						int processor2Function = processorFunctions[1];
 
-						const std::string channel1TextKnob = string::f(apicesCommon::kPrefixChannelExpert, 1);
-						const std::string channel2TextKnob = string::f(apicesCommon::kPrefixChannelExpert, 2);
+						const std::string channel1TextKnob =
+							string::f(apicesCommon::kPrefixChannelExpert, 1);
+						const std::string channel2TextKnob =
+							string::f(apicesCommon::kPrefixChannelExpert, 2);
 
 						std::string toolTipText;
 
-						toolTipText = channel1TextKnob + mortuus::knobLabelsTwinMode[processor1Function].knob1;
+						toolTipText = channel1TextKnob +
+							mortuus::knobLabelsTwinMode[processor1Function].knob1;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_1]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + mortuus::knobLabelsTwinMode[processor1Function].knob2;
+						toolTipText = channel1TextKnob +
+							mortuus::knobLabelsTwinMode[processor1Function].knob2;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_2]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + mortuus::knobLabelsTwinMode[processor1Function].knob3;
+						toolTipText = channel1TextKnob +
+							mortuus::knobLabelsTwinMode[processor1Function].knob3;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_3]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel1TextKnob + mortuus::knobLabelsTwinMode[processor1Function].knob4;
+						toolTipText = channel1TextKnob +
+							mortuus::knobLabelsTwinMode[processor1Function].knob4;
 						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_4]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + mortuus::knobLabelsTwinMode[processor2Function].knob1;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText = channel2TextKnob +
+							mortuus::knobLabelsTwinMode[processor2Function].knob1;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_1]->name =
+							toolTipText;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_1]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + mortuus::knobLabelsTwinMode[processor2Function].knob2;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText = channel2TextKnob +
+							mortuus::knobLabelsTwinMode[processor2Function].knob2;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_2]->name =
+							toolTipText;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_2]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + mortuus::knobLabelsTwinMode[processor2Function].knob3;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText = channel2TextKnob +
+							mortuus::knobLabelsTwinMode[processor2Function].knob3;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_3]->name =
+							toolTipText;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_3]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 
-						toolTipText = channel2TextKnob + mortuus::knobLabelsTwinMode[processor2Function].knob4;
-						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name = toolTipText;
-						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name = toolTipText + apicesCommon::kSuffixCV;
+						toolTipText = channel2TextKnob +
+							mortuus::knobLabelsTwinMode[processor2Function].knob4;
+						ansaExpander->inputInfos[Ansa::INPUT_PARAM_CV_CHANNEL_2_4]->name =
+							toolTipText;
+						ansaExpander->paramQuantities[Ansa::PARAM_PARAM_CV_CHANNEL_2_4]->name =
+							toolTipText + apicesCommon::kSuffixCV;
 					}
 				}
 
-				paramQuantities[PARAM_KNOB_1]->name = channelTextKnob +
-					mortuus::knobLabelsTwinMode[currentFunction].knob1;
-				paramQuantities[PARAM_KNOB_2]->name = channelTextKnob +
-					mortuus::knobLabelsTwinMode[currentFunction].knob2;
-				paramQuantities[PARAM_KNOB_3]->name = channelTextKnob +
-					mortuus::knobLabelsTwinMode[currentFunction].knob3;
-				paramQuantities[PARAM_KNOB_4]->name = channelTextKnob +
-					mortuus::knobLabelsTwinMode[currentFunction].knob4;
+				paramQuantities[PARAM_KNOB_1]->name =
+					channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob1;
+				paramQuantities[PARAM_KNOB_2]->name =
+					channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob2;
+				paramQuantities[PARAM_KNOB_3]->name =
+					channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob3;
+				paramQuantities[PARAM_KNOB_4]->name =
+					channelTextKnob + mortuus::knobLabelsTwinMode[currentFunction].knob4;
 
 #ifndef METAMODULE
-				oledText1 = channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob1;
-				oledText2 = channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob2;
-				oledText3 = channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob3;
-				oledText4 = channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob4;
+				oledText1 =
+					channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob1;
+				oledText2 =
+					channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob2;
+				oledText3 =
+					channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob3;
+				oledText4 =
+					channelTextDisplay + mortuus::displayLabelsTwinMode[currentFunction].knob4;
 #endif
 			}
 
@@ -1007,8 +1108,10 @@ struct Mortuus : SanguineModule {
 
 		for (size_t function = 0; function < apicesCommon::kKnobCount; ++function) {
 			Light& currentLightRed = ansaExpander->getLight(Ansa::LIGHT_PARAM_1 + function * 3);
-			Light& currentLightGreen = ansaExpander->getLight((Ansa::LIGHT_PARAM_1 + function * 3) + 1);
-			Light& currentLightBlue = ansaExpander->getLight((Ansa::LIGHT_PARAM_1 + function * 3) + 2);
+			Light& currentLightGreen =
+				ansaExpander->getLight((Ansa::LIGHT_PARAM_1 + function * 3) + 1);
+			Light& currentLightBlue =
+				ansaExpander->getLight((Ansa::LIGHT_PARAM_1 + function * 3) + 2);
 
 			switch (editMode) {
 			case apicesCommon::EDIT_MODE_TWIN:
@@ -1042,8 +1145,8 @@ struct Mortuus : SanguineModule {
 	}
 
 	void setExpanderChannel2Lights(bool lightIsOn) {
-		ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_2).setBrightness((lightIsOn) *
-			(kSanguineButtonLightValue));
+		ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_2)
+			.setBrightness((lightIsOn) * (kSanguineButtonLightValue));
 
 		for (size_t light = 0; light < apicesCommon::kKnobCount; ++light) {
 			ansaExpander->getLight(Ansa::LIGHT_PARAM_CHANNEL_2_1 + light).setBrightness(lightIsOn);
@@ -1051,11 +1154,12 @@ struct Mortuus : SanguineModule {
 	}
 
 	void switchExpanderChannel2Lights(bool lightIsOn, const float& sampleTime) {
-		ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_2).setBrightnessSmooth(lightIsOn ?
-			kSanguineButtonLightValue : 0.f, sampleTime);
+		ansaExpander->getLight(Ansa::LIGHT_SPLIT_CHANNEL_2)
+			.setBrightnessSmooth(lightIsOn ? kSanguineButtonLightValue : 0.f, sampleTime);
 
 		for (size_t light = 0; light < apicesCommon::kKnobCount; ++light) {
-			ansaExpander->getLight(Ansa::LIGHT_PARAM_CHANNEL_2_1 + light).setBrightnessSmooth(lightIsOn, sampleTime);
+			ansaExpander->getLight(Ansa::LIGHT_PARAM_CHANNEL_2_1 + light)
+				.setBrightnessSmooth(lightIsOn, sampleTime);
 		}
 	}
 #endif
@@ -1166,7 +1270,8 @@ struct Mortuus : SanguineModule {
 	}
 
 	inline mortuus::ProcessorFunctions getProcessorFunction() const {
-		return editMode == apicesCommon::EDIT_MODE_SECOND ? processorFunctions[1] : processorFunctions[0];
+		return editMode == apicesCommon::EDIT_MODE_SECOND ? processorFunctions[1]
+														  : processorFunctions[0];
 	}
 
 	inline void setLedBrightness(int channel, int16_t value) {
@@ -1197,7 +1302,8 @@ struct Mortuus : SanguineModule {
 
 	void onUnBypass(const UnBypassEvent& e) override {
 		if (bExpanderConnected) {
-			ansaExpander->getLight(Ansa::LIGHT_MASTER_MODULE).setBrightness(kSanguineButtonLightValue);
+			ansaExpander->getLight(Ansa::LIGHT_MASTER_MODULE)
+				.setBrightness(kSanguineButtonLightValue);
 			setExpanderChannel1Lights(true);
 		}
 		Module::onUnBypass(e);
@@ -1232,7 +1338,8 @@ struct Mortuus : SanguineModule {
 					case apicesCommon::EDIT_MODE_FIRST:
 					case apicesCommon::EDIT_MODE_SECOND:
 						processors[0].set_parameter(knob, potValues[knob] << 8);
-						processors[1].set_parameter(knob, potValues[knob + apicesCommon::kChannel2Offset] << 8);
+						processors[1].set_parameter(
+							knob, potValues[knob + apicesCommon::kChannel2Offset] << 8);
 						break;
 					default:
 						break;
@@ -1262,77 +1369,111 @@ struct MortuusWidget : SanguineModuleWidget {
 		addChild(mortuusFramebuffer);
 
 #ifndef METAMODULE
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(109.052, 5.573), module, Mortuus::LIGHT_EXPANDER));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(109.052, 5.573), module, Mortuus::LIGHT_EXPANDER));
 #endif
 
-		SanguineMatrixDisplay* displayChannel1 = new SanguineMatrixDisplay(12, module, 52.833, 27.965);
+		SanguineMatrixDisplay* displayChannel1 =
+			new SanguineMatrixDisplay(12, module, 52.833, 27.965);
 		mortuusFramebuffer->addChild(displayChannel1);
 		displayChannel1->fallbackString = mortuus::modeDisplayLabels[0];
 
-		SanguineMatrixDisplay* displayChannel2 = new SanguineMatrixDisplay(12, module, 52.833, 40.557);
+		SanguineMatrixDisplay* displayChannel2 =
+			new SanguineMatrixDisplay(12, module, 52.833, 40.557);
 		mortuusFramebuffer->addChild(displayChannel2);
 		displayChannel2->fallbackString = mortuus::modeDisplayLabels[0];
 
-		addParam(createParamCentered<Rogan2SGray>(millimetersToPixelsVec(99.527, 34.261), module, Mortuus::PARAM_MODE));
+		addParam(createParamCentered<Rogan2SGray>(
+			millimetersToPixelsVec(99.527, 34.261), module, Mortuus::PARAM_MODE));
 
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(millimetersToPixelsVec(56.011, 79.582),
-			module, Mortuus::PARAM_EDIT_MODE, Mortuus::LIGHT_SPLIT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<BlueLight>>>(millimetersToPixelsVec(10.375, 50.212),
-			module, Mortuus::PARAM_EXPERT_MODE, Mortuus::LIGHT_EXPERT_MODE));
-		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(millimetersToPixelsVec(10.375, 34.272),
-			module, Mortuus::PARAM_CHANNEL_SELECT, Mortuus::LIGHT_CHANNEL_SELECT));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(
+			millimetersToPixelsVec(56.011, 79.582), module, Mortuus::PARAM_EDIT_MODE,
+			Mortuus::LIGHT_SPLIT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<BlueLight>>>(
+			millimetersToPixelsVec(10.375, 50.212), module, Mortuus::PARAM_EXPERT_MODE,
+			Mortuus::LIGHT_EXPERT_MODE));
+		addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<GreenRedLight>>>(
+			millimetersToPixelsVec(10.375, 34.272), module, Mortuus::PARAM_CHANNEL_SELECT,
+			Mortuus::LIGHT_CHANNEL_SELECT));
 
-		addParam(createParamCentered<CKD6>(millimetersToPixelsVec(10.375, 69.669), module, Mortuus::PARAM_TRIGGER_1));
-		addParam(createParamCentered<CKD6>(millimetersToPixelsVec(10.375, 115.9), module, Mortuus::PARAM_TRIGGER_2));
+		addParam(createParamCentered<CKD6>(
+			millimetersToPixelsVec(10.375, 69.669), module, Mortuus::PARAM_TRIGGER_1));
+		addParam(createParamCentered<CKD6>(
+			millimetersToPixelsVec(10.375, 115.9), module, Mortuus::PARAM_TRIGGER_2));
 
-		addChild(createLightCentered<CKD6Light<RedLight>>(millimetersToPixelsVec(10.375, 69.669), module, Mortuus::LIGHT_TRIGGER_1));
-		addChild(createLightCentered<CKD6Light<BlueLight>>(millimetersToPixelsVec(10.375, 115.9), module, Mortuus::LIGHT_TRIGGER_2));
+		addChild(createLightCentered<CKD6Light<RedLight>>(
+			millimetersToPixelsVec(10.375, 69.669), module, Mortuus::LIGHT_TRIGGER_1));
+		addChild(createLightCentered<CKD6Light<BlueLight>>(
+			millimetersToPixelsVec(10.375, 115.9), module, Mortuus::LIGHT_TRIGGER_2));
 
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(91.652, 25.986), module, Mortuus::LIGHT_FUNCTION_1));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(107.402, 25.986), module, Mortuus::LIGHT_FUNCTION_2));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(91.652, 42.136), module, Mortuus::LIGHT_FUNCTION_3));
-		addChild(createLightCentered<SmallLight<OrangeLight>>(millimetersToPixelsVec(107.402, 42.136), module, Mortuus::LIGHT_FUNCTION_4));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(91.652, 25.986), module, Mortuus::LIGHT_FUNCTION_1));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(107.402, 25.986), module, Mortuus::LIGHT_FUNCTION_2));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(91.652, 42.136), module, Mortuus::LIGHT_FUNCTION_3));
+		addChild(createLightCentered<SmallLight<OrangeLight>>(
+			millimetersToPixelsVec(107.402, 42.136), module, Mortuus::LIGHT_FUNCTION_4));
 
-		addChild(createLightCentered<MediumLight<RedLight>>(millimetersToPixelsVec(16.113, 27.965), module, Mortuus::LIGHT_CHANNEL_1));
-		addChild(createLightCentered<MediumLight<RedLight>>(millimetersToPixelsVec(16.113, 40.557), module, Mortuus::LIGHT_CHANNEL_2));
+		addChild(createLightCentered<MediumLight<RedLight>>(
+			millimetersToPixelsVec(16.113, 27.965), module, Mortuus::LIGHT_CHANNEL_1));
+		addChild(createLightCentered<MediumLight<RedLight>>(
+			millimetersToPixelsVec(16.113, 40.557), module, Mortuus::LIGHT_CHANNEL_2));
 
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(30.264, 62.728), module, Mortuus::PARAM_KNOB_1));
-		addParam(createParamCentered<Sanguine2PSRed>(millimetersToPixelsVec(81.759, 62.728), module, Mortuus::PARAM_KNOB_2));
-		addParam(createParamCentered<Sanguine2PSBlue>(millimetersToPixelsVec(30.264, 96.558), module, Mortuus::PARAM_KNOB_3));
-		addParam(createParamCentered<Sanguine2PSBlue>(millimetersToPixelsVec(81.759, 96.558), module, Mortuus::PARAM_KNOB_4));
+		addParam(createParamCentered<Sanguine2PSRed>(
+			millimetersToPixelsVec(30.264, 62.728), module, Mortuus::PARAM_KNOB_1));
+		addParam(createParamCentered<Sanguine2PSRed>(
+			millimetersToPixelsVec(81.759, 62.728), module, Mortuus::PARAM_KNOB_2));
+		addParam(createParamCentered<Sanguine2PSBlue>(
+			millimetersToPixelsVec(30.264, 96.558), module, Mortuus::PARAM_KNOB_3));
+		addParam(createParamCentered<Sanguine2PSBlue>(
+			millimetersToPixelsVec(81.759, 96.558), module, Mortuus::PARAM_KNOB_4));
 
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(41.987, 62.728), module, Mortuus::LIGHT_KNOBS_MODE));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(69.978, 62.728), module, Mortuus::LIGHT_KNOBS_MODE + 1 * 3));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(41.987, 96.558), module, Mortuus::LIGHT_KNOBS_MODE + 2 * 3));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(69.978, 96.558), module, Mortuus::LIGHT_KNOBS_MODE + 3 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(41.987, 62.728), module, Mortuus::LIGHT_KNOBS_MODE));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(69.978, 62.728), module, Mortuus::LIGHT_KNOBS_MODE + 1 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(41.987, 96.558), module, Mortuus::LIGHT_KNOBS_MODE + 2 * 3));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(69.978, 96.558), module, Mortuus::LIGHT_KNOBS_MODE + 3 * 3));
 
-		addInput(createInputCentered<BananutGreen>(millimetersToPixelsVec(10.375, 84.976), module, Mortuus::INPUT_GATE_1));
-		addInput(createInputCentered<BananutGreen>(millimetersToPixelsVec(10.375, 100.593), module, Mortuus::INPUT_GATE_2));
+		addInput(createInputCentered<BananutGreen>(
+			millimetersToPixelsVec(10.375, 84.976), module, Mortuus::INPUT_GATE_1));
+		addInput(createInputCentered<BananutGreen>(
+			millimetersToPixelsVec(10.375, 100.593), module, Mortuus::INPUT_GATE_2));
 
-		addOutput(createOutputCentered<BananutRed>(millimetersToPixelsVec(101.388, 100.846), module, Mortuus::OUTPUT_OUT_1));
-		addOutput(createOutputCentered<BananutRed>(millimetersToPixelsVec(101.388, 116.989), module, Mortuus::OUTPUT_OUT_2));
+		addOutput(createOutputCentered<BananutRed>(
+			millimetersToPixelsVec(101.388, 100.846), module, Mortuus::OUTPUT_OUT_1));
+		addOutput(createOutputCentered<BananutRed>(
+			millimetersToPixelsVec(101.388, 116.989), module, Mortuus::OUTPUT_OUT_2));
 
 #ifndef METAMODULE
-		Sanguine96x32OLEDDisplay* oledDisplay1 = new Sanguine96x32OLEDDisplay(module, 30.264, 74.91);
+		Sanguine96x32OLEDDisplay* oledDisplay1 =
+			new Sanguine96x32OLEDDisplay(module, 30.264, 74.91);
 		mortuusFramebuffer->addChild(oledDisplay1);
 		oledDisplay1->fallbackString = mortuus::displayLabelsTwinMode[0].knob1;
 
-		Sanguine96x32OLEDDisplay* oledDisplay2 = new Sanguine96x32OLEDDisplay(module, 81.759, 74.91);
+		Sanguine96x32OLEDDisplay* oledDisplay2 =
+			new Sanguine96x32OLEDDisplay(module, 81.759, 74.91);
 		mortuusFramebuffer->addChild(oledDisplay2);
 		oledDisplay2->fallbackString = mortuus::displayLabelsTwinMode[0].knob2;
 
-		Sanguine96x32OLEDDisplay* oledDisplay3 = new Sanguine96x32OLEDDisplay(module, 30.264, 84.057);
+		Sanguine96x32OLEDDisplay* oledDisplay3 =
+			new Sanguine96x32OLEDDisplay(module, 30.264, 84.057);
 		mortuusFramebuffer->addChild(oledDisplay3);
 		oledDisplay3->fallbackString = mortuus::displayLabelsTwinMode[0].knob3;
 
-		Sanguine96x32OLEDDisplay* oledDisplay4 = new Sanguine96x32OLEDDisplay(module, 81.759, 84.057);
+		Sanguine96x32OLEDDisplay* oledDisplay4 =
+			new Sanguine96x32OLEDDisplay(module, 81.759, 84.057);
 		mortuusFramebuffer->addChild(oledDisplay4);
 		oledDisplay4->fallbackString = mortuus::displayLabelsTwinMode[0].knob4;
 
 		SanguineBloodLogoLight* bloodLogo = new SanguineBloodLogoLight(module, 46.116, 110.175);
 		addChild(bloodLogo);
 
-		SanguineMutantsLogoLight* mutantsLogo = new SanguineMutantsLogoLight(module, 59.118, 117.108);
+		SanguineMutantsLogoLight* mutantsLogo =
+			new SanguineMutantsLogoLight(module, 59.118, 117.108);
 		addChild(mutantsLogo);
 #endif
 
@@ -1366,9 +1507,8 @@ struct MortuusWidget : SanguineModuleWidget {
 		if (mortuus->bExpanderConnected) {
 			menu->addChild(createMenuLabel("Ansa expander already connected"));
 		} else {
-			menu->addChild(createMenuItem("Add Ansa expander", "", [=]() {
-				mortuus->addExpander(modelAnsa, this);
-				}));
+			menu->addChild(createMenuItem(
+				"Add Ansa expander", "", [=]() { mortuus->addExpander(modelAnsa, this); }));
 		}
 #endif
 	}
