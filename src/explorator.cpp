@@ -1,8 +1,8 @@
 #include "plugin.hpp"
 #include "sanguinecomponents.hpp"
 #include "sanguinehelpers.hpp"
-#include "sanguinerandom.hpp"
 #include "sanguinejson.hpp"
+#include "sanguinerandom.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-but-set-parameter"
@@ -14,11 +14,11 @@ using simd::float_4;
 using namespace sanguineCommonCode;
 
 namespace explorator {
-	static const std::vector<std::string> noiseModeLabels{
-		"White noise (High CPU)",
-		"Prism noise (Low CPU)",
-		"Sanguine white noise (Medium CPU)"
-	};
+static const std::vector<std::string> noiseModeLabels{
+	"White noise (High CPU)",
+	"Prism noise (Low CPU)",
+	"Sanguine white noise (Medium CPU)",
+};
 }
 
 struct Explorator : SanguineModule {
@@ -165,8 +165,10 @@ struct Explorator : SanguineModule {
 			for (int channel = 0; channel < channelsSign; channel += 4) {
 				voltagesSign = inputs[INPUT_SIGN].getVoltageSimd<float_4>(channel);
 				outputs[OUTPUT_SIGN_INVERTED].setVoltageSimd(-voltagesSign, channel);
-				outputs[OUTPUT_SIGN_HALF_RECTIFIER].setVoltageSimd(simd::fmax(0.f, voltagesSign), channel);
-				outputs[OUTPUT_SIGN_FULL_RECTIFIER].setVoltageSimd(simd::fabs(voltagesSign), channel);
+				outputs[OUTPUT_SIGN_HALF_RECTIFIER].setVoltageSimd(simd::fmax(0.f, voltagesSign),
+																   channel);
+				outputs[OUTPUT_SIGN_FULL_RECTIFIER].setVoltageSimd(simd::fabs(voltagesSign),
+																   channel);
 			}
 		}
 
@@ -175,7 +177,9 @@ struct Explorator : SanguineModule {
 		outputs[OUTPUT_SIGN_FULL_RECTIFIER].setChannels(channelsSign);
 
 		// 2:2
-		int channels2to2 = std::max(std::max(inputs[INPUT_2_TO_2_A].getChannels(), inputs[INPUT_2_TO_2_B].getChannels()), 0);
+		int channels2to2 = std::max(
+			std::max(inputs[INPUT_2_TO_2_A].getChannels(), inputs[INPUT_2_TO_2_B].getChannels()),
+			0);
 
 		if (inputs[INPUT_2_TO_2_A].isConnected() || inputs[INPUT_2_TO_2_B].isConnected()) {
 			float_4 voltages2to2;
@@ -192,14 +196,17 @@ struct Explorator : SanguineModule {
 		outputs[OUTPUT_2_TO_2_B].setChannels(channels2to2);
 
 		// Logic
-		int channelsLogic = std::max(std::max(inputs[INPUT_LOGIC_A].getChannels(), inputs[INPUT_LOGIC_B].getChannels()), 0);
+		int channelsLogic = std::max(
+			std::max(inputs[INPUT_LOGIC_A].getChannels(), inputs[INPUT_LOGIC_B].getChannels()), 0);
 
 		if (inputs[INPUT_LOGIC_A].isConnected() || inputs[INPUT_LOGIC_B].isConnected()) {
 			for (int channel = 0; channel < channelsLogic; channel += 4) {
 				float_4 voltagesLogicA = inputs[INPUT_LOGIC_A].getPolyVoltageSimd<float_4>(channel);
 				float_4 voltagesLogicB = inputs[INPUT_LOGIC_B].getPolyVoltageSimd<float_4>(channel);
-				outputs[OUTPUT_LOGIC_MIN].setVoltageSimd(fmin(voltagesLogicA, voltagesLogicB), channel);
-				outputs[OUTPUT_LOGIC_MAX].setVoltageSimd(fmax(voltagesLogicA, voltagesLogicB), channel);
+				outputs[OUTPUT_LOGIC_MIN].setVoltageSimd(fmin(voltagesLogicA, voltagesLogicB),
+														 channel);
+				outputs[OUTPUT_LOGIC_MAX].setVoltageSimd(fmax(voltagesLogicA, voltagesLogicB),
+														 channel);
 			}
 		}
 
@@ -208,7 +215,9 @@ struct Explorator : SanguineModule {
 
 		// 3:1
 		int channels3to1 = std::max(std::max(std::max(inputs[INPUT_3_TO_1_A].getChannels(),
-			inputs[INPUT_3_TO_1_B].getChannels()), inputs[INPUT_3_TO_1_C].getChannels()), 0);
+													  inputs[INPUT_3_TO_1_B].getChannels()),
+											 inputs[INPUT_3_TO_1_C].getChannels()),
+									0);
 
 		if (inputs[INPUT_3_TO_1_A].isConnected() || inputs[INPUT_3_TO_1_B].isConnected() ||
 			inputs[INPUT_3_TO_1_C].isConnected()) {
@@ -255,7 +264,8 @@ struct Explorator : SanguineModule {
 				float noiseMultiplier;
 				for (int channel = 0; channel < noiseChannels; ++channel) {
 					noiseMultiplier = static_cast<float>(pcgMultipliers[channel](16) + 1);
-					noises[channel] = ldexpf(pcgNoises[channel](), -32) * noiseMultiplier - (noiseMultiplier / 2.f);
+					noises[channel] = ldexpf(pcgNoises[channel](), -32) * noiseMultiplier -
+									  (noiseMultiplier / 2.f);
 				}
 				break;
 			default:
@@ -268,9 +278,11 @@ struct Explorator : SanguineModule {
 
 		if (bInSHTriggerConnected) {
 			for (int channel = 0; channel < lastSampleAndHoldChannels; ++channel) {
-				if (stSampleAndHolds[channel].process(inputs[INPUT_SH_TRIGGER].getPolyVoltage(channel))) {
+				if (stSampleAndHolds[channel].process(
+						inputs[INPUT_SH_TRIGGER].getPolyVoltage(channel))) {
 					if (bInSHVoltageConnected) {
-						sampleAndHoldVoltages[channel] = inputs[INPUT_SH_VOLTAGE].getPolyVoltage(channel);
+						sampleAndHoldVoltages[channel] =
+							inputs[INPUT_SH_VOLTAGE].getPolyVoltage(channel);
 					} else {
 						sampleAndHoldVoltages[channel] = noises[channel];
 					}
@@ -304,11 +316,13 @@ struct Explorator : SanguineModule {
 				lights[LIGHT_1_TO_3 + 1].setBrightnessSmooth(rescaledLight, sampleTime);
 				lights[LIGHT_1_TO_3 + 2].setBrightnessSmooth(0.f, sampleTime);
 			} else {
-				voltage1to3Sum = clamp(inputs[INPUT_1_TO_3].getVoltageSum() / channels1to3, -10.f, 10.f);
+				voltage1to3Sum =
+					clamp(inputs[INPUT_1_TO_3].getVoltageSum() / channels1to3, -10.f, 10.f);
 				float rescaledLight = math::rescale(voltage1to3Sum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_1_TO_3].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_1_TO_3 + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_1_TO_3 + 2].setBrightnessSmooth(voltage1to3Sum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_1_TO_3 + 2].setBrightnessSmooth(
+					voltage1to3Sum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
 			// Sign
@@ -323,11 +337,13 @@ struct Explorator : SanguineModule {
 				lights[LIGHT_SIGN + 1].setBrightnessSmooth(rescaledLight, sampleTime);
 				lights[LIGHT_SIGN + 2].setBrightnessSmooth(0.f, sampleTime);
 			} else {
-				voltageSignSum = clamp(inputs[INPUT_SIGN].getVoltageSum() / channelsSign, -10.f, 10.f);
+				voltageSignSum =
+					clamp(inputs[INPUT_SIGN].getVoltageSum() / channelsSign, -10.f, 10.f);
 				float rescaledLight = math::rescale(voltageSignSum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_SIGN].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_SIGN + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_SIGN + 2].setBrightnessSmooth(voltageSignSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_SIGN + 2].setBrightnessSmooth(
+					voltageSignSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
 			// 2:2
@@ -335,19 +351,24 @@ struct Explorator : SanguineModule {
 
 			if (channels2to2 < 2) {
 				if (channels2to2 > 0) {
-					voltage2to2Sum = clamp(inputs[INPUT_2_TO_2_A].getVoltage() + inputs[INPUT_2_TO_2_B].getVoltage(), -10.f, 10.f);
+					voltage2to2Sum = clamp(inputs[INPUT_2_TO_2_A].getVoltage() +
+											   inputs[INPUT_2_TO_2_B].getVoltage(),
+										   -10.f, 10.f);
 				}
 				float rescaledLight = math::rescale(voltage2to2Sum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_2_TO_2].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_2_TO_2 + 1].setBrightnessSmooth(rescaledLight, sampleTime);
 				lights[LIGHT_2_TO_2 + 2].setBrightnessSmooth(0.f, sampleTime);
 			} else {
-				voltage2to2Sum = (clamp((inputs[INPUT_2_TO_2_A].getVoltageSum() + inputs[INPUT_2_TO_2_B].getVoltageSum()) / channels2to2,
-					-10.f, 10.f));
+				voltage2to2Sum = (clamp((inputs[INPUT_2_TO_2_A].getVoltageSum() +
+										 inputs[INPUT_2_TO_2_B].getVoltageSum()) /
+											channels2to2,
+										-10.f, 10.f));
 				float rescaledLight = math::rescale(voltage2to2Sum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_2_TO_2].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_2_TO_2 + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_2_TO_2 + 2].setBrightnessSmooth(voltage2to2Sum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_2_TO_2 + 2].setBrightnessSmooth(
+					voltage2to2Sum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
 			// Logic
@@ -355,19 +376,24 @@ struct Explorator : SanguineModule {
 
 			if (channelsLogic < 2) {
 				if (channelsLogic > 0) {
-					voltageLogicSum = clamp(inputs[INPUT_LOGIC_A].getVoltage() + inputs[INPUT_LOGIC_B].getVoltage(), -10.f, 10.f);
+					voltageLogicSum = clamp(inputs[INPUT_LOGIC_A].getVoltage() +
+												inputs[INPUT_LOGIC_B].getVoltage(),
+											-10.f, 10.f);
 				}
 				float rescaledLight = math::rescale(voltageLogicSum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_LOGIC].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_LOGIC + 1].setBrightnessSmooth(rescaledLight, sampleTime);
 				lights[LIGHT_LOGIC + 2].setBrightnessSmooth(0.f, sampleTime);
 			} else {
-				voltageLogicSum = clamp((inputs[INPUT_LOGIC_A].getVoltageSum() + inputs[INPUT_LOGIC_B].getVoltageSum()) / channelsLogic,
-					-10.f, 10.f);
+				voltageLogicSum = clamp((inputs[INPUT_LOGIC_A].getVoltageSum() +
+										 inputs[INPUT_LOGIC_B].getVoltageSum()) /
+											channelsLogic,
+										-10.f, 10.f);
 				float rescaledLight = math::rescale(voltageLogicSum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_LOGIC].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_LOGIC + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_LOGIC + 2].setBrightnessSmooth(voltageLogicSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_LOGIC + 2].setBrightnessSmooth(
+					voltageLogicSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
 			// 3:1
@@ -376,11 +402,16 @@ struct Explorator : SanguineModule {
 			if (channels3to1 < 2) {
 				if (channels3to1 > 0) {
 					if (!bWantAverager) {
-						voltage3to1Out = clamp(inputs[INPUT_3_TO_1_A].getVoltage() + inputs[INPUT_3_TO_1_B].getVoltage() +
-							inputs[INPUT_3_TO_1_C].getVoltage(), -10.f, 10.f);
+						voltage3to1Out = clamp(inputs[INPUT_3_TO_1_A].getVoltage() +
+												   inputs[INPUT_3_TO_1_B].getVoltage() +
+												   inputs[INPUT_3_TO_1_C].getVoltage(),
+											   -10.f, 10.f);
 					} else {
-						voltage3to1Out = clamp((inputs[INPUT_3_TO_1_A].getVoltage() + inputs[INPUT_3_TO_1_B].getVoltage() +
-							inputs[INPUT_3_TO_1_C].getVoltage()) / 3.f, -10.f, 10.f);
+						voltage3to1Out = clamp((inputs[INPUT_3_TO_1_A].getVoltage() +
+												inputs[INPUT_3_TO_1_B].getVoltage() +
+												inputs[INPUT_3_TO_1_C].getVoltage()) /
+												   3.f,
+											   -10.f, 10.f);
 					}
 				}
 				float rescaledLight = math::rescale(voltage3to1Out, 0.f, 10.f, 0.f, 1.f);
@@ -389,11 +420,14 @@ struct Explorator : SanguineModule {
 				lights[LIGHT_3_TO_1 + 2].setBrightnessSmooth(0.f, sampleTime);
 			} else {
 				if (!bWantAverager) {
-					voltage3to1Out = inputs[INPUT_3_TO_1_A].getVoltageSum() + inputs[INPUT_3_TO_1_B].getVoltageSum() +
-						inputs[INPUT_3_TO_1_C].getVoltageSum();
+					voltage3to1Out = inputs[INPUT_3_TO_1_A].getVoltageSum() +
+									 inputs[INPUT_3_TO_1_B].getVoltageSum() +
+									 inputs[INPUT_3_TO_1_C].getVoltageSum();
 				} else {
-					voltage3to1Out = (inputs[INPUT_3_TO_1_A].getVoltageSum() + inputs[INPUT_3_TO_1_B].getVoltageSum() +
-						inputs[INPUT_3_TO_1_C].getVoltageSum()) / 3;
+					voltage3to1Out = (inputs[INPUT_3_TO_1_A].getVoltageSum() +
+									  inputs[INPUT_3_TO_1_B].getVoltageSum() +
+									  inputs[INPUT_3_TO_1_C].getVoltageSum()) /
+									 3;
 				}
 
 				voltage3to1Out = clamp(voltage3to1Out / channels3to1, -10.f, 10.f);
@@ -401,7 +435,8 @@ struct Explorator : SanguineModule {
 				float rescaledLight = math::rescale(voltage3to1Out, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_3_TO_1].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_3_TO_1 + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_3_TO_1 + 2].setBrightnessSmooth(voltage3to1Out < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_3_TO_1 + 2].setBrightnessSmooth(
+					voltage3to1Out < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
 			// Sample and hold
@@ -423,15 +458,18 @@ struct Explorator : SanguineModule {
 					sampleAndHoldVoltageSum += sampleAndHoldVoltages[i];
 				}
 
-				sampleAndHoldVoltageSum = clamp(sampleAndHoldVoltageSum / lastSampleAndHoldChannels, -10.f, 10.f);
+				sampleAndHoldVoltageSum =
+					clamp(sampleAndHoldVoltageSum / lastSampleAndHoldChannels, -10.f, 10.f);
 
 				float rescaledLight = math::rescale(sampleAndHoldVoltageSum, 0.f, 10.f, 0.f, 1.f);
 				lights[LIGHT_SH].setBrightnessSmooth(-rescaledLight, sampleTime);
 				lights[LIGHT_SH + 1].setBrightnessSmooth(rescaledLight, sampleTime);
-				lights[LIGHT_SH + 2].setBrightnessSmooth(sampleAndHoldVoltageSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
+				lights[LIGHT_SH + 2].setBrightnessSmooth(
+					sampleAndHoldVoltageSum < 0 ? -rescaledLight : rescaledLight, sampleTime);
 			}
 
-			lights[LIGHT_AVERAGER].setBrightnessSmooth(bWantAverager * kSanguineButtonLightValue, sampleTime);
+			lights[LIGHT_AVERAGER].setBrightnessSmooth(bWantAverager * kSanguineButtonLightValue,
+													   sampleTime);
 		} // Light Divider
 	}
 
@@ -480,55 +518,82 @@ struct ExploratorWidget : SanguineModuleWidget {
 		addScrews(SCREW_ALL);
 
 		// 1:3
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 23.491), module, Explorator::INPUT_1_TO_3));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 23.491), module, Explorator::OUTPUT_1_TO_3_A));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(12.194, 31.498),
-			module, Explorator::LIGHT_1_TO_3));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(5.49, 39.504), module, Explorator::OUTPUT_1_TO_3_B));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 39.504), module, Explorator::OUTPUT_1_TO_3_C));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 23.491), module,
+													   Explorator::INPUT_1_TO_3));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 23.491),
+													   module, Explorator::OUTPUT_1_TO_3_A));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(12.194, 31.498), module, Explorator::LIGHT_1_TO_3));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(5.49, 39.504), module,
+													   Explorator::OUTPUT_1_TO_3_B));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 39.504),
+													   module, Explorator::OUTPUT_1_TO_3_C));
 
 		// Sign
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 23.491), module, Explorator::INPUT_SIGN));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 23.491), module, Explorator::OUTPUT_SIGN_INVERTED));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(38.574, 31.498),
-			module, Explorator::LIGHT_SIGN));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 39.504), module, Explorator::OUTPUT_SIGN_HALF_RECTIFIER));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 39.504), module, Explorator::OUTPUT_SIGN_FULL_RECTIFIER));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 23.491),
+													   module, Explorator::INPUT_SIGN));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 23.491),
+													   module, Explorator::OUTPUT_SIGN_INVERTED));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(38.574, 31.498), module, Explorator::LIGHT_SIGN));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 39.504),
+													   module,
+													   Explorator::OUTPUT_SIGN_HALF_RECTIFIER));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 39.504),
+													   module,
+													   Explorator::OUTPUT_SIGN_FULL_RECTIFIER));
 
 		// 2:2
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 57.521), module, Explorator::INPUT_2_TO_2_A));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.897, 57.521), module, Explorator::INPUT_2_TO_2_B));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(12.194, 65.527),
-			module, Explorator::LIGHT_2_TO_2));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(5.49, 73.534), module, Explorator::OUTPUT_2_TO_2_A));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 73.534), module, Explorator::OUTPUT_2_TO_2_B));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 57.521), module,
+													   Explorator::INPUT_2_TO_2_A));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.897, 57.521),
+													   module, Explorator::INPUT_2_TO_2_B));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(12.194, 65.527), module, Explorator::LIGHT_2_TO_2));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(5.49, 73.534), module,
+													   Explorator::OUTPUT_2_TO_2_A));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 73.534),
+													   module, Explorator::OUTPUT_2_TO_2_B));
 
 		// Logic
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 57.521), module, Explorator::INPUT_LOGIC_A));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(45.277, 57.521), module, Explorator::INPUT_LOGIC_B));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(38.212, 65.527),
-			module, Explorator::LIGHT_LOGIC));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 73.534), module, Explorator::OUTPUT_LOGIC_MIN));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 73.534), module, Explorator::OUTPUT_LOGIC_MAX));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 57.521),
+													   module, Explorator::INPUT_LOGIC_A));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(45.277, 57.521),
+													   module, Explorator::INPUT_LOGIC_B));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(38.212, 65.527), module, Explorator::LIGHT_LOGIC));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 73.534),
+													   module, Explorator::OUTPUT_LOGIC_MIN));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 73.534),
+													   module, Explorator::OUTPUT_LOGIC_MAX));
 
 		// 3:1
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 91.55), module, Explorator::INPUT_3_TO_1_A));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.897, 91.55), module, Explorator::INPUT_3_TO_1_B));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(12.194, 99.557),
-			module, Explorator::LIGHT_3_TO_1));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 107.563), module, Explorator::INPUT_3_TO_1_C));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 107.563), module, Explorator::OUTPUT_3_TO_1));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 91.55), module,
+													   Explorator::INPUT_3_TO_1_A));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(18.897, 91.55),
+													   module, Explorator::INPUT_3_TO_1_B));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(12.194, 99.557), module, Explorator::LIGHT_3_TO_1));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(5.49, 107.563),
+													   module, Explorator::INPUT_3_TO_1_C));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(18.897, 107.563),
+													   module, Explorator::OUTPUT_3_TO_1));
 
 		// Sample and hold
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 91.55), module, Explorator::INPUT_SH_VOLTAGE));
-		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(45.277, 91.55), module, Explorator::INPUT_SH_TRIGGER));
-		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(millimetersToPixelsVec(38.212, 99.557),
-			module, Explorator::LIGHT_SH));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 107.563), module, Explorator::OUTPUT_SH_NOISE));
-		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 107.563), module, Explorator::OUTPUT_SH_VOLTAGE));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(31.871, 91.55),
+													   module, Explorator::INPUT_SH_VOLTAGE));
+		addInput(createInputCentered<BananutGreenPoly>(millimetersToPixelsVec(45.277, 91.55),
+													   module, Explorator::INPUT_SH_TRIGGER));
+		addChild(createLightCentered<MediumLight<RedGreenBlueLight>>(
+			millimetersToPixelsVec(38.212, 99.557), module, Explorator::LIGHT_SH));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(31.871, 107.563),
+													   module, Explorator::OUTPUT_SH_NOISE));
+		addOutput(createOutputCentered<BananutRedPoly>(millimetersToPixelsVec(45.277, 107.563),
+													   module, Explorator::OUTPUT_SH_VOLTAGE));
 
-		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(millimetersToPixelsVec(15.273, 119.127),
-			module, Explorator::PARAM_AVERAGER, Explorator::LIGHT_AVERAGER));
+		addParam(createLightParamCentered<VCVLightLatch<MediumSimpleLight<GreenLight>>>(
+			millimetersToPixelsVec(15.273, 119.127), module, Explorator::PARAM_AVERAGER,
+			Explorator::LIGHT_AVERAGER));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -538,10 +603,9 @@ struct ExploratorWidget : SanguineModuleWidget {
 
 		menu->addChild(new MenuSeparator);
 
-		menu->addChild(createIndexSubmenuItem("Noise mode", explorator::noiseModeLabels,
-			[=]() {return module->getNoiseMode(); },
-			[=](int i) {module->setNoiseMode(i); }
-		));
+		menu->addChild(createIndexSubmenuItem(
+			"Noise mode", explorator::noiseModeLabels, [=]() { return module->getNoiseMode(); },
+			[=](int i) { module->setNoiseMode(i); }));
 	}
 };
 
