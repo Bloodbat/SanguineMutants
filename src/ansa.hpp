@@ -1,10 +1,6 @@
 #pragma once
 
-#include "plugin.hpp"
 #include "sanguinecomponents.hpp"
-#include "sanguinehelpers.hpp"
-
-#include "peakiesconsts.hpp"
 
 using namespace sanguineCommonCode;
 

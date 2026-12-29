@@ -1,4 +1,6 @@
 #include "nix.hpp"
+#include "peakiesconsts.hpp"
+#include "plugin.hpp"
 
 Nix::Nix() {
 	config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);

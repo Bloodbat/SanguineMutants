@@ -1,4 +1,6 @@
 #include "ansa.hpp"
+#include "peakiesconsts.hpp"
+#include "plugin.hpp"
 
 Ansa::Ansa() {
 	config(PARAMS_COUNT, INPUTS_COUNT, OUTPUTS_COUNT, LIGHTS_COUNT);

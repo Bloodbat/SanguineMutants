@@ -1,8 +1,11 @@
 #pragma once
 
 #include "apicescommon.hpp"
+#include "sanguinecomponents.hpp"
 
 namespace apices {
+using namespace sanguineCommonCode;
+
 enum ProcessorFunctions {
 	FUNCTION_ENVELOPE,
 	FUNCTION_LFO,

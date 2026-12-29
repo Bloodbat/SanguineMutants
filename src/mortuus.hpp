@@ -1,8 +1,12 @@
 #pragma once
 
 #include "apicescommon.hpp"
+#include "sanguinecomponents.hpp"
+#include <vector>
 
 namespace mortuus {
+using namespace sanguineCommonCode;
+
 enum ProcessorFunctions {
 	FUNCTION_ENVELOPE,
 	FUNCTION_LFO,

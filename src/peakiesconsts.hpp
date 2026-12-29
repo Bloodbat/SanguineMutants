@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace apicesCommon {
 static const size_t kBlockCount = 2;
 static const size_t kBlockSize = 4;

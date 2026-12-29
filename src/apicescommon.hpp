@@ -1,8 +1,7 @@
 #pragma once
 
 #include "peakiesconsts.hpp"
-
-using namespace sanguineCommonCode;
+#include <string>
 
 namespace apicesCommon {
 enum SwitchIndexes {
