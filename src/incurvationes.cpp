@@ -9,6 +9,8 @@
 
 #pragma GCC diagnostic ignored "-Wclass-memaccess"
 
+using namespace sanguineCommonCode;
+
 struct Incurvationes : SanguineModule {
 	enum ParamIds {
 		PARAM_ALGORITHM,

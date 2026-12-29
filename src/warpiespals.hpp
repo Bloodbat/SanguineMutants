@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace warpiespals {
 static const uint8_t paletteDefault[10][3] = {
 	{0,   192, 64 },
