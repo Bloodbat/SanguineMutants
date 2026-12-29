@@ -187,7 +187,7 @@ struct Mortuus : SanguineModule {
 		settings.snapMode = false;
 
 		for (size_t channel = 0; channel < apicesCommon::kChannelCount; ++channel) {
-			memset(&processors[channel], 0, sizeof(deadman::Processors));
+			memset(static_cast<void*>(&processors[channel]), 0, sizeof(deadman::Processors));
 			processors[channel].Init(channel);
 		}
 
