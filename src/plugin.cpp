@@ -1,7 +1,8 @@
 #include "plugin.hpp"
 
 /* TODO: expanders have been disabled for MetaModule: it doesn't support them.
-   If MetaModule ever supports them, re-enable them here and add them to the MetaModule json manifest. */
+   If MetaModule ever supports them, re-enable them here and add them to the MetaModule json
+   manifest. */
 
 #if defined(METAMODULE_BUILTIN)
 extern Plugin* pluginInstance;
