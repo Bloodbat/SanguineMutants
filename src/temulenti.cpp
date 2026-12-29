@@ -208,7 +208,7 @@ struct Temulenti : SanguineModule {
 		configInput(INPUT_QUANTIZER, "Quantizer CV");
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&generators[channel], 0, sizeof(bumps::Generator));
+			memset(static_cast<void*>(&generators[channel]), 0, sizeof(bumps::Generator));
 			generators[channel].Init();
 		}
 

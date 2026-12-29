@@ -187,7 +187,7 @@ struct Aestus : SanguineModule {
 		configInput(INPUT_RANGE, "Range CV");
 
 		for (int channel = 0; channel < PORT_MAX_CHANNELS; ++channel) {
-			memset(&generators[channel], 0, sizeof(sanguinetides::Generator));
+			memset(static_cast<void*>(&generators[channel]), 0, sizeof(sanguinetides::Generator));
 			generators[channel].Init();
 			plotters[channel].Init(sanguinetides::plotInstructions,
 								   sizeof(sanguinetides::plotInstructions) /
