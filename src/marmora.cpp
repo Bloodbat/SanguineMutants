@@ -721,8 +721,8 @@ struct Marmora : SanguineModule {
 	}
 
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
-		memset(&tGenerator, 0, sizeof(sanguinemarbles::TGenerator));
-		memset(&xyGenerator, 0, sizeof(sanguinemarbles::XYGenerator));
+		memset(static_cast<void*>(&tGenerator), 0, sizeof(sanguinemarbles::TGenerator));
+		memset(static_cast<void*>(&xyGenerator), 0, sizeof(sanguinemarbles::XYGenerator));
 
 		tGenerator.Init(&randomStream, e.sampleRate);
 		xyGenerator.Init(&randomStream, e.sampleRate);
