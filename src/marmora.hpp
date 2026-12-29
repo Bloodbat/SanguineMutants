@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "marbles/ramp/ramp_divider.h"
+#include "marbles/random/quantizer.h"
 #include "sanguinecomponents.hpp"
 
 using namespace sanguineCommonCode;
