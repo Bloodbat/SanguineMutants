@@ -1,6 +1,5 @@
 #include "plugin.hpp"
 #include "sanguinecomponents.hpp"
-#include "sanguinehelpers.hpp"
 
 using namespace sanguineCommonCode;
 
